@@ -1,0 +1,76 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { profile, fuse, type Me } from "./api";
+import { getGuestSigner, login, type Signer } from "../auth/guestWallet";
+const copy = {
+  FIZZLED: "The machine fizzled. Your combine was refunded.",
+  OUT_OF_COMBINES: "Out of combines. You get 30 more at midnight (Bangkok).",
+  TOO_FAST: "Slow down a little.",
+  AI_BUSY: "The machine is resting. Your combine was refunded.",
+  OWNER_UNAVAILABLE: "Holder check failed. Your combine was refunded.",
+  NOT_OWNED: "Item unavailable. Check today’s ingredient.",
+};
+export function useGame() {
+  const [me, setMe] = useState<Me | null>(null),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [allowPack, optIn] = useState(false);
+  const lock = useRef(false),
+    seq = useRef(0);
+  const refresh = useCallback(async () => {
+    const key = ++seq.current;
+    try {
+      const data = await profile();
+      if (key === seq.current) setMe(data);
+    } catch (e) {
+      if (e instanceof Error && e.message === "Session expired") {
+        setMe(null);
+        localStorage.removeItem("playing");
+      } else setError("Book offline. Try again.");
+    }
+  }, []);
+  useEffect(() => {
+    if (localStorage.getItem("playing")) queueMicrotask(refresh);
+  }, [refresh]);
+  async function start(signer?: Signer) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await login(signer ?? getGuestSigner());
+      localStorage.setItem("playing", "1");
+      await refresh();
+    } catch {
+      setError("Couldn’t sign in. Check browser storage and try again.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  async function combine(a: number, b: number) {
+    if (lock.current || !me) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const [r] = await Promise.all([
+        fuse(a, b, allowPack),
+        new Promise((resolve) => setTimeout(resolve, 425)),
+      ]);
+      setMe((m) => m && { ...m, freeLeft: r.freeLeft, pack: r.pack });
+      if (!r.ok) {
+        setError(copy[r.code]);
+        return;
+      }
+      return r;
+    } catch {
+      setError("Result unconfirmed. Check your book or retry the same pair.");
+    } finally {
+      void refresh();
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  return { start, me, busy, error, combine, allowPack, optIn };
+}
+

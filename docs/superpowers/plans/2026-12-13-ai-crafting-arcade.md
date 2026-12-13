@@ -336,9 +336,9 @@ test("every seed passes parseInvention and no pair appears twice");
   - `useGame(): {me, combine(aId, bId), busy, error}`
   - CSS variables `--bg #07060D`, `--panel #12101F`, `--neon #21E6FF`, `--first #FFC531`. `--first` is used only for world-first moments.
 
-- [ ] **Step 1: Failing route tests:** no session gives 401; body `{aId:"x"}` gives 400; success includes the updated balance; each error code maps to its status.
-- [ ] **Step 2: Run, see FAIL, implement the routes, see PASS.**
-- [ ] **Step 3: Build the play screen** from the sketch in spec section 4.
+- [x] **Step 1: Failing route tests:** no session gives 401; body `{aId:"x"}` gives 400; success includes the updated balance; each error code maps to its status.
+- [x] **Step 2: Run, see FAIL, implement the routes, see PASS.**
+- [x] **Step 3: Build the play screen** from the sketch in spec section 4.
   - Use pointer events, not HTML5 drag and drop, which does not work on touch screens.
   - Drop on an overlapping item to combine. Tapping two items also combines them. Tapping a book item puts it on the board.
   - While waiting, both items merge into one pulsing "fusing" tile. On failure they return to where they were.
@@ -347,8 +347,8 @@ test("every seed passes parseInvention and no pair appears twice");
   - `PackPanel`: "100 combines, 20 THB in KUB. Coming soon." Purchase disabled. Show a separate labeled test balance, opt-in and simulated earnings only for isolated fixtures. Show a refund message on OWNER_UNAVAILABLE. In the isolated demo, show the server-recorded receipt with input A, input B, result and team amounts in satang. Label it “Simulation · no cash value”. Never grant a pack by client flag.
   - Error copy: `FIZZLED` "The machine fizzled. Your combine was refunded." `OUT_OF_COMBINES` "Out of combines. You get 30 more at midnight (Bangkok)." `TOO_FAST` "Slow down a little." `AI_BUSY` "The machine is resting. Your combine was refunded."
   - Fonts through `next/font`: Press Start 2P for titles, Space Grotesk for item names.
-- [ ] **Step 4: Check in a browser** with `AI_BASE_URL=fake`, at 1440 px and 390 px: time first guest combine (under 30 seconds), ten combines, reload keeps the book, no console errors.
-- [ ] **Step 5: Commit** `feat: add playable board`
+- [x] **Step 4: Check in a browser** with `AI_BASE_URL=fake`, at 1440 px and 390 px: time first guest combine (under 30 seconds), ten combines, reload keeps the book, no console errors.
+- [x] **Step 5: Commit** `feat: add playable board`
 
 ---
 

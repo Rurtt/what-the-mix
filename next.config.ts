@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   serverExternalPackages: ["@electric-sql/pglite"],
-  devIndicators: false,
+  devIndicators:false,agentRules:false,experimental:{agentUpgrade:false},
 
   reactCompiler: true,
   turbopack: {
@@ -17,3 +17,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+

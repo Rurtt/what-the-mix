@@ -1,0 +1,30 @@
+import type { ElementView, CombineResult } from "../combine/combine";
+export type Me = {
+  handle: string;
+  wallet: string;
+  freeLeft: number;
+  pack: number;
+  book: ElementView[];
+  simulatedEarningsSatang: number;
+  receipt?: { team: number; a: number; b: number; result: number };
+};
+export async function profile(): Promise<Me> {
+  const r = await fetch("/api/me", { cache: "no-store" });
+  if (!r.ok)
+    throw Error(r.status === 401 ? "Session expired" : "Could not load book");
+  return r.json();
+}
+export async function fuse(
+  aId: number,
+  bId: number,
+  allowPack: boolean,
+): Promise<CombineResult & { freeLeft: number; pack: number }> {
+  const r = await fetch("/api/combine", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ aId, bId, allowPack }),
+  });
+  if (r.status === 401) throw Error("Session expired");
+  if (r.status === 400) throw Error("Invalid pair");
+  return r.json();
+}
