@@ -25,12 +25,28 @@ import {
 } from "../ai/types";
 import { canonicalSlug } from "../ai/slug";
 import { bangkokDay } from "../time";
+import { makeSoundRecipe, type SoundRecipe } from "../audio/recipe";
 export type ElementView = Pick<
   Element,
   "id" | "slug" | "name" | "emoji" | "depth"
->;
-export function view({ id, slug, name, emoji, depth }: Element): ElementView {
-  return { id, slug, name, emoji, depth };
+> & { sound: SoundRecipe };
+export function view({
+  id,
+  slug,
+  name,
+  emoji,
+  depth,
+  sound_recipe,
+}: Element): ElementView {
+  return {
+    id,
+    slug,
+    name,
+    emoji,
+    depth,
+    sound:
+      (sound_recipe as SoundRecipe) ?? makeSoundRecipe({ id, name, emoji }, []),
+  };
 }
 type Code =
   | "OUT_OF_COMBINES"
@@ -82,6 +98,11 @@ export async function saveRecipe(
       .select()
       .from(elements)
       .where(eq(elements.slug, slug));
+    if (!result.sound_recipe)
+      await tx
+        .update(elements)
+        .set({ sound_recipe: makeSoundRecipe(result, [x, y]) })
+        .where(sql`id=${result.id} and sound_recipe is null`);
     await tx
       .insert(recipes)
       .values({ a_id, b_id, result_id: result.id })

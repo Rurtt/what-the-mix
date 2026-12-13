@@ -1,6 +1,6 @@
 export function origin() {
   return new URL(
     process.env.NEXT_PUBLIC_APP_URL ||
-      (process.env.NODE_ENV === "production" ? "" : "http://localhost:3000"),
+      (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:3000"),
   ).origin;
 }

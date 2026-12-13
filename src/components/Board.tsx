@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent as PE } from "react";
 import { Plus, RotateCcw } from "lucide-react";
+import { makeSoundRecipe } from "@/lib/audio/recipe";
 import { START_ITEMS } from "@/config/game";
 import type { ElementView as Item } from "@/lib/combine/combine";
 import type { useGame } from "@/lib/client/useGame";
@@ -9,7 +10,12 @@ import { Book } from "./Book";
 import { LoginPanel } from "./LoginPanel";
 import { Toast } from "./Toast";
 type Piece = { item: Item; x: number; y: number };
-const starters = START_ITEMS.map((e, i) => ({ ...e, id: i + 1, depth: 0 }));
+const starters = START_ITEMS.map((e, i) => ({
+  ...e,
+  id: i + 1,
+  sound: makeSoundRecipe({ ...e, id: i + 1 }, []),
+  depth: 0,
+}));
 function Scene() {
   return (
     <div className="scene" aria-hidden>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { cues } from "../audio/playback";
 import { profile, fuse, type Me } from "./api";
 import { getGuestSigner, login, type Signer } from "../auth/guestWallet";
 import type { Hints } from "../daily/discoveries";
@@ -63,6 +64,7 @@ export function useGame() {
         setError(copy[r.code]);
         return;
       }
+      cues.result(crypto.randomUUID(), r.element.sound);
       return r;
     } catch {
       setError("Result unconfirmed. Check your book or retry the same pair.");

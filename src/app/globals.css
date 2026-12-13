@@ -787,3 +787,139 @@ dialog button:disabled {
     scale: 1;
   }
 }
+.sound,
+.handle,
+.pack {
+  min-height: 44px;
+}
+.sound {
+  width: 44px;
+  color: var(--dim);
+}
+footer {
+  height: 48px;
+  color: var(--dim);
+  padding: 0 3%;
+  gap: 34px;
+  background: #0e0c19;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  flex: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+footer b,
+.broadcast b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--neon);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+footer strong {
+  color: white;
+}
+footer span,
+.story {
+  animation: arrive 0.45s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.2;
+    transform: translateY(10px);
+  }
+}
+.projector {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at right, #112c48, #0b0a18 70%);
+  padding: 5vh 6vw;
+  display: grid;
+  grid-template-columns: 1fr 26%;
+  gap: 6vw;
+  align-items: center;
+}
+.projector section + section {
+  text-align: center;
+}
+.projector .brand {
+  font-size: 2.1vw;
+  justify-content: center;
+}
+.projector [role="img"] {
+  margin: 4vh 0;
+}
+.projector h2 {
+  font-size: 2vw;
+  font-weight: 700;
+}
+.projector small {
+  font-size: 1.3vw;
+}
+.broadcast h1 {
+  font-size: 3vw;
+  white-space: nowrap;
+}
+.broadcast b svg {
+  width: 3vw;
+  height: 3vw;
+}
+.totals {
+  display: flex;
+  gap: 4vw;
+  font-size: 1.7vw;
+  margin: 3vh 0 4vh;
+  color: var(--dim);
+}
+.totals strong {
+  font-size: 2.4vw;
+  color: var(--neon);
+}
+.story {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  border-bottom: 1px solid var(--line);
+  height: 10vh;
+  font-size: 2vw;
+}
+.story span:first-child {
+  font-size: 3.4vw;
+}
+.story span:last-child {
+  margin-left: auto;
+  font-size: 1.5vw;
+  color: var(--dim);
+}
+.story:first-of-type,
+.story:nth-child(3) {
+  color: var(--neon);
+}
+@media (max-width: 767px) {
+  footer {
+    height: 36px;
+    gap: 12px;
+    font-size: 12px;
+  }
+  footer span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  footer span ~ span {
+    display: none;
+  }
+  header {
+    gap: 8px;
+    padding: 0 9px;
+  }
+  .sound,
+  .handle {
+    width: 34px;
+  }
+  .brand {
+    font-size: 12px;
+  }
+  .pack {
+    white-space: nowrap;
+  }
+}

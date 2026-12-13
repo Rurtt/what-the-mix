@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { Feed } from "@/components/Feed";
+import { Sound } from "@/components/Sound";
 import { APP_NAME } from "@/config/game";
 import { useGame } from "@/lib/client/useGame";
 import { Board } from "@/components/Board";
@@ -18,10 +20,12 @@ export default function Page() {
           {APP_NAME}
         </strong>
         <QuotaBar me={game.me} open={() => show(true)} />
+        <Sound me={game.me} />
       </header>
       <div className="workspace">
         <Board key={game.me?.day} game={game} />
       </div>
+      <Feed />
       {panel && game.me && (
         <PackPanel {...game} me={game.me} close={() => show(false)} />
       )}

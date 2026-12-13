@@ -3,6 +3,7 @@ import { Pool } from "@neondatabase/serverless";
 import { drizzle as local } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { PGlite } from "@electric-sql/pglite";
+import { backfill } from "../audio/backfill";
 import { START_ITEMS } from "@/config/game";
 import { elements } from "./schema";
 import type { SQL } from "drizzle-orm";
@@ -22,6 +23,7 @@ export async function starters(db: Tx) {
     .insert(elements)
     .values(START_ITEMS.map((s) => ({ ...s, is_start: true })))
     .onConflictDoNothing();
+  await backfill(db);
 }
 export async function embedded(path?: string) {
   const db = local(new PGlite(path));
