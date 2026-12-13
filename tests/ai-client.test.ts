@@ -24,7 +24,7 @@ test("model and JSON names, invalid retry", async () => {
     expect(body.model).toBe("test");
     expect(body.messages[0]).toMatchObject({
       role: "system",
-      content: expect.stringMatching(/specific to this pair/i),
+      content: expect.stringMatching(/uses both items/i),
     });
     expect(body.messages[1].content).toContain("Ice");
     expect(body.messages[1].content).toContain("Fire");
@@ -117,4 +117,29 @@ test("configured shared game invokes the Gemini endpoint for an unseen pair", as
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   }
+});
+test.each([
+  ["gemini-test", "low"],
+  ["other-model", undefined],
+])("%s gets reasoning effort %s", async (model, effort) => {
+  let sent: Record<string, unknown> = {};
+  await createInventor({ ...env, model }, async (_, params) => {
+    sent = JSON.parse(String(params?.body));
+    return answer(JSON.stringify(b));
+  })(a, b);
+  expect(sent.reasoning_effort).toBe(effort);
+});
+test("brand name triggers the retry", async () => {
+  let calls = 0;
+  const invent = createInventor(env, async () =>
+    answer(
+      JSON.stringify(
+        ++calls === 1
+          ? { name: "Twitter", emoji: "🐦" }
+          : { name: "Drone", emoji: "🚁" },
+      ),
+    ),
+  );
+  expect(await invent(a, b)).toEqual({ name: "Drone", emoji: "🚁" });
+  expect(calls).toBe(2);
 });

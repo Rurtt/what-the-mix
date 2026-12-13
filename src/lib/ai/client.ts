@@ -29,6 +29,11 @@ export function createInventor(
             },
             body: JSON.stringify({
               model: env.model,
+              // Flash-Lite answers by loose word association without this.
+              // Other providers may reject the field.
+              ...(env.model.startsWith("gemini-") && {
+                reasoning_effort: "low",
+              }),
               messages: [
                 { role: "system", content: prompt },
                 { role: "user", content: JSON.stringify([a.name, b.name]) },
