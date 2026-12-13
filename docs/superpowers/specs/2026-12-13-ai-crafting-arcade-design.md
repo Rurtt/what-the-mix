@@ -1,4 +1,4 @@
-# What the Mix — build spec
+# WHAT THE MIX?! — build spec
 
 Status: APPROVED by Pong 2026-12-13. Date: 2026-12-13. Event: 15 Dec 2026.
 
@@ -6,7 +6,7 @@ Read first: `docs/event-facts.md` (rules, schedule), `docs/handoff.md` (idea, ec
 Labels: **[P]** = decided by Pong or the team. **[C]** = implementation choice, open to revision. **[Proposal]** = pending, outside the approved build.
 
 ### Revision log • 2026-12-13
-- **[P]** The approved game title is **What the Mix**. Use this capitalization without trailing punctuation on the board, projector, browser tab and wallet sign-in prompt.
+- **[P]** The approved game title is **WHAT THE MIX?!**. Pong confirmed uppercase and both punctuation marks. Use this spelling on the board, projector, browser tab and wallet sign-in prompt.
 - **[P]** Pong approved 20 THB for 100 combines, paid-only 80/20 sharing with current NFT holders and no discoverer royalty. Keep distinct sounds for every item.
 - **[C]** Simulate the split in integer satang, separate pack credits from free credits, replace per-discovery speech with a visual feed, and build item sounds from reusable ElevenLabs samples.
 - **[P]** Global Ingredient replaces the daily challenge and extra credits. All-depth draw with permanent book access taking priority.
@@ -263,7 +263,7 @@ Stretch, only when 1-8 are done: buy a pack with tKUB.
 3. Create accounts: Web3Auth dashboard (client ID), Neon, Vercel.
 4. Create a fresh minter wallet and claim from the KUB faucet (docs.kubchain.com/tools/testnet-faucet) on both 13 and 14 Dec.
 5. Ask in the OpenChat: does a web-based game count, how is the top 30 picked, what must be submitted by 17:00, is testnet enough.
-6. Choose the game's name. Placeholder in code: `APP_NAME` in config.
+6. Game name confirmed. Keep `APP_NAME` in config synchronized with the board and sign-in prompt.
 7. Agree who does what: pitch, design, build.
 
 ### Implementation notes 2026-12-13 [C]

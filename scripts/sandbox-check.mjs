@@ -116,9 +116,20 @@ try {
     const pieces = page.locator(".piece");
     await page.goto(origin);
     await page.waitForSelector("footer");
+    assert.equal(await page.title(), "WHAT THE MIX?!");
+    assert.equal(
+      await page.locator("header .brand").innerText(),
+      "WHAT THE MIX?!",
+    );
     await shot("opening");
     await press(page.getByText("Play now"));
     await page.waitForSelector(".handle");
+    assert(
+      await page
+        .locator("header")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+      "header fits",
+    );
     const board = page.locator(".stage");
     async function drag(name, x, y) {
       const rect = await board.boundingBox();

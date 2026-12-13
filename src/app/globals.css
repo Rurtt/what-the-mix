@@ -80,6 +80,7 @@ footer,
 }
 .brand {
   font: 16px var(--pixel);
+  white-space: nowrap;
   margin-right: auto;
   gap: 8px;
   color: var(--neon);
@@ -868,7 +869,7 @@ input::placeholder {
   }
   .brand {
     gap: 3px;
-    font-size: clamp(10px, 3vw, 14px);
+    font-size: clamp(9px, 2.45vw, 14px);
   }
   .brand svg {
     width: 25px;

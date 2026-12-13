@@ -30,7 +30,7 @@ test("wallet sign-in identifies the same game shown to players", () => {
     origin: "https://game.test",
     nonce: "test-nonce",
   });
-  expect(APP_NAME).toBe("What the Mix");
+  expect(APP_NAME).toBe("WHAT THE MIX?!");
   expect(message.split("\n")[0]).toBe(`Sign in to ${APP_NAME}`);
 });
 test("signature creates one player with starters and consumes nonce", async () => {
