@@ -1,18 +1,63 @@
 import { Play } from "lucide-react";
+import { useRef, useState } from "react";
+import type { Signer } from "@/lib/auth/guestWallet";
 export function LoginPanel({
   start,
   busy,
 }: {
-  start: () => void;
+  start: (s?: Signer) => Promise<void>;
   busy: boolean;
 }) {
+  const [status, set] = useState(""),
+    attempt = useRef(0);
+  async function google() {
+    const id = ++attempt.current;
+    set("Connecting…");
+    const timer = setTimeout(() => {
+      ++attempt.current;
+      set("Google timed out. Play as guest or retry.");
+    }, 12000);
+    try {
+      const { getWeb3AuthSigner } = await import("@/lib/auth/web3authSigner");
+      if (id !== attempt.current) return;
+      const signer = await getWeb3AuthSigner();
+      if (id === attempt.current) {
+        clearTimeout(timer);
+        await start(signer);
+        set("");
+      }
+    } catch {
+      if (id === attempt.current)
+        set("Google unavailable. Guest play is ready.");
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   return (
     <div className="entry">
-      <button className="primary" onClick={() => start()} disabled={busy}>
+      <button
+        className="primary"
+        onClick={() => {
+          attempt.current++;
+          set("");
+          void start();
+        }}
+        disabled={busy}
+      >
         <Play size={18} fill="currentColor" />
         {busy ? "Starting…" : "Play now"}
       </button>
       <small>Play as a guest. Clearing browser data loses wallet access.</small>
+      {process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID && (
+        <div className="google">
+          <button onClick={google} disabled={busy || status === "Connecting…"}>
+            Continue with Google
+          </button>
+          <small>
+            {status || "Separate wallet. Guest NFTs stay in your guest wallet."}
+          </small>
+        </div>
+      )}
     </div>
   );
 }

@@ -923,3 +923,27 @@ footer span,
     white-space: nowrap;
   }
 }
+.google {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--panel);
+  padding: 3px 12px;
+}
+.google button {
+  min-height: 44px;
+}
+.entry:has(.google) {
+  bottom: 2%;
+  gap: 5px;
+}
+@container (height<540px) {
+  .stage:has(.google) .preview {
+    top: 36%;
+    scale: 0.85;
+    transform-origin: top left;
+  }
+  .stage:has(.google) .instructions {
+    top: 3%;
+  }
+}

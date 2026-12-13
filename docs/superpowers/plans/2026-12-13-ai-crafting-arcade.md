@@ -529,10 +529,10 @@ test("RPC down: job stays as it was, and no error reaches the caller");
 - Consumes: `Signer`, `login`
 - Produces: `getWeb3AuthSigner(): Promise<Signer>`, loaded with a dynamic import only when the button is clicked
 
-- [ ] **Step 1: Implement** with `@web3auth/modal` on Sapphire Devnet, Google only, with KUB testnet (`0x6545`) as a custom chain. Guide: `https://docs.metamask.io/embedded-wallets/connect-blockchain/evm/bitkub/`. Check the installed package's types, because config names change between versions. The address must be a normal wallet (EOA), not a smart account, or `verifyLogin` will reject it.
-- [ ] **Step 2: Login panel.** Guest stays primary. “Continue with Google” is secondary and loads Web3Auth only on request. A timeout or failure leaves guest play immediately available. Hide Google without a client ID. Explain wallet separation before switching. Never imply that a guest NFT moves automatically.
+- [x] **Step 1: Implement** with `@web3auth/modal` on Sapphire Devnet, Google only, with KUB testnet (`0x6545`) as a custom chain. Guide: `https://docs.metamask.io/embedded-wallets/connect-blockchain/evm/bitkub/`. Check the installed package's types, because config names change between versions. The address must be a normal wallet (EOA), not a smart account, or `verifyLogin` will reject it.
+- [x] **Step 2: Login panel.** Guest stays primary. “Continue with Google” is secondary and loads Web3Auth only on request. A timeout or failure leaves guest play immediately available. Hide Google without a client ID. Explain wallet separation before switching. Never imply that a guest NFT moves automatically.
 - [ ] **Step 3: Check on the deployed site.** Log in with Google, combine, log out, log in again: same handle and book. Then block the Web3Auth domain in devtools: guest login still works.
-- [ ] **Step 4: Run `npm test && npm run build`, then commit** `feat: add Google login`
+- [x] **Step 4: Run `npm test && npm run build`, then commit** `feat: add Google login`
 
 ---
 

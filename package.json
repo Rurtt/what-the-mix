@@ -21,6 +21,7 @@
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/press-start-2p": "^5.3.1",
     "@neondatabase/serverless": "^1.2.2",
+    "@web3auth/modal": "^11.5.1",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",
     "lucide-react": "^1.91.0",

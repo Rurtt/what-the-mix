@@ -48,6 +48,19 @@ export function PackPanel({
           )}
         </section>
       )}
+      <p>
+        <button
+          onClick={async () => {
+            const r = await fetch("/api/auth/logout", { method: "POST" });
+            if (r.ok) {
+              localStorage.removeItem("playing");
+              location.reload();
+            }
+          }}
+        >
+          Sign out
+        </button>
+      </p>
     </dialog>
   );
 }
