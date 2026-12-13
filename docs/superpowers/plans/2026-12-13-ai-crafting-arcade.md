@@ -193,7 +193,7 @@ test("a signature made for another origin is rejected");
   - `getBalance(db: Db, playerId: number, now: Date): Promise<{freeLeft: number; pack: number}>`
   - `checkRate(db: Db, playerId: number, now: Date): Promise<boolean>`
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```ts
 test("30 free, then null without opt-in even if pack is present");
@@ -210,9 +210,9 @@ test("a late finalizer cannot settle a refunded or expired attempt");
 test("a lost success response never refunds a settled attempt, including after midnight");
 ```
 
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement** with conditional single-statement updates (`SET free_used = free_used + 1 WHERE free_used < 30 RETURNING`). Never read then write. Derive eligibility from the server. Never accept a client balance or funding source. Insert a pending row in the debit transaction. Use a conditional status transition in the same transaction as the refund. Recover expired pending rows on balance read and before the next combine. Use original source/day even across resets. Failure after commit never triggers a second credit.
-- [ ] **Step 4: Run.** Expected: PASS. **Step 5: Commit** `feat: add combine quota with atomic refunds`
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement** with conditional single-statement updates (`SET free_used = free_used + 1 WHERE free_used < 30 RETURNING`). Never read then write. Derive eligibility from the server. Never accept a client balance or funding source. Insert a pending row in the debit transaction. Use a conditional status transition in the same transaction as the refund. Recover expired pending rows on balance read and before the next combine. Use original source/day even across resets. Failure after commit never triggers a second credit.
+- [x] **Step 4: Run.** Expected: PASS. **Step 5: Commit** `feat: add combine quota with atomic refunds`
 
 ---
 
