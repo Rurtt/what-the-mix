@@ -1,6 +1,6 @@
-# Fusecade
+# What the Mix
 
-Working title for the AI Crafting Arcade entry. Guest-first crafting for one player in a shared world. The local build uses prepared recipes and a deterministic inventor unless a provider is configured. No money or live network writes are needed to play.
+What the Mix is a solo crafting game in a shared world. Guests can play immediately. The local build uses prepared recipes and a deterministic inventor unless a provider is configured. No money or live network writes are needed to play.
 
 ## Start locally
 

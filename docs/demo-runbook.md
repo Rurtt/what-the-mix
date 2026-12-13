@@ -1,4 +1,4 @@
-# Fusecade rehearsal and release gates
+# What the Mix rehearsal and release gates
 
 13 Dec 2026. Local rehearsal build only. Do not use QA handles, test totals or queued jobs as proof of real players or real mints. No public deployment, push or on-chain transaction has been approved here.
 

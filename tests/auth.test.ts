@@ -2,6 +2,7 @@ import { test, expect, beforeAll } from "vitest";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import { createTestDb } from "./helpers/db";
 import { loginMessage } from "@/lib/auth/message";
+import { APP_NAME } from "@/config/game";
 import { verifyLogin, createNonce, AuthError } from "@/lib/auth/nonce";
 import { book } from "@/lib/db/schema";
 let db: Awaited<ReturnType<typeof createTestDb>>;
@@ -23,6 +24,15 @@ async function signed() {
     signature: await user.signMessage({ message: loginMessage(p) }),
   };
 }
+test("wallet sign-in identifies the same game shown to players", () => {
+  const message = loginMessage({
+    address: user.address,
+    origin: "https://game.test",
+    nonce: "test-nonce",
+  });
+  expect(APP_NAME).toBe("What the Mix");
+  expect(message.split("\n")[0]).toBe(`Sign in to ${APP_NAME}`);
+});
 test("signature creates one player with starters and consumes nonce", async () => {
   const p = await signed(),
     first = await verifyLogin(db, p);

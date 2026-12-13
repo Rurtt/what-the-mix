@@ -1,4 +1,4 @@
-# AI crafting arcade: build spec
+# What the Mix — build spec
 
 Status: APPROVED by Pong 2026-12-13. Date: 2026-12-13. Event: 15 Dec 2026.
 
@@ -6,6 +6,7 @@ Read first: `docs/event-facts.md` (rules, schedule), `docs/handoff.md` (idea, ec
 Labels: **[P]** = decided by Pong or the team. **[C]** = implementation choice, open to revision. **[Proposal]** = pending, outside the approved build.
 
 ### Revision log • 2026-12-13
+- **[P]** The approved game title is **What the Mix**. Use this capitalization without trailing punctuation on the board, projector, browser tab and wallet sign-in prompt.
 - **[P]** Pong approved 20 THB for 100 combines, paid-only 80/20 sharing with current NFT holders and no discoverer royalty. Keep distinct sounds for every item.
 - **[C]** Simulate the split in integer satang, separate pack credits from free credits, replace per-discovery speech with a visual feed, and build item sounds from reusable ElevenLabs samples.
 - **[P]** Global Ingredient replaces the daily challenge and extra credits. All-depth draw with permanent book access taking priority.

@@ -11,13 +11,13 @@
 # ส่วนที่ 1: สรุป
 
 ## ตัดสินใจแล้ว (Pong, 13 ธ.ค.)
+- ชื่อเกม **What the Mix**
 - ผสมฟรีวันละ 30 ครั้ง แพ็ค 100 ครั้ง 20 บาท ทีมรับอย่างน้อย 80% ผู้ถือ NFT รับรวมสูงสุด 20% จากการใช้แพ็ค ตัด Royalty ผู้ค้นพบออก
 - สร้างเกมให้ครบก่อนวันงาน หน้าตาแนว arcade neon มืด
 - รายละเอียดสำหรับสร้าง: `superpowers/specs/2026-12-13-ai-crafting-arcade-design.md`
 
 ## ยังต้องตัดสินใจ
-1. ใครทำส่วนไหน (pitch / design / build)
-2. ชื่อเกม
+- ใครทำส่วนไหน (pitch / design / build)
 
 ## งาน
 AI Arcade on KUB Chain, กรุงเทพ, 15 ธ.ค. 2026, 09:00-21:00 (เวลา build ในงาน 12:00-17:00 = 5 ชม. แต่**สร้างเกมมาก่อนได้**), ทีมไม่เกิน 3 คน
@@ -183,7 +183,7 @@ Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KU
 - Venue wifi: record a backup demo video.
 
 ## Open items
-- Team agrees roles and game name.
+- Team agrees on roles for pitch, design and build.
 - Verify gas per mint on KUB testnet (gas price read 2026-12-13: 30 gwei).
 - Rehearse guest and Google login. Secure approval before any testnet transaction.
 - Each member registers for ElevenLabs credits (Google Form in OpenChat, 10 Dec).

@@ -1,4 +1,4 @@
-# AI Crafting Arcade Implementation Plan
+# What the Mix Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (Pong's default is native, inline execution) or superpowers:subagent-driven-development to implement this plan task-by-task. Without those skills (for example plain Codex): do the tasks in order, test first, commit at the end of each task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -91,7 +91,7 @@ Set the package name to `ai-crafting-arcade`. Install `drizzle-orm @neondatabase
 - [x] **Step 2: Write `src/config/game.ts`**
 
 ```ts
-export const APP_NAME = "Fusecade"; // working title, Pong decides
+export const APP_NAME = "What the Mix";
 export const GAME = {
   FREE_PER_DAY: 30, PACK_SIZE: 100, PACK_PRICE_THB: 20,
   INPUT_SHARE_SATANG: 1, RESULT_SHARE_SATANG: 2, REWARD_MIN_DEPTH: 3,

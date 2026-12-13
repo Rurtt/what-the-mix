@@ -1,4 +1,4 @@
-export const APP_NAME = "Fusecade"; // working title, Pong decides
+export const APP_NAME = "What the Mix";
 export const GAME = {
   FREE_PER_DAY: 30,
   PACK_SIZE: 100,
