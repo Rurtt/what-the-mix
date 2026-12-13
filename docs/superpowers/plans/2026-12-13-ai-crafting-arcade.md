@@ -471,7 +471,7 @@ processMintQueue(db: Db, chain: ChainClient, now: Date): Promise<void>
 getMintStatus(db: Db, elementId: number): Promise<{status: "queued" | "sent" | "done" | "failed"; txHash?: Hex; tokenId?: number}>
 ```
 
-- [ ] **Step 1: Failing tests** with a fake `ChainClient`:
+- [x] **Step 1: Failing tests** with a fake `ChainClient`:
 
 ```ts
 test("queued job: raw tx and hash are saved before broadcast is called");
@@ -487,14 +487,14 @@ test("new signing can resume after reset while earlier signed receipts remain re
 test("RPC down: job stays as it was, and no error reaches the caller");
 ```
 
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Each run takes the lease, then finishes the `sent` job if there is one. If its receipt is still pending, broadcast the saved raw tx again and stop. Otherwise take the oldest queued job. Require configured limits and estimate the maximum gas cost before signing. Check balance minus that cost against the minimum reserve. Atomically guard the daily mint budget and persist the reserved maximum with raw_tx and tx_hash before broadcast. Count every new signed attempt once, keep an exhausted job queued without spending an attempt and continue receipt checks. Release the lease at the end. Because each job keeps one signed transaction with a fixed nonce, resending can never mint twice. Wire HolderReader to testnet ownerOf reads pinned to one confirmed block. Verify transfer behavior with local fixtures first. Only use fake holders in tests or explicitly labeled isolated demos.
-- [ ] **Step 4: Run.** Expected: PASS.
-- [ ] **Step 5: Connect it.** The combine route calls `after(() => processMintQueue(...))` on a world-first, and the status route calls it on every poll. Set `export const maxDuration = 60` on both. Metadata returns `name`, `description`, `image` and attributes (discoverer handle, recipe, depth). The image is an SVG with the emoji and name, XML-escaped; test it with an item named `Rock'n Roll`.
-- [ ] **Step 6: World-first moment.** Full-screen burst using `--first`, emoji, name, "You are the first in the world to make this." Then "Minting...", then a "View on KUB Scan" link to `https://testnet.kubscan.com/tx/{hash}`. It can be dismissed at once; the mint continues as a small chip that is still there after a reload. After 5 failures the chip says "Queued". Respect `prefers-reduced-motion`.
-- [ ] **Step 7: Item page** with the fields in spec section 4. Respect the unsolved daily clue rule in the player view. Metadata and contract data remain public. No separate audio control.
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement.** Each run takes the lease, then finishes the `sent` job if there is one. If its receipt is still pending, broadcast the saved raw tx again and stop. Otherwise take the oldest queued job. Require configured limits and estimate the maximum gas cost before signing. Check balance minus that cost against the minimum reserve. Atomically guard the daily mint budget and persist the reserved maximum with raw_tx and tx_hash before broadcast. Count every new signed attempt once, keep an exhausted job queued without spending an attempt and continue receipt checks. Release the lease at the end. Because each job keeps one signed transaction with a fixed nonce, resending can never mint twice. Wire HolderReader to testnet ownerOf reads pinned to one confirmed block. Verify transfer behavior with local fixtures first. Only use fake holders in tests or explicitly labeled isolated demos.
+- [x] **Step 4: Run.** Expected: PASS.
+- [x] **Step 5: Connect it.** The combine route calls `after(() => processMintQueue(...))` on a world-first, and the status route calls it on every poll. Set `export const maxDuration = 60` on both. Metadata returns `name`, `description`, `image` and attributes (discoverer handle, recipe, depth). The image is an SVG with the emoji and name, XML-escaped; test it with an item named `Rock'n Roll`.
+- [x] **Step 6: World-first moment.** Full-screen burst using `--first`, emoji, name, "You are the first in the world to make this." Then "Minting...", then a "View on KUB Scan" link to `https://testnet.kubscan.com/tx/{hash}`. It can be dismissed at once; the mint continues as a small chip that is still there after a reload. After 5 failures the chip says "Queued". Respect `prefers-reduced-motion`.
+- [x] **Step 7: Item page** with the fields in spec section 4. Respect the unsolved daily clue rule in the player view. Metadata and contract data remain public. No separate audio control.
 - [ ] **Step 8: First public deploy.** Ask Pong before deploying, pushing or sending any on-chain transaction. Use only approved KUB testnet operations. Set conservative sponsor limits before enabling live mints. Deploy the contract to KUB testnet, set the address, migrate and seed Neon, deploy to Vercel, then set the contract base URI to `{APP_URL}/api/nft/`. Play on a phone until one real mint shows on the explorer. Write the contract address and the real gas used into `docs/handoff.md`.
-- [ ] **Step 9: Commit** `feat: mint world-first discoveries on KUB testnet`
+- [x] **Step 9: Commit** `feat: mint world-first discoveries on KUB testnet`
 
 ---
 

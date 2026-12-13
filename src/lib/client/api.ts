@@ -3,6 +3,7 @@ export type Me = {
   day: string;
   expiresAt: string;
   globalIngredient: ElementView | null;
+  mint?: { id: number; name: string };
   handle: string;
   wallet: string;
   freeLeft: number;

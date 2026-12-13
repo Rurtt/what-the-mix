@@ -4,7 +4,8 @@ import { requirePlayer } from "@/lib/auth/session";
 import { combine } from "@/lib/combine/combine";
 import { getBalance } from "@/lib/combine/quota";
 import { getInventor } from "@/lib/ai/client";
-import { unavailable } from "@/lib/combine/rewards";
+import { holders, advance } from "@/lib/chain/client";
+import { after } from "next/server";
 export const statusFor = {
   NOT_OWNED: 409,
   TOO_FAST: 429,
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
     db,
     {
       invent: getInventor(),
-      holders: unavailable,
+      holders,
       now: () => {
         if (first) {
           first = false;
@@ -39,6 +40,8 @@ export async function POST(req: Request) {
     },
     { ...data.data, playerId },
   );
+  if (r.ok && r.worldFirst && process.env.ENABLE_TESTNET_MINT === "true")
+    after(() => advance(db));
   return Response.json(
     { ...r, ...(await getBalance(db, playerId, new Date())) },
     { status: r.ok ? 200 : statusFor[r.code] },

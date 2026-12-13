@@ -35,6 +35,12 @@ export async function GET() {
     .limit(1);
   return Response.json({
     ...(await getDailyIngredient(db, now)),
+    mint: (
+      await rows<{ id: number; name: string }>(
+        db,
+        sql`select e.id,e.name from elements e join mint_jobs j on j.element_id=e.id where e.discovered_by=${id} order by (j.status!='done') desc,e.discovered_at desc limit 1`,
+      )
+    )[0],
     handle: p.handle,
     wallet: p.wallet,
     ...(await getBalance(db, id, now)),

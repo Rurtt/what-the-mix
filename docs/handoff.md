@@ -190,3 +190,4 @@ Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KU
 - 5-friend validation.
 
 - 2026-12-13 IMPLEMENTATION: Local development uses a single file-backed PGlite process. Chain writes stay disabled by default. Keep ENABLE_TESTNET_MINT unset until approval.
+- 2026-12-13 LOCAL CHECK: Hardhat simulated transfer passed. No KUB deployment, contract address, gas measurement or verified transaction yet. The UI keeps awards queued while writes are disabled. Local database records are test activity only.

@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, X } from "lucide-react";
+import type { ElementView } from "@/lib/combine/combine";
+type Job = { status: string; txHash?: string; enabled: boolean };
+export function Mint({ id, name }: { id: number; name: string }) {
+  const [job, setJob] = useState<Job | null>(null);
+  useEffect(() => {
+    let active = true,
+      t: ReturnType<typeof setTimeout>;
+    async function poll() {
+      let result: Job | null = null;
+      try {
+        const r = await fetch("/api/mint/" + id);
+        if (r.ok) result = await r.json();
+      } catch {}
+      if (!active) return;
+      setJob(result);
+      if (
+        result?.status !== "done" &&
+        result?.status !== "failed" &&
+        result?.enabled !== false
+      )
+        t = setTimeout(poll, 3000);
+    }
+    void poll();
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
+  }, [id]);
+  return (
+    <span className="mint">
+      {name} ·{" "}
+      {job?.status === "done" && job.txHash ? (
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href={"https://testnet.kubscan.com/tx/" + job.txHash}
+        >
+          View on KUB Scan <ExternalLink size={13} />
+        </a>
+      ) : !job ? (
+        "Checking mint…"
+      ) : job.status === "sent" ? (
+        "Minting..."
+      ) : job.status === "done" ? (
+        "Minted"
+      ) : (
+        "Queued"
+      )}
+    </span>
+  );
+}
+export function WorldFirst({
+  item,
+  close,
+}: {
+  item: ElementView;
+  close: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} className="win" aria-label="World first" onCancel={close}>
+      <button className="close" aria-label="Dismiss" onClick={close}>
+        <X />
+      </button>
+      <div className="celebrate">
+        <svg width="68" height="42" viewBox="0 0 34 21" fill="currentColor">
+          <path d="M0 2h4v3h4v3h4V5h3V1h4v4h3v3h4V5h4V2h4v6h-2v7H2V8H0zm3 15h28v3H3z" />
+        </svg>
+        <h2>WORLD FIRST</h2>
+        <div className="prize">
+          <span>{item.emoji}</span>
+        </div>
+        <h1>{item.name}</h1>
+        <p>You are the first in the world to make this.</p>
+        <Mint id={item.id} name="KUB Testnet" />
+        <button className="primary" onClick={close}>
+          Keep playing
+        </button>
+      </div>
+    </dialog>
+  );
+}

@@ -4,6 +4,7 @@ import { START_ITEMS } from "@/config/game";
 import type { ElementView as Item } from "@/lib/combine/combine";
 import type { useGame } from "@/lib/client/useGame";
 import { GlobalIngredient } from "./GlobalIngredient";
+import { WorldFirst, Mint } from "./WorldFirst";
 import { Book } from "./Book";
 import { LoginPanel } from "./LoginPanel";
 import { Toast } from "./Toast";
@@ -44,6 +45,7 @@ function Scene() {
 }
 export function Board({ game }: { game: ReturnType<typeof useGame> }) {
   const { busy, me, error, combine, start } = game;
+  const [win, celebrate] = useState<Item | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState<Piece | null>(null),
     [result, setResult] = useState<Item | null>(null),
@@ -61,6 +63,7 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
     if (r) {
       setChosen(null);
       setResult(r.element);
+      if (r.worldFirst) celebrate(r.element);
     }
   }
   function tile(item: Item, onBoard = false) {
@@ -99,6 +102,7 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
           if (r) {
             setChosen(null);
             setResult(r.element);
+            if (r.worldFirst) celebrate(r.element);
           }
         }
         return;
@@ -220,6 +224,8 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
               )}
             </>
           )}
+          {win && <WorldFirst item={win} close={() => celebrate(null)} />}
+          {me?.mint && <Mint key={me.mint.id} {...me.mint} />}
           <Toast message={error} />
         </div>
       </div>

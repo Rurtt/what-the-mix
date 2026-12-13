@@ -653,3 +653,137 @@ dialog button:disabled {
     margin-top: 4px;
   }
 }
+.stage > .mint {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  padding: 6px 12px;
+  background: #0e0c20;
+  border-radius: 8px;
+  font-size: 13px;
+  max-width: 90%;
+}
+.mint a,
+.detail a:not(.primary) {
+  color: var(--neon);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.win {
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at 50% 43%,
+    #40283e,
+    #150e20 45%,
+    #080711 80%
+  );
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  isolation: isolate;
+}
+.win:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 3deg at 50% 44%,
+    #ffc53118 0deg 4deg,
+    transparent 4deg 14deg
+  );
+  mask-image: radial-gradient(ellipse at 50% 44%, black, transparent 70%);
+  animation: burst 0.64s ease-out;
+}
+.celebrate,
+.detail {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+  padding: 32px 16px;
+  gap: 16px;
+}
+.celebrate > svg,
+.celebrate h2 {
+  color: var(--first);
+}
+.celebrate h2 {
+  font: clamp(21px, 5vw, 48px) var(--pixel);
+  text-shadow: 0 4px 0 #9a4d20;
+  margin: 0;
+}
+.prize {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  width: min(55vw, 33vh);
+  aspect-ratio: 1;
+  margin: 10px 0;
+  animation: pop 0.6s cubic-bezier(0.17, 1.5, 0.45, 1);
+}
+.prize span,
+.detail > span {
+  font-size: min(30vw, 17vh);
+  filter: drop-shadow(0 10px 14px #351921);
+}
+.prize:before,
+.prize:after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border: 3px solid var(--first);
+  transform: rotate(45deg);
+  border-radius: 20%;
+  box-shadow:
+    0 0 48px #ffc53136,
+    inset 0 0 28px #ffc53136;
+  z-index: -1;
+}
+.prize:after {
+  inset: -5%;
+  border: 2px dashed var(--first);
+  border-radius: 100%;
+  animation: turn 45s linear infinite;
+}
+.celebrate .primary {
+  background: var(--first);
+  border-color: #c67e18;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.celebrate .mint {
+  color: var(--dim);
+}
+.win .close {
+  width: 48px;
+  height: 48px;
+  z-index: 1;
+}
+.detail {
+  min-height: 100dvh;
+  background: radial-gradient(circle, #13213b, #07060d);
+}
+.detail h2 {
+  font-size: 23px;
+  color: var(--neon);
+}
+@keyframes burst {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
