@@ -12,9 +12,9 @@
 
 ## Global Constraints
 
-- Free quota 30/day, reset 00:00 Asia/Bangkok. Spend free, then quest bonus, then opt-in simulated pack. 100 combines = 20 THB. No real payments or withdrawals.
-- 80/20 paid-only split: 16/1/1/2 satang for team/input A/input B/output. Use current holders, depth >= 3. Return ineligible slots to team. No points, no discoverer royalty. See spec section 3 for settlement and refund rules.
-- Quest reward: +20 bonus, once per day. Leaderboard: first 10 solvers. Global Ingredient is a separate proposal. Do not add it to the quest or implement it without approval.
+- Free quota 30/day, reset 00:00 Asia/Bangkok. Spend free, then opt-in simulated pack. 100 combines = 20 THB. No real payments or withdrawals.
+- 80/20 paid-only split: 16/1/1/2 satang for team/input A/input B/output. Use current holders, depth >= 3. Return borrowed and other ineligible slots to team. No points, no discoverer royalty. See spec section 3 for settlement and refund rules.
+- Global Ingredient: one shared Bangkok-day loan on the main board. Pick a discovered non-starter at any depth. Access is free. A new pair still costs one combine. Permanent copies have priority.
 - Every tunable number lives in `src/config/game.ts`.
 - KUB testnet only: chain ID 25925, RPC `https://rpc-testnet.bitkubchain.io`, explorer `https://testnet.kubscan.com`, symbol tKUB. No mainnet, no real funds.
 - Any failure after a combine is reserved refunds it.
@@ -29,7 +29,7 @@
 2. **Playing across midnight in Bangkok:** quota resets at 00:00 Bangkok, not 00:00 UTC, and a refund goes to the day it was taken from. (Task 3)
 3. **AI answers with a start item ("Water") or a variant of an existing name ("Lava Cats"):** the existing item is returned; start items are never discovered or minted. (Tasks 4, 5)
 4. **Server dies between sending a mint and reading its receipt:** the mint finishes later and never happens twice. (Task 9)
-5. **Player reloads mid-quest or mid-mint:** the quest board, step count and mint status come back from the server. (Tasks 9, 12)
+5. **Two players at midnight:** same daily item for everyone, no stale loan abuse, no loss of permanent items, results or pending mints. (Tasks 9, 12)
 
 ## Small changes to the spec made by this plan
 
@@ -42,7 +42,6 @@
 ```
 src/config/game.ts            numbers, APP_NAME, start items
 src/config/seeds.ts           about 60 seed recipes
-src/config/quests.ts          7+ quests with solutions
 src/lib/db/schema.ts          tables
 src/lib/db/client.ts          Neon connection, Db type
 src/lib/time.ts               Bangkok day key
@@ -51,8 +50,8 @@ src/lib/combine/              quota.ts, combine.ts, rewards.ts
 src/lib/ai/                   types.ts, validate.ts, slug.ts, client.ts, fake.ts
 src/lib/chain/                kub.ts, client.ts, mintQueue.ts
 src/lib/audio/                recipe.ts, playback.ts, bank.ts
-src/lib/quest/quest.ts
-src/components/               Board, Book, WorldFirst, QuestBar, Feed, LoginPanel
+src/lib/daily/ingredient.ts
+src/components/               Board, Book, WorldFirst, GlobalIngredient, Feed, LoginPanel
 src/app/                      pages and api routes
 tests/                        mirrors src/lib; tests/helpers/db.ts
 contracts/                    separate Hardhat 3 project
@@ -98,7 +97,6 @@ export const GAME = {
   FREE_PER_DAY: 30, PACK_SIZE: 100, PACK_PRICE_THB: 20,
   INPUT_SHARE_SATANG: 1, RESULT_SHARE_SATANG: 2, REWARD_MIN_DEPTH: 3,
   SOUND_BANK_SIZE: 32,
-  QUEST_REWARD: 20, LEADERBOARD_SIZE: 10,
   COMBINES_PER_SECOND: 2, AI_CALLS_PER_DAY: 2000, AI_TIMEOUT_MS: 8000,
   MINT_LEASE_MS: 30_000, MINT_MAX_ATTEMPTS: 5, SFX_SECONDS: 2,
 } as const;
@@ -126,12 +124,12 @@ test("recipes reject a_id greater than b_id", async () => { /* insert (2,1) reje
 - [ ] **Step 4: Run `npm test`.** Expected: FAIL, modules missing.
 
 - [ ] **Step 5: Implement the schema.** Tables and keys from spec section 5, with these details:
-  - `players`: `rate_second bigint`, `rate_count int`, `bonus_balance int default 0 check >= 0`, `pack_balance int default 0 check >= 0`, `last_quest_day text`
+  - `players`: `rate_second bigint`, `rate_count int`, `pack_balance int default 0 check >= 0`
   - `elements`: `is_start boolean`, nullable `sound_recipe jsonb` until Task 11
-  - `pack_splits`: unique (player_id, recipe_id), payer wallet, snapshot block, team and three slot amounts in integer satang, recipient addresses, created_at. Check nonnegative amounts and sum = pack unit price. Isolated demo/test fixtures only.
+  - `pack_splits`: unique (player_id, recipe_id), payer wallet, Bangkok day, borrowed_a and borrowed_b booleans default false, nullable snapshot block, team and three slot amounts in integer satang, recipient addresses, created_at. Check nonnegative amounts and sum = pack unit price. Isolated demo/test fixtures only.
   - `recipes`: check `a_id <= b_id`
   - `mint_jobs`: `status` in `queued | sent | done | failed`, plus `raw_tx`, `tx_hash`, `token_id`, `sent_at`
-  - `quest_runs`: `board int[]`, `steps int`, `log jsonb`, `solved_at`
+  - `global_ingredients`: `day date primary key`, `element_id` references `elements`, `chosen_at timestamptz`
   - `ai_usage(day primary key, count)`, `locks(name primary key, lease_until)`
 
   `client.ts` uses `drizzle-orm/neon-serverless` with a `Pool`. Do not use `neon-http`: it has no interactive transactions, and the combine flow needs them. When `DATABASE_URL` is missing and `NODE_ENV` is not `production`, `getDb()` uses a file-based PGlite in `.data/` (git-ignored), migrated and seeded on first use, so Tasks 1-8 need no accounts. In production a missing `DATABASE_URL` is an error.
@@ -186,17 +184,17 @@ test("a signature made for another origin is rejected");
 **Interfaces:**
 - Consumes: `Db`, `GAME`, `bangkokDay`
 - Produces:
-  - `type Reservation = {source: "free" | "bonus" | "pack"; day: string}`
+  - `type Reservation = {source: "free" | "pack"; day: string}`
   - `reserveCombine(db: Db, playerId: number, now: Date, allowPack?: boolean): Promise<Reservation | null>` (null = none left)
   - `refundCombine(db: Db, playerId: number, r: Reservation): Promise<void>`
-  - `getBalance(db: Db, playerId: number, now: Date): Promise<{freeLeft: number; bonus: number; pack: number}>`
+  - `getBalance(db: Db, playerId: number, now: Date): Promise<{freeLeft: number; pack: number}>`
   - `checkRate(db: Db, playerId: number, now: Date): Promise<boolean>`
 
 - [ ] **Step 1: Failing tests**
 
 ```ts
-test("30 free, then bonus, then null without opt-in even if pack is present");
-test("opted in: free before bonus before pack, then null");
+test("30 free, then null without opt-in even if pack is present");
+test("opted in: free before pack, then null");
 test("racing on last pack credit spends once and refund restores pack only");
 test("two reservations at once with 1 left: exactly one succeeds"); // Promise.all
 test("refund returns to the source it came from");
@@ -286,11 +284,11 @@ test("one player sends the same new pair twice at once: charged once in total");
 test("AI throws: FIZZLED, balance unchanged, no recipe saved");
 test("AI answers 'Waters': returns start item Water, worldFirst false, no mint job");
 test("AI answers an existing item under a new pair: no duplicate element, depth unchanged");
-test("item I do not own: NOT_OWNED, not charged");
+test("inaccessible input: NOT_OWNED, not charged");
 test("seeded but undiscovered item still gives worldFirst true");
 test("AI daily cap reached: AI_BUSY and refunded, but known recipes still work");
 // rewards.test.ts
-test("free, quest bonus, repeat, failed and refunded combines create no shares");
+test("free, repeat, failed and refunded combines create no shares");
 test("eligible paid spend allocates 16/1/1/2 satang, total 20");
 test("unminted, start, self and depth < 3 slots return to team, including a new discovery");
 test("two identical inputs credit both eligible slots to the same wallet");
@@ -303,7 +301,7 @@ test("every seed passes parseInvention and no pair appears twice");
 ```
 
 - [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Write about 60 seeds.** Global and playful. They must include paths of 4 to 8 steps to: Tsunami, Volcano, Robot, Dragon, Rainbow, Computer, Astronaut (Task 12 uses them).
+- [ ] **Step 3: Write about 60 seeds.** Global and playful. Include short paths to Tsunami, Volcano, Robot, Dragon, Rainbow, Computer and Astronaut. Leave all non-start items undiscovered.
 - [ ] **Step 4: Implement `combine`** in the order given in spec section 5, plus these rules:
   - Rate check comes first. The AI call runs outside any transaction.
   - Retry an invalid AI answer once, then throw `InventError`.
@@ -325,8 +323,8 @@ test("every seed passes parseInvention and no pair appears twice");
 **Interfaces:**
 - Consumes: `combine`, `requirePlayer`, `getBalance`, `login`, `getGuestSigner`
 - Produces:
-  - `GET /api/me` returns `{handle, wallet, freeLeft, bonus, pack, simulatedEarningsSatang, streak, book: ElementView[]}`
-  - `POST /api/combine` accepts optional boolean `allowPack` default false. Return `CombineResult & {freeLeft, bonus, pack}`. Status: 200 ok, 401 no session, 400 bad body, 409 NOT_OWNED, 429 OUT_OF_COMBINES or TOO_FAST, 503 FIZZLED, AI_BUSY or OWNER_UNAVAILABLE.
+  - `GET /api/me` returns `{handle, wallet, freeLeft, pack, simulatedEarningsSatang, book: ElementView[]}`
+  - `POST /api/combine` accepts optional boolean `allowPack` default false. Return `CombineResult & {freeLeft, pack}`. Status: 200 ok, 401 no session, 400 bad body, 409 NOT_OWNED, 429 OUT_OF_COMBINES or TOO_FAST, 503 FIZZLED, AI_BUSY or OWNER_UNAVAILABLE.
   - `useGame(): {me, combine(aId, bId), busy, error}`
   - CSS variables `--bg #07060D`, `--panel #12101F`, `--neon #21E6FF`, `--first #FFC531`. `--first` is used only for world-first moments.
 
@@ -357,7 +355,7 @@ test("every seed passes parseInvention and no pair appears twice");
 
 - [ ] **Step 1: Failing tests** with a stub `fetchFn`: sends model and both names to `{baseUrl}/chat/completions`; aborts after 8000 ms; HTTP 429 and 500 throw `InventError`; the API key never appears in an error message.
 - [ ] **Step 2: Implement.** Gemini base URL: `https://generativelanguage.googleapis.com/v1beta/openai`. Take the exact Flash-Lite model ID from AI Studio and put it in `AI_MODEL`. Prompt rules are in spec section 7; pass item names as a JSON user message and include 5 examples in the system message.
-- [ ] **Step 3: Implement `warm.ts`.** Combine the shallowest known items that have no recipe yet, through `resolveRecipe`, so nothing is marked discovered. It can stop and continue, respects `--rpm`, and stops cleanly on a quota error. It writes `warm-review.csv` (git-ignored). `remove-element` refuses start items, quest items and discovered items, and also deletes the recipes that use the item.
+- [ ] **Step 3: Implement `warm.ts`.** Combine the shallowest known items that have no recipe yet, through `resolveRecipe`, so nothing is marked discovered. It can stop and continue, respects `--rpm`, and stops cleanly on a quota error. It writes `warm-review.csv` (git-ignored). `remove-element` refuses start items and discovered items, and also deletes the recipes that use the item.
 - [ ] **Step 4: Run the tests.** Expected: PASS.
 - [ ] **Step 5: Quality check with the real key.** Generate 30 pairs and show Pong the list. If it is dull, change the prompt before warming 300.
 - [ ] **Step 6: Commit** `feat: connect AI and add warm-up script`
@@ -478,51 +476,40 @@ test("RPC down: job stays as it was, and no error reaches the caller");
 
 ---
 
-### Task 12: Daily quest
+### Task 12: Global Ingredient
 
 **Files:**
-- Create: `src/config/quests.ts`, `src/lib/quest/quest.ts`, `src/app/api/quest/route.ts`, `src/app/api/quest/start/route.ts`, `src/app/quest/page.tsx`, `src/components/{QuestBar,ShareCard}.tsx`
-- Modify: `src/lib/combine/combine.ts`, `src/app/api/combine/route.ts`, `src/app/page.tsx`
-- Test: `tests/quest.test.ts`
+- Create: `src/lib/daily/ingredient.ts`, `src/components/GlobalIngredient.tsx`
+- Modify: `src/lib/combine/{combine,rewards}.ts`, `src/app/api/me/route.ts`, `src/app/page.tsx`, `src/lib/client/useGame.ts`
+- Test: `tests/ingredient.test.ts`, `tests/combine.test.ts`, `tests/rewards.test.ts`
 
 **Interfaces:**
-- Consumes: `combine`, `SEEDS`
-- Produces:
-  - `type Quest = {targetSlug: string; solution: readonly (readonly [string, string])[]}`; par = `solution.length`
-  - `questForDay(day: string): {number: number; quest: Quest}`; 2026-12-14 is quest number 1
-  - `startRun(db, playerId, now)`, `getRun(db, playerId, now)`
-  - `combine` input gains `mode?: "free" | "quest"`; a success gains `quest?: {steps: number; solved: boolean}`; new error code `NO_RUN` (409)
-  - `shareText(p: {number: number; par: number; steps: number; url: string}): string`
+- `getDailyIngredient(db, now): Promise<{globalIngredient: ElementView | null; expiresAt: string}>` uses Bangkok day and an ISO timestamp for the next reset.
+- `GET /api/me` adds both fields. Keep the permanent book separate. The combine request does not accept a day, funding source or loan override.
+- Derive `borrowedA` and `borrowedB` from server state before the AI call. Store the flags with the canonical pair in the simulated ledger.
 
-- [ ] **Step 1: Failing tests**
+- [ ] **Step 1: Failing tests** with injected clock and deterministic draw for fixtures.
 
 ```ts
-test("every quest can be solved from the 4 start items using only SEEDS");
-test("at least 7 quests, each with par from 4 to 8");
-test("a run starts with the 4 start items, even if my book is bigger");
-test("an item in my book but not on the run board: NOT_OWNED");
-test("every successful combine is a step, including a pair I already know, which stays free");
-test("a failed AI call is not a step");
-test("solving gives +20 bonus and streak +1, once, even if the last combine is sent twice");
-test("streak returns to 1 after a missed day");
-test("start twice: same run, steps kept");                       // a reload is safe
-test("a run from yesterday: NO_RUN after midnight in Bangkok");
-test("leaderboard: first 10 solvers by solve time, with steps");
-test("share text has no target name and no item name");
+test("depth 1 and depth 9 are both eligible, starters and undiscovered seeds never are");
+test("empty pool keeps play available, first discovery enables a later draw");
+test("concurrent first reads converge on one persisted pick across logins and refreshes");
+test("avoid yesterday's pick with alternatives, allow it as the only candidate");
+test("a loan creates neither a permanent book entry nor a mint job");
+test("a new free-quota pair spends one with no shares, repeat is free while accessible");
+test("pack split team/A/B/result: permanent 16/1/1/2, A borrowed 17/0/1/2, both borrowed 18/0/0/2");
+test("reversed inputs preserve recipients, borrowed B alone gives 17/1/0/2");
+test("a borrowed input returned as result earns no output share and stays a loan");
+test("independent recipe permanently unlocks today's item, later uses pay normally");
+test("expired loan is NOT_OWNED even on repeat, no charge, earned results survive");
+test("in-flight pre-midnight spend uses original day, failed call refunds original source");
+test("client flags cannot fake a loan, override permanent status or suppress holder payments");
 ```
 
-- [ ] **Step 2: Run, see FAIL, implement, see PASS.** Lock the run row (`FOR UPDATE`) in the final transaction when updating `board`, `steps` and `log`. Combines made in a quest also add to the normal book and can be world-first.
-- [ ] **Step 3: Share text format**
-
-```
-{APP_NAME} Quest #2
-Par 6, I took 5
-🟩🟩🟩🟩🟩
-{url}
-```
-  Green squares for steps up to par, 🟧 for every step over par.
-- [ ] **Step 4: Quest page** with board, "Step 3, par 6", leaderboard and a copy button. Show the rules before the start button: one run per day, no restart.
-- [ ] **Step 5: Commit** `feat: add daily quest`
+- [ ] **Step 2: Run the tests, confirm failure, implement the daily draw.** Reuse `bangkokDay`. Read the row for today first. On a miss, choose uniformly from discovered non-starters, excluding yesterday when possible. Insert once using the unique day and `ON CONFLICT DO NOTHING`, then read the winning row. Do not persist an empty choice.
+- [ ] **Step 3: Integrate access and accounting.** Validate both inputs before repeat handling. Use the same server timestamp for draw, reservation and refund day. Keep loan flags paired with IDs during sorting. Skip excluded holder lookups. Redirect each excluded amount to team. Suppress permanent unlock and output share when the result is itself a borrowed input. Other results follow ordinary discovery rules. Run the full suite.
+- [ ] **Step 4: Main board.** Show one tappable and draggable daily tile with time remaining and “Borrowed today · Normal combine cost applies” or “In your book”. No extra claim step. Refresh on reset, tab resume and stale access rejection. Remove expired loan tiles, retain book entries and normal results. Verify at 390 px and 1440 px using two sessions.
+- [ ] **Step 5: Commit** `feat: share one daily ingredient without paying borrowed slots`
 
 ---
 
@@ -544,4 +531,4 @@ On event day, work from the tag on a branch named `challenge`, so there is alway
 
 ## If time runs out
 
-Cut in this order: Task 12 leaderboard, share card, the rest of Task 12, then Task 10. Never cut Tasks 1-9. Stretch goals (pack purchase with tKUB, quest badge) only after Task 13.
+Simplify the countdown and cut Task 10 before dropping the daily loan. Keep guest login, Tasks 1-9 and the Task 12 access and payout rules. Stretch pack purchase with tKUB only after Task 13.

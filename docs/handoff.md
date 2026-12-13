@@ -63,22 +63,23 @@ AI Arcade on KUB Chain, กรุงเทพ, 15 ธ.ค. 2026, 09:00-21:00 (�
 | ผู้ถือ NFT ผลลัพธ์ | 2 |
 
 - เฉพาะ NFT ที่ Mint แล้ว มี depth ตั้งแต่ 3 และผู้ถือคนละคนกับผู้ใช้แพ็ค ส่วนที่ไม่มีสิทธิ์กลับเข้าทีม
-- ฟรี โบนัส สูตรซ้ำ ผสมล้มเหลวหรือคืนสิทธิ์ ไม่เกิดส่วนแบ่ง
+- ถ้ายืมวัตถุดิบประจำวัน ช่องที่ยืมไม่รับส่วนแบ่ง เงิน 1 สตางค์ของช่องนั้นอยู่กับทีม ช่องอื่นใช้กติกาเดิม
+- ผสมจากสิทธิ์ฟรี สูตรซ้ำ ผสมล้มเหลวหรือคืนสิทธิ์ ไม่เกิดส่วนแบ่ง
 - ผู้ค้นพบคนแรกมีชื่อในประวัติ เมื่อโอน NFT ส่วนแบ่งครั้งถัดไปเป็นของผู้ถือใหม่ ยอดที่สะสมไปแล้วอยู่กับผู้ถือเดิม
 - ไม่มี Royalty ตอนขายต่อ ตลาดซื้อขายยังไม่อยู่ในเดโม
 
-## Daily quest
-ทุกคนได้โจทย์เดียวกันวันละข้อ เช่น "รวมให้ได้ Tsunami"
-- นับจำนวน step แบบกอล์ฟ (par) และมีการ์ดแชร์แบบ Wordle
-- รางวัลรวมฟรีเพิ่ม 20 ครั้ง, streak และอันดับ 10 คนแรก ไม่มีรางวัลเงิน ส่วน badge เป็นเป้าหมายเสริม
-- ข้อเสนอ Global Ingredient ให้ทุกคนยืมของชิ้นเดียวกันในกระดานปกติวันละชิ้น ไม่แจก NFT ยังไม่ล็อก
+## Global Ingredient
+- ทุกวันสุ่มของที่มีคนค้นพบแล้ว 1 ชิ้นให้ทุกคนยืมบนกระดานปกติ ไม่จำกัด Depth ยกเว้นของเริ่มต้นที่ทุกคนมีอยู่แล้ว
+- ยืมฟรีถึงเที่ยงคืนเวลาไทย ผสมคู่ใหม่ใช้โควต้าตามปกติ ไม่แจก NFT หรือโควต้าเพิ่ม
+- เก็บผลลัพธ์ที่สร้างได้ถาวร ถ้าผสมแล้วได้ของยืมชิ้นเดิมกลับมา ของนั้นยังเป็นของยืม
+- ถ้ามีของในสมุดถาวรอยู่แล้ว ใช้สำเนาถาวรตามกติกาปกติ
 
 ## ElevenLabs
 - ทุกชิ้นมีเสียงประจำตัว ใช้เสียงต้นแบบ 32 เสียงจาก ElevenLabs ผสมบนเครื่องผู้เล่น เพิ่มทำนองเฉพาะชิ้น
 - จอใหญ่แสดงชื่อคนและของที่ค้นพบ ตัดเสียงประกาศรายคน
 
 ## ทำในวันงาน vs ใส่สไลด์
-- **ทำจริง:** login, ผสมของด้วย AI, mint NFT บน testnet, จำลองส่วนแบ่งจากแพ็ค, daily quest, เสียงไอเทม และจอค้นพบสด
+- **ทำจริง:** login, ผสมของด้วย AI, mint NFT บน testnet, จำลองส่วนแบ่งจากแพ็ค, Global Ingredient, เสียงไอเทม และจอค้นพบสด
 - **ใส่สไลด์:** ตลาด NFT, ข้อเสนอค่าตลาด 5%, season, แบรนด์สปอนเซอร์, ตัวเลข tx, KUB L2
 
 ## ต้องทำก่อน 15 ธ.ค.
@@ -116,7 +117,7 @@ Alternative mentioned earlier: an "X beats Y" style AI game. Not pursued.
 - Only key events go on-chain. ~0-2 tx/player/day. Gas guess ~0.0025 KUB/tx (25 gwei x 100k gas), UNVERIFIED.
 - Never sell a chance at a rare outcome. Paid = fixed-value packs or cosmetics.
 - People want "I was first" + their name, not the recipe.
-- Balance (old-player advantage): base elements protocol-owned; rewards only for depth >= 3 elements; ~4-week seasons reset rewards, badge stays; cap earning elements per wallet; newcomer bonus / frontier seeds.
+- Earlier balance ideas included seasonal resets and wallet caps. These remain outside the build. The minimum depth for holder shares is 3.
 - Stage metric for KUB: wallets created, day-2/day-7 return, tx/day, KUB held. Not revenue.
 - Clash: skeptic wanted soulbound NFTs (Thai loot-box ruling relies on nothing being cash-exchangeable: https://www.tilleke.com/insights/thailand-confirms-in-game-loot-boxes-do-not-constitute-gambling). Resolved below.
 
@@ -125,31 +126,31 @@ Alternative mentioned earlier: an "X beats Y" style AI game. Not pursued.
 - 2026-12-11 OPEN DOUBT: will real people play this? Validate with 5 crypto-using friends before 15 Dec.
 - 2026-12-12: team all 18+.
 - 2026-12-13 FACT: organizer confirmed pre-building is allowed; on-site build is 5 hours, not 6-8.
-- 2026-12-13 DECIDED (Pong): keep 30 free/day, pre-build, demo-ready dark neon. Supersede the original pack and owner bonus model with 100 for 20 THB, 80/20 paid-only split to current holders and no discoverer royalty. Every item has its own sound.
-- 2026-12-13 DESIGN CHOICE: pre-generate a fixed sound bank and mix locally. Retire per-discovery speech. A possible 5% marketplace fee and Global Ingredient remain unapproved.
+- 2026-12-13 DECIDED (Pong): keep 30 free/day, pre-build, demo-ready dark neon. Supersede the original pack and holder reward model with 100 for 20 THB, 80/20 paid-only split to current holders and no discoverer royalty. Every item has its own sound.
+- 2026-12-13 DESIGN CHOICE: pre-generate a fixed sound bank and mix locally. Retire per-discovery speech. A possible 5% marketplace fee remains unapproved.
+- 2026-12-13 DECIDED (Pong): Global Ingredient replaces the daily challenge. No extra daily reward credits. DESIGN CHOICE: adopt the proposed unrestricted depth and exclude borrowed input shares.
 
 ## Current economy (not player-tested)
 - 1 play = 1 combine, new or duplicate result. A world-first discovery is an outcome, not a separate action.
 - Re-doing a recipe already in your own book = free, instant, no reward to owners.
 - Free: 30 combines/day (~10 min casual play).
-- Paid: 100 combines for 20 THB equivalent in KUB. Testnet simulation only. Spend free quota first, bonus second, then opt-in pack credits.
+- Paid: 100 combines for 20 THB equivalent in KUB. Testnet simulation only. Spend free quota first, then opt-in pack credits.
 - World-first discovery = first player to claim an undiscovered, non-start item. Seeds and warmed recipes are eligible. Finder gets the 1-of-1 NFT.
-- A new pair with an existing result costs one free, bonus or pack credit. The player gets book access without an NFT.
+- A new pair with an existing result costs one free or pack credit. The player gets book access without an NFT.
 
 ## Holder shares (DECIDED)
 
-- 16/1/1/2 satang from each successful new pair funded with a pack: team, input A, input B, result. Maximum 4 THB to holders and minimum 16 THB gross to team per fully spent pack. No allocation from free uses, bonuses, repeats, failed or refunded spends.
-- For each slot, pay the current NFT holder at a single confirmed block snapshot. Depth below 3, self, protocol and unminted slots revert to team. Each input slot counts even when identical. On failed reads for minted slots refund the reservation.
-- A transfer changes future recipients only. Discovery history and past wallet credits stay intact. No points, pooled distributions, resale royalty or owner bonus combines. Popularity stats are separate from simulated earnings.
+- 16/1/1/2 satang from each successful new pair funded with a pack: team, input A, input B, result. Maximum 4 THB to holders and minimum 16 THB gross to team per fully spent pack. No allocation from free uses, repeats, failed or refunded spends.
+- For each slot, pay the current NFT holder at a single confirmed block snapshot. Depth below 3, borrowed input, self, protocol and unminted slots revert to team. Each input slot counts even when identical. On failed reads for eligible minted slots refund the reservation.
+- A transfer changes future recipients only. Discovery history and past wallet credits stay intact. No points, pooled distributions, resale royalty or holder credit awards. Popularity stats are separate from simulated earnings.
 - Off-chain integer simulation, no cash balance or withdrawal. Team sponsors testnet mint gas. Testnet pack purchase is stretch only. A real payment or revenue-sharing launch requires separate approval, compliance and cost review.
 - Replaced the earlier model because free accounts could create claims against paid revenue. Even a payer controlling all eligible recipient wallets receives at most 4 THB back per fully spent 20 THB pack, excluding resale activity. Abuse of free AI, gas and popularity metrics remains a risk.
 
-## Daily quest
-- One global target per day (e.g. "craft Tsunami"), same for everyone.
-- Par score like golf ("6 combines, par 8"). Build.
-- Wordle-style share card (emoji steps, no spoilers). Build.
-- Reward: +20 bonus combines, streak and leaderboard of first 10 solvers. The badge is stretch only. No KUB or cash.
-- Global Ingredient (PROPOSED): one shared daily loan on the regular board only. Use already discovered depth-2 items to avoid directing revenue to a randomly selected holder. Preserve the quest's four-item start.
+## Global Ingredient (DECIDED)
+- One shared daily loan at any depth. Draw once per Bangkok date from discovered non-starters. Avoid consecutive repeats if possible. Leave the board playable when no item qualifies.
+- A loan gives temporary access only. Never mint or transfer an NFT for borrowing. Check permanent access first. A loan cannot turn itself into permanent access by returning the borrowed item as output. Such an output also gets no share.
+- A pack spend normally splits 16/1/1/2 satang. With just A borrowed, pay 17/0/1/2. With both inputs borrowed and a different eligible result, pay 18/0/0/2. Each example assumes the other slots qualify. On a free spend all recipients get zero.
+- Keep separately earned copies and crafted results at midnight. See spec section 3 for the full rules.
 
 ## ElevenLabs sound design
 
@@ -163,7 +164,7 @@ Build (pre-build before 15 Dec, finish on site):
 2. Off-chain combine endpoint: LLM + cache (same pair = same result) + name filter/canonicalisation.
 3. ERC-721 world-first mint on testnet (we pay gas).
 4. Craft count and simulated pack splits to current holders.
-5. Daily quest, share card, ElevenLabs sample mix and silent visual feed.
+5. Global Ingredient, ElevenLabs sample mix and silent visual feed.
 Fallback if embedded wallet fails: guest wallet login.
 Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KUB L2.
 
