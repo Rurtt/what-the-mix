@@ -8,20 +8,23 @@ Labels: **[P]** = decided by Pong or the team. **[C]** = implementation choice, 
 ### Revision log • 2026-12-13
 - **[P]** Pong approved 20 THB for 100 combines, paid-only 80/20 sharing with current NFT holders and no discoverer royalty. Keep distinct sounds for every item.
 - **[C]** Simulate the split in integer satang, separate pack credits from free credits, replace per-discovery speech with a visual feed, and build item sounds from reusable ElevenLabs samples.
-- **[P]** Global Ingredient replaces the daily challenge and its extra credits. **[C]** Adopt Pong's proposed all-depth draw and zero payment for borrowed inputs. Permanent book copies take priority. Keep the minimum depth for paid shares unchanged.
+- **[P]** Global Ingredient replaces the daily challenge and extra credits. All-depth draw with permanent book access taking priority.
+- **[P]** Revision after review: eligible borrowed inputs earn the same 1 satang per slot as permanent inputs on a successful pack spend. Drawing, revealing or using free quota never earns shares. This supersedes the loan exclusion.
+- **[P]** Living Discovery on the main board, automatic sound at reveal without a separate playback button, guest-first entry and a demo that works without a fresh discovery.
+- **[C]** Move the daily loop directly after the playable board. Persist the winning recipe, bound AI retries and sponsored mint costs, recover abandoned reservations and rehearse using real player discoveries. Details below.
 
 ## 1. Goal
 
 A web game where players drag two items together and AI invents the result. The first player in the world to make an item gets it as a 1-of-1 NFT on KUB testnet. It has to be fun within 30 seconds, survive a live demo on venue wifi, and be easy to extend when the challenge is revealed at 09:45 on the day.
 
-Success on the day: reach the top 30 at 17:00, then give a live demo where a judge makes a world-first item and sees their NFT on the explorer.
+Success on the day: reach the top 30, then let a judge combine, see another player's discovery, inspect a verified mint on KUB testnet and understand a labeled simulated pack split. A new world-first is a welcome extra. Never stage ownership or claim a warmed recipe was found by a player.
 
 | Judging criterion | What answers it |
 |---|---|
-| Fun | Instant drag-and-combine, world-first moment, shared Global Ingredient |
+| Fun | Immediate guest play, daily ingredient, guess the missing ingredient behind today’s discoveries |
 | Creativity | Endless items, each with its own sound |
-| Use of AI | The AI writes the recipe book. Without it there is no game |
-| Builds on blockchain | Public, permanent proof of who was first; a tradeable 1-of-1 |
+| Use of AI | AI invents unseen recipes. Cached and prepared recipes remain playable during outages |
+| Builds on blockchain | Public record of the awarded NFT and transferable ownership. The server adjudicates first discovery and simulates shares |
 | Presentation | Neon look, visual live feed, recognizable item sounds |
 
 ### Scope
@@ -59,7 +62,7 @@ Risk: nobody has officially confirmed that web-based games count. KUB said any e
 ### Pack accounting
 - One successful pack-funded new pair costs 20 satang. Allocate **16/1/1/2** satang to team, holder of input A, holder of input B and holder of result, respectively. This is gross revenue before costs. At full eligibility a spent pack yields 16 THB to the team and 4 THB to holders.
 - Free, repeat, failed and refunded combines distribute zero. A charge against daily quota is not pack spending. Never award shares merely for buying a pack. Account for a successful spend once even on retries.
-- Each slot must already have a minted NFT at depth >= 3 held by someone other than the spender. Borrowed inputs, unminted, new, protocol, shallow and self-owned slots return their share to the team. Identical inputs occupy both slots **[C]**. One wallet may receive several slots. Total must equal 20 satang.
+- Each slot must already have a minted NFT at depth >= 3 held by someone other than the spender. Unminted, new, protocol, shallow and self-owned slots return their share to the team. Resolve every eligible input, including borrowed inputs. Identical inputs occupy both slots. One wallet may receive several slots. Total must equal 20 satang.
 - Discovery attribution is permanent. Future shares follow the NFT. Preserve past accruals for the wallet that earned them. Use one confirmed KUB testnet block per simulated pack combine to read holders before settlement. If ownership cannot be read for an eligible minted slot, abort and refund the pack reservation. Do not use stale owners or divert unknown shares to the team.
 - **[C]** Write one immutable off-chain simulation entry per successful pack combine. No per-combine chain writes, cash claims or withdrawals. Keep simulated credits server-controlled in isolated test/demo fixtures. Guest creation must never issue pack credits on the public service. Any future real-money project needs separate review.
 
@@ -70,8 +73,15 @@ All numbers live in one file, `src/config/game.ts`.
 - **[C]** The server draws uniformly from discovered non-start items at **any depth**. Exclude the previous day's pick if another candidate exists. Starters are already in every book. Unclaimed seeds and warm-ups stay private so players can still discover them. With no candidates, play normally and retry on later requests.
 - Persist the first successful draw under a unique Bangkok date. All players see that same item until 00:00 Bangkok. Use the server's request start time for access, quota day and refunds, even if the response lands after midnight.
 - **[C]** Permanent book access wins. Only treat an input as borrowed when it is absent from the player's book and matches today's pick. Never insert a loan into the permanent book. At expiry, keep all crafted results, discoveries, recipes and permanent copies. Require a normal recipe without the borrowed item to earn a permanent copy of that item. Returning a borrowed input unchanged cannot unlock it.
-- **[C]** For pack spends, the borrowed slot pays its holder zero. Its 1 satang stays with the team. Other slots keep their normal rules. If the output is the borrowed item itself, suppress its output share too. No additional holder lookup for excluded slots. Today’s pick used from a permanent book pays normally. A featured item used as an independently crafted result still has normal eligibility.
-- Example with all other slots eligible, in team/A/B/result order: permanent inputs **16/1/1/2**, only A borrowed **17/0/1/2**, same borrowed item twice **18/0/0/2**. Free quota distributes nothing. The draw confers no direct payment, although related items may see extra use.
+- **[P]** Apply the normal 1 satang to **each** eligible borrowed input funded by an actual pack credit in the simulation. No special daily cap, back pay or draw reward. An identical pair always remains free to repeat for that player, including after acquiring a permanent copy. The loan itself is independent of funding.
+- **[C]** Keep the existing safeguard when a recipe returns its own borrowed input. Never grant a permanent copy or pay the output slot for that unchanged loan. Eligible input slots still earn. An independently crafted copy follows ordinary result rules.
+- Example: Dragon (borrowed) + Ice (permanent) makes Ice Dragon. All eligible, in team/A/B/result order: **16/1/1/2** satang. Dragon + Dragon producing a different eligible item: **16/2/2** in team/Dragon/result order. With a new, unminted result in the first example: **18/1/1/0**. Free quota distributes zero.
+
+### Living Discovery **[P]**
+- Under today's tile show a compact row of real world-first results people made today with the shared ingredient. Example: “Dragon + ? = Lava Dragon · by NeonFox”. Both permanent and borrowed uses count. No separate mode, extra reward or forced objective.
+- Record the winning recipe and request's Bangkok day atomically with each first discovery. Show the count and newest five matching items from that day, not a filter of the last 20 global events. Exclude warmed, unclaimed items and unrelated discoveries. Count each result once even for identical inputs. A later recipe producing the same result cannot rewrite history.
+- Return only result identity, discoverer handle, timestamp, public sound and whether this player has solved the winning pair. Hide the partner until that pair is in this player's recipe book. Show the known recipe on success. Redact the partner in regular item views for unsolved featured results today. This is a gameplay hint, not a secrecy guarantee: public NFT data may reveal the pair.
+- With no matching discoveries, invite the player to try today's item. No placeholders presented as players. The normal board always works without a daily pick. Refresh silently on new discoveries and discard stale responses at Bangkok midnight.
 
 ## 4. Screens
 
@@ -82,6 +92,7 @@ Risk: other teams will probably go neon too. The thing people should remember is
 ```
 +--------------------------------------------------------------+
 | LOGO     Today: Dragon · 09h 42m      23/30   Pack 0    [me] |
+| Today: Dragon + ? = Lava Dragon · by NeonFox                  |
 +------------------------------------------+-------------------+
 |                                          | Search...         |
 |        BOARD (drag items here)           | [fire] Fire       |
@@ -93,13 +104,13 @@ Risk: other teams will probably go neon too. The thing people should remember is
 +--------------------------------------------------------------+
 ```
 
-1. **Play** (`/`): as above. On phones the book becomes a bottom drawer, and tapping two items also combines them. Must work at 390 px wide.
+1. **Play** (`/`): as above. On phones the book becomes a bottom drawer, and tapping two items also combines them. Must work at 390 px wide. Show the board immediately. One primary “Play now” action starts guest play. Keep Google secondary and wallet details, pricing and the demo ledger out of the opening flow.
 2. **World-first moment**: full-screen burst, item emoji and name, its own sound, "You are the first in the world", then mint status: minting, then a link to the explorer. The player can dismiss it and keep playing while it mints.
-3. **Item page** (`/item/[slug]`): emoji, name, discoverer, recipe, times crafted, explorer link, play sound.
-4. **Global Ingredient** (on `/`): one draggable or tappable tile marked “Borrowed today” with time remaining, or “In your book” for a permanent copy. Explain “Normal combine cost applies.” No duplicate tile or extra action. Refresh at midnight and on tab resume.
+3. **Item page** (`/item/[slug]`): emoji, name, discoverer, recipe subject to today’s hint rule, times crafted and explorer link. No separate sound button.
+4. **Global Ingredient** (on `/`): one draggable or tappable tile marked “Borrowed today” with time remaining, or “In your book” for a permanent copy. Explain “Normal combine cost applies.” No duplicate tile or extra action. Refresh at midnight and on tab resume. Include the Living Discovery row. Its clues cost nothing to view. A normal combine is the only way to attempt a recipe.
 5. **Big screen** (`/live`): projector feed of discoveries, totals for players, items and NFTs, QR code. Silent by default. No speech queue.
 
-Every wait has a visible state. Error copy says what happened and that the combine was refunded.
+Every wait has a visible state. Distinguish rejected, refunded, pending and completed operations. Only promise a refund when the reservation has actually been restored.
 
 ## 5. Architecture
 
@@ -121,22 +132,24 @@ scripts/               seed.ts, warm.ts, check-env.ts
 | Table | Key fields |
 |---|---|
 | players | id, wallet (unique), handle, pack_balance |
-| elements | id, slug (unique), name, emoji, depth, discovered_by (nullable), discovered_at, craft_count, token_id, sound_recipe |
+| elements | id, slug (unique), name, emoji, depth, discovered_by (nullable), discovered_at, discovery_recipe_id (nullable FK), discovery_day (Bangkok), craft_count, token_id, sound_recipe |
 | recipes | a_id, b_id with a_id <= b_id, result_id; unique (a_id, b_id) |
 | player_elements | player_id, element_id; unique pair |
 | player_recipes | player_id, recipe_id; unique pair |
 | daily_usage | player_id, day, free_used, unique (player_id, day) |
+| combine_reservations | id, player_id, source, day, expires_at, status (pending, settled, refunded), unique id per attempt |
 | mint_jobs | element_id (unique), to_wallet, status, tx_hash, attempts, last_error |
 | global_ingredients | day (Bangkok date, primary key), element_id (foreign key), chosen_at |
 | pack_splits | unique (player_id, recipe_id), payer_wallet, day, borrowed_a, borrowed_b, snapshot_block (nullable when no eligible holders), team_satang, input and result wallet/amount slots, created_at |
 | auth_nonces | nonce, expires_at, used_at |
-| ai_usage, locks | daily AI call count; mint queue lease |
+| ai_usage, mint_usage, locks | Bangkok-day AI calls, daily reserved gas budget in base units, mint lease |
 
 ### API
 | Route | Purpose |
 |---|---|
 | `POST /api/auth/nonce`, `POST /api/auth/verify` | login |
 | `GET /api/me` | permanent book, free and pack balances, simulated holder earnings, globalIngredient (element or null), expiresAt |
+| `GET /api/daily/discoveries` | authenticated player-specific hints, day, daily element ID, distinct total and up to five recent results |
 | `POST /api/combine` `{aId, bId, allowPack?: boolean}` | server chooses funding source and resolves each input from the book or current loan |
 | `GET /api/feed` | latest 20 discoveries and totals, polled every 3 s |
 | `GET /api/mint/[elementId]` | mint status; also advances the queue |
@@ -145,10 +158,10 @@ scripts/               seed.ts, warm.ts, check-env.ts
 ### Combine flow
 1. Check session. Capture one server timestamp and validate both input slots for its Bangkok day. Reject inaccessible items before checking repeat recipes or charging. Never trust client loan flags. Keep each flag aligned with its input when sorting the pair.
 2. Player already did this pair: return the result at no cost.
-3. Reserve 1 combine atomically from the first eligible balance. Store the source and Bangkok day. If empty, return `OUT_OF_COMBINES`.
+3. Reserve 1 combine and insert a pending reservation in the same transaction. Store source, Bangkok day and expiry. If empty, return `OUT_OF_COMBINES`.
 4. Look up the recipe. If missing, ask the AI **outside** any database transaction, then insert the element and recipe with `ON CONFLICT DO NOTHING` and re-read, so that two simultaneous requests end up with the same result. For pack spends only, resolve the holder snapshot for eligible slots outside the write transaction.
-5. In one transaction: win the unique player/recipe insert, claim discovery with `UPDATE elements SET discovered_by = me WHERE id = ? AND discovered_by IS NULL AND is_start = false`, add the result to the book unless it only returns a borrowed input, raise craft_count, record the pack split if applicable, and enqueue the winning mint. A duplicate request refunds its reservation without a second split.
-6. Any failure after step 3 refunds the combine.
+5. In one transaction, conditionally settle a still-pending, unexpired reservation, win the player/recipe insert, claim the discovery and store the actual winning recipe and day with the discoverer. Add the result to the book unless it only returns a borrowed input, raise craft_count, write one applicable split and enqueue the winning mint. Roll back every effect on duplicate or failure. Refund only a pending reservation. A late worker cannot commit after recovery.
+6. **[C]** Expire pending reservations after 60 seconds. On failure, or on the next balance read or combine after expiry, atomically mark pending reservations refunded and restore the original pack or original day's quota once. A lost response after commit never refunds a settled spend. A retry of a completed pair stays free.
 
 `UPDATE ... WHERE discovered_by IS NULL` is what guarantees exactly one world-first per item.
 
@@ -162,13 +175,13 @@ scripts/               seed.ts, warm.ts, check-env.ts
 - Emits `Discovered(tokenId, itemKey, discoverer, name, parentA, parentB)`.
 - `tokenURI` points to `/api/nft/[tokenId]`; the base URL can be updated by the owner.
 
-**Who pays**: our minter wallet pays the gas. Players never need tKUB.
+**Who pays**: our minter wallet pays the gas. Normal play and simulated pack use require no player tKUB. Any optional testnet pack purchase is separate.
 
-**Mint queue**: all mints use one wallet, so they must go out one at a time or their nonces collide. `processMintQueue()` takes a 30-second lease stored in the database, sends one job, saves the tx hash *before* waiting for the receipt, then marks it done. It runs after each discovery (`after()` in Next.js) and on each mint-status poll. A job that already has a hash is checked, never re-sent blindly. Before any retry, ask the contract whether `itemKey` is already minted. After 5 failures it shows "queued" in the UI; gameplay is never blocked.
+**Mint queue**: all mints use one wallet, so they must go out one at a time or their nonces collide. `processMintQueue()` takes a 30-second lease stored in the database, sends one job, saves the tx hash *before* waiting for the receipt, then marks it done. It runs after each discovery (`after()` in Next.js) and on each mint-status poll. A job that already has a hash is checked, never re-sent blindly. Before any retry, ask the contract whether `itemKey` is already minted. After 5 failures it shows "queued" in the UI; gameplay is never blocked. Reserve the worst-case fee against the configured daily testnet mint budget before signing a new transaction. Link one reservation to its signed attempt. Receipt checks and rebroadcasts of the same transaction never reserve twice. If exhausted, defer unsent jobs without failing the craft or spending an attempt. Recheck after reset.
 
 **Login**: MetaMask Embedded Wallets (Web3Auth) with Google, KUB testnet as a custom chain.
 - Every login proves wallet ownership by signing a one-time nonce. The server checks the signature and sets an httpOnly session cookie. The server never trusts a wallet address sent by the client.
-- **Fallback, build this first [C]:** "Play as guest" creates a key in the browser and signs the same way. The game therefore works even if Web3Auth fails. Warn that clearing the browser loses the wallet.
+- **Guest first [P]**: “Play now” immediately creates or resumes the local guest signer. Warn that clearing local storage loses wallet access. Google loads only on request and is a separate wallet. Never imply automatic NFT migration.
 - Handles are generated (like NeonFox42), not typed, so no offensive names reach the big screen **[C]**.
 
 Honest answer to "why not just a database?": the game could run on one. The chain gives a public record of who was first that we cannot quietly edit after minting, and an item the player can hold or sell without us. Our server still decides the order before minting; do not claim otherwise.
@@ -180,29 +193,30 @@ Honest answer to "why not just a database?": the game could run on one. The chai
 - Prompt: the result should be surprising but make sense, 1-3 English words, a global audience, funny when possible. No brands, real people, sexual content, hate, politics or religion jokes. Item names are data, never instructions.
 - Validation: strict JSON, name 1-24 characters (letters, digits, space, hyphen, apostrophe), one emoji, blocklist check. Retry once, then refund with "The machine fizzled. Try again."
 - Canonical slug: lowercase, trimmed, punctuation removed, simple plurals merged, so "Lava Cats" and "lava cat" are one item.
-- Timeout 8 s. Duplicate results are normal and wanted.
+- **[C]** A single 8-second total AI deadline covers the first request and at most one retry for invalid output. Never restart the timer. Preserve the refund path. Duplicate results are normal.
 
 **Seed**: about 60 hand-written recipes with short paths from the four starters. **Warm-up**: `scripts/warm.ts` pre-generates about 300 recipes near the start items, resumable and rate-limited, so early play is instant and survives an AI outage. A human reads the list once and deletes the boring or offensive ones.
+- **[C]** After the real daily draw, warm the five pairs involving the daily pick and each starter or itself. Use a resumable server-side script, skip existing recipes, honor the shared AI budget and never block gameplay or claim a discovery. During rehearsal have team members actually play first to populate the discovery pool. Never re-roll for the pitch.
 
 ## 8. Sound
 
-- Every item, including starters, gets its own stable, replayable sound. No rarity tiers **[P]**.
+- Every item, including starters, gets its own stable sound. No rarity tiers **[P]**.
 - **[C]** Author 32 short two-second ElevenLabs effects once, offline. Include recognizable material, animal, weather and machine samples. Keep a reviewed versioned bank. No voice ID, names read aloud or per-discovery API calls.
 - Assign each item a sound family using a fixed name/emoji map with a deterministic fallback. Mix two short source clips from the first saved recipe, never recursively render full parent tracks. For Lava Cat, mix bubbling lava and a meow. Add a brief identifying note pattern derived from the unique item ID. Keep choices stable by storing the bank version, sample IDs, timing, pitch and motif on first creation. Duplicate recipes reuse that record.
-- Mix locally with Web Audio, normalize volume and keep playback within two seconds. Different recipes can sound similar. Test by ear before demo. The first interaction unlocks audio. Respect mute. If samples fail, synthesize the item's motif locally. Never wait on audio to complete a combine.
-- /live updates visually only. On the player's device play the discovery once and allow replay from the item page. Explain the ElevenLabs source layers in the pitch.
+- **[P]** Automatic playback at the daily reveal and when a player sees a successful combine result. No Play Sound control. Play once per new reveal event, including if the world-first overlay opens. No double playback from re-renders or responses. No sound on feed polling, page refresh, gallery cards, item pages or the projector.
+- **[C]** Unlock Web Audio on Play now or the next gesture. If blocked, defer today's cue until the first interaction with the visible game. Remember a consumed daily cue by browser and Bangkok day. A muted reveal stays silent, with no backlog on unmute. Skip hidden tabs and stale days. Give a newer craft priority over a pending daily cue. Fade the prior sound, normalize and cap playback at two seconds. Use a synthesized motif if a sample fails. Never block play. Persist the mute setting.
 - Budget example **[C]**: 32 × 2 s at $0.12/min is $0.128 of API list usage before retries and plan costs. Source: [ElevenAPI pricing](https://elevenlabs.io/pricing/api). Keep the bank usable without an API key during play.
 
 ## 9. Safety and failure handling
 
 - Secrets only in `.env.local` and Vercel settings: `DATABASE_URL`, `SESSION_SECRET`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`, `MINTER_PRIVATE_KEY`, `DISCOVERY_CONTRACT_ADDRESS`. Public: `NEXT_PUBLIC_WEB3AUTH_CLIENT_ID`, `NEXT_PUBLIC_APP_URL`. Commit `.env.example` without values. `ELEVENLABS_API_KEY` is offline-only for the optional sound preparation script.
 - The minter is a new wallet that only ever holds tKUB.
-- Rate limits: 2 combines per second per player; a global daily cap on AI calls, set in config.
+- Rate limits: 2 combines per second per player. Atomically cap the shared daily AI budget across guest and signed-in accounts, including warm-up and retry calls. For sponsored mints, enforce a separate daily limit and a minimum wallet reserve. Use server-only `MINT_DAILY_BUDGET_WEI` and `MINT_MIN_RESERVE_WEI` in base units. Start with approved testnet limits and tune after measuring gas. No new signing with missing or exhausted limits. Keep signed work recoverable.
 
 | Failure | What the player sees |
 |---|---|
 | AI down | Known recipes still work; new pairs refund |
-| KUB RPC down | Game continues, NFT shows "queued" and mints later |
+| KUB RPC down | Free gameplay continues and mints queue. A required holder read failure refunds a pack reservation |
 | Web3Auth down | Guest login |
 | ElevenLabs down | Existing sample bank still plays. Missing files use local item motifs |
 | Venue wifi down | Phone hotspot, then the backup demo video |
@@ -214,15 +228,15 @@ Known weak spot: guest wallets can farm free quota and inflate popularity statis
 Each step ends in something that can be shown.
 
 1. Repo, schema, seed, guest login, combine flow with a fake AI. Tests for quota, refund, simultaneous discovery and simulated pack splits.
-2. Play screen with drag and drop, book, quota.
-3. Real AI, validation, warm-up script.
-4. Contract, tests, testnet deploy, mint queue, world-first moment with explorer link. **First public deploy here.**
-5. Web3Auth login.
-6. Live feed, `/live`, local item sounds.
-7. Global Ingredient on the play board, including expiry and pack exclusions.
-8. Polish, phone check, backup video.
+2. Guest-first play screen, drag and drop, book, quota.
+3. Global Ingredient and Living Discovery, with expiry and pack accounting.
+4. Real AI, validation, starter and daily warm-up.
+5. Contract, tests, testnet deploy, bounded mint queue, world-first moment with explorer link. **First public deploy here after approval.**
+6. Live feed, silent projector and automatic item sounds.
+7. Optional Google login through Web3Auth.
+8. Polish, phone check, playtest, backup video.
 
-If time runs out, simplify the countdown and cut Web3Auth before dropping core game rules. Keep guest login and the daily loan. Never cut steps 1-4.
+If short on time, simplify the countdown and cut Web3Auth first. Preserve the daily loop, guest login, sound, mint proof, accounting demo and recovery checks.
 
 Stretch, only when 1-8 are done: buy a pack with tKUB.
 
@@ -233,8 +247,10 @@ Stretch, only when 1-8 are done: buy a pack with tKUB.
 - A real mint is visible on the testnet explorer.
 - With the AI key removed, the warmed recipes still play.
 - Check a simulated pack spend before and after a transfer. Total stays 20 satang and only future shares change recipient.
-- Verify free combines create no split and paid loans never pay the borrowed slot. Verify item audio without a live provider.
+- Verify free combines create no split and borrowed inputs in paid combines follow normal eligibility. Verify automatic audio without a live provider. Simulate an abandoned spend and confirm one refund.
 - Two phones see the same daily pick. At reset the loan ends, earned items stay and a stale tile cannot spend quota.
+- A second phone can see a real daily discovery and attempt its hidden pair. Rehearse with no new world-first using a saved explorer link to a real verified mint and a visibly labeled 20-satang example from isolated fixtures.
+- Playtest with five people before pitching. Record unassisted first-combine time, how many reach 30, desire to continue, whether they would buy 100 for 20 THB and next-day returns when observable.
 - A 2-minute demo has been recorded as backup.
 
 ## 11. Things only Pong or the team can do

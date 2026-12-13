@@ -63,7 +63,7 @@ AI Arcade on KUB Chain, กรุงเทพ, 15 ธ.ค. 2026, 09:00-21:00 (�
 | ผู้ถือ NFT ผลลัพธ์ | 2 |
 
 - เฉพาะ NFT ที่ Mint แล้ว มี depth ตั้งแต่ 3 และผู้ถือคนละคนกับผู้ใช้แพ็ค ส่วนที่ไม่มีสิทธิ์กลับเข้าทีม
-- ถ้ายืมวัตถุดิบประจำวัน ช่องที่ยืมไม่รับส่วนแบ่ง เงิน 1 สตางค์ของช่องนั้นอยู่กับทีม ช่องอื่นใช้กติกาเดิม
+- วัตถุดิบยืมที่เข้าเกณฑ์ได้ส่วนแบ่งเท่าของถาวรเมื่อใช้แพ็ค ช่องละ 1 สตางค์ ถ้าใช้ Dragon สองช่อง ผู้ถือได้รวม 2 สตางค์ การสุ่มเฉย ๆ ไม่จ่ายเงิน
 - ผสมจากสิทธิ์ฟรี สูตรซ้ำ ผสมล้มเหลวหรือคืนสิทธิ์ ไม่เกิดส่วนแบ่ง
 - ผู้ค้นพบคนแรกมีชื่อในประวัติ เมื่อโอน NFT ส่วนแบ่งครั้งถัดไปเป็นของผู้ถือใหม่ ยอดที่สะสมไปแล้วอยู่กับผู้ถือเดิม
 - ไม่มี Royalty ตอนขายต่อ ตลาดซื้อขายยังไม่อยู่ในเดโม
@@ -71,21 +71,23 @@ AI Arcade on KUB Chain, กรุงเทพ, 15 ธ.ค. 2026, 09:00-21:00 (�
 ## Global Ingredient
 - ทุกวันสุ่มของที่มีคนค้นพบแล้ว 1 ชิ้นให้ทุกคนยืมบนกระดานปกติ ไม่จำกัด Depth ยกเว้นของเริ่มต้นที่ทุกคนมีอยู่แล้ว
 - ยืมฟรีถึงเที่ยงคืนเวลาไทย ผสมคู่ใหม่ใช้โควต้าตามปกติ ไม่แจก NFT หรือโควต้าเพิ่ม
-- เก็บผลลัพธ์ที่สร้างได้ถาวร ถ้าผสมแล้วได้ของยืมชิ้นเดิมกลับมา ของนั้นยังเป็นของยืม
+- เก็บผลลัพธ์ที่สร้างได้ถาวร ถ้าผสมแล้วได้ของยืมชิ้นเดิมกลับมา ของนั้นยังเป็นของยืม กรณีได้ของยืมชิ้นเดิมกลับมา งดเฉพาะส่วนแบ่งผลลัพธ์ ช่องวัตถุดิบยังคิดปกติ
 - ถ้ามีของในสมุดถาวรอยู่แล้ว ใช้สำเนาถาวรตามกติกาปกติ
+- เก็บประวัติสูตรไว้ถาวร แม้หมดเวลายืมแล้ว วันหลังมีวัตถุดิบครบ ผสมสูตรเดิมซ้ำฟรีและไม่จ่ายส่วนแบ่งซ้ำ
+- Living Discovery แสดงสิ่งที่คนค้นพบครั้งแรกวันนี้จากวัตถุดิบประจำวัน ซ่อนอีกส่วนของสูตรจนผู้เล่นทำสูตรเดียวกันได้
 
 ## ElevenLabs
 - ทุกชิ้นมีเสียงประจำตัว ใช้เสียงต้นแบบ 32 เสียงจาก ElevenLabs ผสมบนเครื่องผู้เล่น เพิ่มทำนองเฉพาะชิ้น
-- จอใหญ่แสดงชื่อคนและของที่ค้นพบ ตัดเสียงประกาศรายคน
+- จอใหญ่แสดงชื่อคนและของที่ค้นพบ ตัดเสียงประกาศรายคน เสียงเล่นเองเมื่อเผยของประจำวันและผลผสม ไม่มีปุ่มเล่นเสียงแยก ปิดเสียงได้
 
 ## ทำในวันงาน vs ใส่สไลด์
 - **ทำจริง:** login, ผสมของด้วย AI, mint NFT บน testnet, จำลองส่วนแบ่งจากแพ็ค, Global Ingredient, เสียงไอเทม และจอค้นพบสด
 - **ใส่สไลด์:** ตลาด NFT, ข้อเสนอค่าตลาด 5%, season, แบรนด์สปอนเซอร์, ตัวเลข tx, KUB L2
 
 ## ต้องทำก่อน 15 ธ.ค.
-1. ให้เพื่อนที่ใช้ crypto 5 คนลองเล่นหรือฟัง pitch แล้วถามว่าแพ็ค 20 บาทแพงไปไหม
+1. ให้ 5 คนลองเล่นเอง จับเวลาผสมครั้งแรก ดูว่าเล่นครบ 30 ครั้งไหม ถามว่าอยากเล่นต่อและยอมซื้อ 100 ครั้งราคา 20 บาทไหม
 2. เช็คค่า gas จริงบน KUB testnet
-3. ลอง Web3Auth login บน testnet และส่ง tx 1 ครั้ง
+3. ทดสอบ Guest ก่อน Google เตรียมลิงก์ Mint จริงบน Testnet สำหรับเดโม ขออนุญาต Pong ก่อนส่งธุรกรรม
 4. ลงทะเบียนรับ ElevenLabs Creator Plan ฟรี (รายบุคคล ทุกคนในทีมควรลง ลิงก์ Google Form อยู่ในประกาศ 10 ธ.ค. ใน OpenChat)
 
 ---
@@ -128,7 +130,9 @@ Alternative mentioned earlier: an "X beats Y" style AI game. Not pursued.
 - 2026-12-13 FACT: organizer confirmed pre-building is allowed; on-site build is 5 hours, not 6-8.
 - 2026-12-13 DECIDED (Pong): keep 30 free/day, pre-build, demo-ready dark neon. Supersede the original pack and holder reward model with 100 for 20 THB, 80/20 paid-only split to current holders and no discoverer royalty. Every item has its own sound.
 - 2026-12-13 DESIGN CHOICE: pre-generate a fixed sound bank and mix locally. Retire per-discovery speech. A possible 5% marketplace fee remains unapproved.
-- 2026-12-13 DECIDED (Pong): Global Ingredient replaces the daily challenge. No extra daily reward credits. DESIGN CHOICE: adopt the proposed unrestricted depth and exclude borrowed input shares.
+- 2026-12-13 DECIDED (Pong): Global Ingredient replaces the daily challenge. Keep the unrestricted depth draw and no extra daily reward credits.
+- 2026-12-13 DECIDED (Pong, revised): borrowed inputs receive the same 1 satang per eligible pack-funded slot as permanent inputs. Retire the prior exemption because that same pair stays free on subsequent uses. No payment for the draw alone.
+- 2026-12-13 DECIDED (Pong): add Living Discovery, guest-first entry, automatic sound on reveal, no audio button, robust budgets and a demo independent of a fresh world-first.
 
 ## Current economy (not player-tested)
 - 1 play = 1 combine, new or duplicate result. A world-first discovery is an outcome, not a separate action.
@@ -141,7 +145,7 @@ Alternative mentioned earlier: an "X beats Y" style AI game. Not pursued.
 ## Holder shares (DECIDED)
 
 - 16/1/1/2 satang from each successful new pair funded with a pack: team, input A, input B, result. Maximum 4 THB to holders and minimum 16 THB gross to team per fully spent pack. No allocation from free uses, repeats, failed or refunded spends.
-- For each slot, pay the current NFT holder at a single confirmed block snapshot. Depth below 3, borrowed input, self, protocol and unminted slots revert to team. Each input slot counts even when identical. On failed reads for eligible minted slots refund the reservation.
+- For each slot, pay the current NFT holder at a single confirmed block snapshot. Depth below 3, self, protocol and unminted slots revert to team. Borrowing does not disqualify an input. Each input slot counts even when identical. On failed reads for eligible minted slots refund the reservation.
 - A transfer changes future recipients only. Discovery history and past wallet credits stay intact. No points, pooled distributions, resale royalty or holder credit awards. Popularity stats are separate from simulated earnings.
 - Off-chain integer simulation, no cash balance or withdrawal. Team sponsors testnet mint gas. Testnet pack purchase is stretch only. A real payment or revenue-sharing launch requires separate approval, compliance and cost review.
 - Replaced the earlier model because free accounts could create claims against paid revenue. Even a payer controlling all eligible recipient wallets receives at most 4 THB back per fully spent 20 THB pack, excluding resale activity. Abuse of free AI, gas and popularity metrics remains a risk.
@@ -149,23 +153,25 @@ Alternative mentioned earlier: an "X beats Y" style AI game. Not pursued.
 ## Global Ingredient (DECIDED)
 - One shared daily loan at any depth. Draw once per Bangkok date from discovered non-starters. Avoid consecutive repeats if possible. Leave the board playable when no item qualifies.
 - A loan gives temporary access only. Never mint or transfer an NFT for borrowing. Check permanent access first. A loan cannot turn itself into permanent access by returning the borrowed item as output. Such an output also gets no share.
-- A pack spend normally splits 16/1/1/2 satang. With just A borrowed, pay 17/0/1/2. With both inputs borrowed and a different eligible result, pay 18/0/0/2. Each example assumes the other slots qualify. On a free spend all recipients get zero.
+- Pack examples with eligible inputs: 16/1/1/2 satang for team/A/B/result even if either input is borrowed. Dragon + Dragon with a distinct eligible result gives 16/2/2 to team/Dragon/result. With an unminted result, 18/1/1/0. No split on free quota or repeats. Winning a draw can increase exposure but never credits a wallet directly.
 - Keep separately earned copies and crafted results at midnight. See spec section 3 for the full rules.
+- Keep recipe history after expiry. Once the inputs are accessible again, repeating the same pair stays free even after a loan becomes permanent.
+- Living Discovery shows today’s actual first discoveries with the shared ingredient. Store the winning recipe and Bangkok request day. Reveal the hidden partner to a player who completed that pair. Count both loan and permanent uses. Treat it as a hint because on-chain data is public.
 
 ## ElevenLabs sound design
 
 - Prepare 32 reviewed two-second samples offline with ElevenLabs. Reuse them through a versioned Web Audio mix and a permanent item-specific motif. Starts and discoveries have sound, without rarity tiers. Missing key or asset uses a local synth.
-- Text-only projector feed, no speech queue. No runtime provider calls for audio. Demonstrate how both ingredients are audible in Lava Cat.
+- Text-only projector feed, no speech queue. No runtime provider calls for audio. Demonstrate how both ingredients are audible in Lava Cat. Automatically play once on daily reveal and on each successful result. Respect mute and browser unlock, avoid duplicate playback on refresh or feed events.
 - Budget at [ElevenAPI list rates](https://elevenlabs.io/pricing/api): 64 seconds at $0.12 per minute costs $0.128 of usage before retries, subscriptions and hosting. Event credits are separate. Check detailed terms before distribution.
 
 ## Build vs slides
 Build (pre-build before 15 Dec, finish on site):
-1. Web3Auth embedded-wallet login on KUB testnet.
-2. Off-chain combine endpoint: LLM + cache (same pair = same result) + name filter/canonicalisation.
-3. ERC-721 world-first mint on testnet (we pay gas).
-4. Craft count and simulated pack splits to current holders.
-5. Global Ingredient, ElevenLabs sample mix and silent visual feed.
-Fallback if embedded wallet fails: guest wallet login.
+1. Start with guest play and one-tap entry. Google is secondary and uses a separate wallet.
+2. Off-chain combine with one 8-second AI deadline, recoverable pending debits and an independent AI budget. Implement Global Ingredient and Living Discovery immediately after the board.
+3. Warm the four starter pairs with the chosen daily ingredient plus its self-pair. Keep warm-up distinct from player discovery.
+4. ERC-721 testnet mint under a separate sponsor budget and reserve. Ask before deploy, push or any on-chain transaction.
+5. Simulated pack splits based on current holders, silent visual feed and local automatic sounds.
+6. Rehearse with a real discovery on two phones, a verified mint link and a labeled simulated receipt. A live world-first is optional.
 Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KUB L2.
 
 ## Weak spots
@@ -179,6 +185,6 @@ Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KU
 ## Open items
 - Team agrees roles and game name.
 - Verify gas per mint on KUB testnet (gas price read 2026-12-13: 30 gwei).
-- Test Web3Auth login + 1 tx on testnet.
+- Rehearse guest and Google login. Secure approval before any testnet transaction.
 - Each member registers for ElevenLabs credits (Google Form in OpenChat, 10 Dec).
 - 5-friend validation.
