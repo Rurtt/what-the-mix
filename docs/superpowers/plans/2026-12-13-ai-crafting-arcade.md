@@ -542,11 +542,11 @@ test("RPC down: job stays as it was, and no error reaches the caller");
 - Create: `README.md`, `docs/demo-runbook.md`
 - Modify: whatever the checks turn up
 
-- [ ] **Step 1: Run everything:** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, and `npx hardhat test` in `contracts/`. All pass.
+- [x] **Step 1: Run everything:** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, and `npx hardhat test` in `contracts/`. All pass.
 - [ ] **Step 2: Go through "Done means" in spec section 10** on the deployed site and write the result of each line into `docs/demo-runbook.md`.
-- [ ] **Step 3: Break things on purpose:** wrong AI key, wrong RPC URL, missing audio sample and no ElevenLabs key during play. Each must match the table in spec section 9. Simulate a process stopping after debit, verify one recovery, and check no extra charge after a lost response. Test low mint budget and held jobs.
-- [ ] **Step 4: Secret check.** Search `.next/static` and the git history for the first 8 characters of each secret. Expected: no matches.
-- [ ] **Step 5: Visual polish** at 390 px, 1440 px and 1920 px (projector). World-first moment first.
+- [x] **Step 3: Break things on purpose:** wrong AI key, wrong RPC URL, missing audio sample and no ElevenLabs key during play. Each must match the table in spec section 9. Simulate a process stopping after debit, verify one recovery, and check no extra charge after a lost response. Test low mint budget and held jobs.
+- [x] **Step 4: Secret check.** Search `.next/static` and the git history for the first 8 characters of each secret. Expected: no matches.
+- [x] **Step 5: Visual polish** at 390 px, 1440 px and 1920 px (projector). World-first moment first.
 - [ ] **Step 6: Runbook.** Have the team play real recipes before rehearsal to populate the first draw. Prewarm the daily pairs and save a verified mint link from authorized testnet play. Rehearse a two-minute demo with no new world-first: guest combines, second phone sees a real clue, open the existing explorer proof and show the isolated simulated 20-satang split. No artificial discovery labels. Include database limitations, hotspot steps, budgets and provider switch.
 - [ ] **Step 7: Playtest.** Record first-combine time without coaching, who reaches 30, desire to continue, willingness to buy at 20 THB and next-day return if observable. Keep unknowns explicit.
 - [ ] **Step 8: Pong records the backup video.** Commit and tag `event-ready`.

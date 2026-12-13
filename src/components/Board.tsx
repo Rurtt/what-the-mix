@@ -53,79 +53,84 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
   const { busy, me, error, combine, start } = game;
   const [win, celebrate] = useState<Item | null>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const [chosen, setChosen] = useState<Piece | null>(null),
+  const [pieces, place] = useState<Piece[]>([]),
     [result, setResult] = useState<Item | null>(null),
     [drag, setDrag] = useState<Piece | null>(null);
-  const down = useRef<(Piece & { onBoard: boolean }) | null>(null);
+  const [pair, setPair] = useState<Item[]>([]);
+  const down = useRef<Piece | null>(null);
   const active = busy && me;
-  async function select(item: Item, x = 50, y = 48) {
-    if (!me || busy) return;
-    setResult(null);
-    if (!chosen) {
-      setChosen({ item, x, y });
-      return;
-    }
-    const r = await combine(chosen.item.id, item.id);
+  const chosen = pieces[0];
+  async function mix(a: Item, b: Item) {
+    setPair([a, b]);
+    const r = await combine(a.id, b.id);
     if (r) {
-      setChosen(null);
+      place([]);
       setResult(r.element);
       if (r.worldFirst) celebrate(r.element);
     }
   }
-  function tile(item: Item, onBoard = false) {
-    async function release(e: PE<HTMLButtonElement>) {
+  function tile(item: Item, index = -1) {
+    function tap() {
+      if (!me || busy) return;
+      if (index >= 0 && pieces.length === 2) {
+        void mix(pieces[0].item, pieces[1].item);
+        return;
+      }
+      if (index >= 0 && chosen) {
+        place([]);
+        return;
+      }
+      if (chosen) {
+        void mix(chosen.item, item);
+        return;
+      }
+      setResult(null);
+      place([{ item, x: 50, y: 51 }]);
+    }
+    function release(e: PE<HTMLButtonElement>) {
       const d = down.current;
       down.current = null;
       setDrag(null);
       if (!d || !stage.current) return;
-      const rect = stage.current.getBoundingClientRect();
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) {
-        if (onBoard && chosen) setChosen(null);
-        else void select(item);
+        tap();
         return;
       }
+      const rect = stage.current.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 100,
         y = ((e.clientY - rect.top) / rect.height) * 100;
       if (x < 0 || x > 100 || y < 0 || y > 100) return;
+      const resting = result ? [{ item: result, x: 50, y: 51 }] : pieces;
+      const others = resting.filter((_, i) => i !== index);
+      const target = others.find(
+        (p) =>
+          (Math.abs(x - p.x) * rect.width) / 100 <
+            e.currentTarget.offsetWidth * 0.8 + 30 &&
+          (Math.abs(y - p.y) * rect.height) / 100 < 100,
+      );
+      if (target) {
+        void mix(target.item, item);
+        return;
+      }
       const point = {
         item,
-        x: Math.min(82, Math.max(18, x)),
-        y: Math.min(80, Math.max(20, y)),
+        x: Math.min(83, Math.max(17, x)),
+        y: Math.min(80, Math.max(36, y)),
       };
-      if (onBoard || (!chosen && !result)) {
-        setChosen(point);
-        setResult(null);
-        return;
-      }
-      if (result) {
-        setChosen(point);
-        setResult(null);
-        if (
-          Math.abs(x - 50) * rect.width < 10500 &&
-          Math.abs(y - 48) * rect.height < 9500
-        ) {
-          const r = await combine(result.id, item.id);
-          if (r) {
-            setChosen(null);
-            setResult(r.element);
-            if (r.worldFirst) celebrate(r.element);
-          }
-        }
-        return;
-      }
-      if (chosen) void select(item, x, y);
+      place([...others.slice(-1), point]);
+      setResult(null);
     }
     return (
       <button
         className="tile"
         disabled={!me || busy}
         onClick={(e) => {
-          if (e.detail === 0) void select(item);
+          if (e.detail === 0) tap();
         }}
         onPointerDown={(e) => {
           if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          down.current = { item, x: e.clientX, y: e.clientY, onBoard };
+          down.current = { item, x: e.clientX, y: e.clientY };
         }}
         onPointerMove={(e) => {
           const d = down.current;
@@ -148,7 +153,9 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
     : active
       ? "Fusing…"
       : chosen
-        ? "Pick one more"
+        ? pieces.length === 2
+          ? "Bring them together"
+          : "Pick one more"
         : result
           ? result.name
           : "Pick two items";
@@ -177,7 +184,9 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
                 : active
                   ? "Finding your recipe…"
                   : chosen
-                    ? "Tap another item or drop it here."
+                    ? pieces.length === 2
+                      ? "Drag one onto the other or tap either item."
+                      : "Tap another item or drop it here."
                     : result
                       ? result.id === me?.globalIngredient?.id &&
                         !me.book.some((e) => e.id === result.id)
@@ -196,21 +205,25 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
               <LoginPanel start={start} busy={busy} />
             </>
           ) : active ? (
-            <div className="fusing">
-              <i />
-              <i />
+            <div className="fusing" role="status">
+              {pair.map((e, i) => (
+                <span key={i}>{e.emoji}</span>
+              ))}
             </div>
           ) : (
             <>
               {chosen ? (
-                <div
-                  className="piece"
-                  style={{ left: chosen.x + "%", top: chosen.y + "%" }}
-                >
-                  {tile(chosen.item, true)}
-                </div>
+                pieces.map((piece, i) => (
+                  <div
+                    className="piece"
+                    key={i}
+                    style={{ left: piece.x + "%", top: piece.y + "%" }}
+                  >
+                    {tile(piece.item, i)}
+                  </div>
+                ))
               ) : result ? (
-                <div className="piece result">{tile(result, true)}</div>
+                <div className="piece result">{tile(result, 0)}</div>
               ) : (
                 <div className="empty">
                   <Plus size={44} />
@@ -221,7 +234,7 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
                   className="reset"
                   aria-label="Clear board"
                   onClick={() => {
-                    setChosen(null);
+                    place([]);
                     setResult(null);
                   }}
                 >

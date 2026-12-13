@@ -46,7 +46,7 @@ export function Feed({ live = false }: { live?: boolean }) {
       <footer>
         {label}
         {empty ??
-          data?.items.slice(0, 5).map((e) => (
+          data?.items.slice(0, 3).map((e) => (
             <span key={e.elementId}>
               {e.emoji} {e.handle} discovered <strong>{e.name}</strong>
             </span>

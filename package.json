@@ -15,7 +15,9 @@
     "seed": "tsx scripts/seed.ts",
     "warm": "tsx scripts/warm.ts",
     "remove-element": "tsx scripts/remove-element.ts",
-    "sounds": "tsx scripts/prepare-sounds.ts"
+    "sounds": "tsx scripts/prepare-sounds.ts",
+    "demo": "tsx scripts/demo.ts",
+    "check-secrets": "node scripts/check-secrets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",

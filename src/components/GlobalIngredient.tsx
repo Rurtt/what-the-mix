@@ -25,7 +25,10 @@ export function GlobalIngredient({
         {tile}
         <div>
           <b>
-            Global Ingredient · {Math.floor(left / 60)}h {left % 60}m
+            <a href={"/item/" + item.slug} title={"Inspect " + item.name}>
+              Global Ingredient
+            </a>{" "}
+            · {Math.floor(left / 60)}h {left % 60}m
           </b>
           <small>
             {me.book.some((e) => e.id === item.id)

@@ -73,6 +73,15 @@ export function WorldFirst({
         </svg>
         <h2>WORLD FIRST</h2>
         <div className="prize">
+          {Array.from({ length: 24 }, (_, i) => (
+            <i
+              key={i}
+              aria-hidden
+              style={{ transform: "rotate(" + i * 15 + "deg)" }}
+            >
+              <b style={{ animationDelay: (i % 4) * 45 + "ms" }} />
+            </i>
+          ))}
           <span>{item.emoji}</span>
         </div>
         <h1>{item.name}</h1>
