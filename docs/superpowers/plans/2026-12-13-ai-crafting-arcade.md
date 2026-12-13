@@ -365,7 +365,7 @@ test("every seed passes parseInvention and no pair appears twice");
 - Derive `borrowedA` and `borrowedB` from server state before the AI call. Store the flags with the canonical pair in the simulated ledger.
 - Authenticated `GET /api/daily/discoveries` returns day, daily item ID, count and up to five newest distinct first discoveries with a result, handle, time and solved flag. Return the partner only for solved pairs. Include public result sound data after Task 11.
 
-- [ ] **Step 1: Failing tests** with injected clock and deterministic draw for fixtures.
+- [x] **Step 1: Failing tests** with injected clock and deterministic draw for fixtures.
 
 ```ts
 test("depth 1 and depth 9 are both eligible, starters and undiscovered seeds never are");
@@ -391,11 +391,11 @@ test("solving the winning pair reveals its partner, another recipe does not");
 test("empty and stale daily responses never block play or mislabel the new day");
 ```
 
-- [ ] **Step 2: Run the tests, confirm failure, implement the daily draw.** Reuse `bangkokDay`. Read the row for today first. On a miss, choose uniformly from discovered non-starters, excluding yesterday when possible. Insert once using the unique day and `ON CONFLICT DO NOTHING`, then read the winning row. Do not persist an empty choice.
-- [ ] **Step 3: Integrate access and accounting.** Validate both inputs before repeat handling. Use the same server timestamp for draw, reservation and refund day. Keep loan flags paired with IDs during sorting. Use identical pack eligibility for borrowed and permanent inputs, including holder reads. Redirect only ineligible shares to the team. Suppress permanent unlock and output share when the result is itself a borrowed input. Other results follow ordinary discovery rules. Run the full suite.
-- [ ] **Step 4: Main board.** Show one tappable and draggable daily tile with time remaining and “Borrowed today · Normal combine cost applies” or “In your book”. No extra claim step. Refresh on reset, tab resume and stale access rejection. Remove expired loan tiles, retain book entries and normal results. Verify at 390 px and 1440 px using two sessions.
-- [ ] **Step 5: Living Discovery.** Query discovery_day and discovery_recipe_id on the server. Match either input to today's tile. Check player_recipes against the winning recipe. Display “Dragon + ? = Lava Dragon · by NeonFox” when unsolved. Poll silently alongside the feed and refresh on a win. Use a real empty-state prompt. No separate mode or reward. Test hidden clues and solved states on two phones.
-- [ ] **Step 6: Commit** `feat: add shared daily ingredient and player discovery hints`
+- [x] **Step 2: Run the tests, confirm failure, implement the daily draw.** Reuse `bangkokDay`. Read the row for today first. On a miss, choose uniformly from discovered non-starters, excluding yesterday when possible. Insert once using the unique day and `ON CONFLICT DO NOTHING`, then read the winning row. Do not persist an empty choice.
+- [x] **Step 3: Integrate access and accounting.** Validate both inputs before repeat handling. Use the same server timestamp for draw, reservation and refund day. Keep loan flags paired with IDs during sorting. Use identical pack eligibility for borrowed and permanent inputs, including holder reads. Redirect only ineligible shares to the team. Suppress permanent unlock and output share when the result is itself a borrowed input. Other results follow ordinary discovery rules. Run the full suite.
+- [x] **Step 4: Main board.** Show one tappable and draggable daily tile with time remaining and “Borrowed today · Normal combine cost applies” or “In your book”. No extra claim step. Refresh on reset, tab resume and stale access rejection. Remove expired loan tiles, retain book entries and normal results. Verify at 390 px and 1440 px using two sessions.
+- [x] **Step 5: Living Discovery.** Query discovery_day and discovery_recipe_id on the server. Match either input to today's tile. Check player_recipes against the winning recipe. Display “Dragon + ? = Lava Dragon · by NeonFox” when unsolved. Poll silently alongside the feed and refresh on a win. Use a real empty-state prompt. No separate mode or reward. Test hidden clues and solved states on two phones.
+- [x] **Step 6: Commit** `feat: add shared daily ingredient and player discovery hints`
 
 ---
 

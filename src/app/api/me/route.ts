@@ -4,6 +4,7 @@ import { players, book, elements, splits } from "@/lib/db/schema";
 import { requirePlayer } from "@/lib/auth/session";
 import { getBalance } from "@/lib/combine/quota";
 import { view } from "@/lib/combine/combine";
+import { getDailyIngredient } from "@/lib/daily/ingredient";
 export async function GET() {
   const now = new Date();
   const id = await requirePlayer().catch(() => null);
@@ -33,6 +34,7 @@ export async function GET() {
     .orderBy(sql`created_at desc`)
     .limit(1);
   return Response.json({
+    ...(await getDailyIngredient(db, now)),
     handle: p.handle,
     wallet: p.wallet,
     ...(await getBalance(db, id, now)),

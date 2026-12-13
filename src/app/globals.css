@@ -590,3 +590,66 @@ dialog button:disabled {
     transition: none !important;
   }
 }
+.arena {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.arena .stage {
+  flex: 1;
+}
+.daily {
+  background: #101126;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 4%;
+  font-size: 15px;
+}
+.daily > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.daily .tile {
+  width: auto;
+  padding: 6px 15px;
+  min-height: 48px;
+  flex-direction: row;
+  border-color: #23798e;
+}
+.daily .tile span {
+  font-size: 24px;
+}
+.daily small {
+  display: block;
+}
+.daily b {
+  color: var(--neon);
+}
+.clues {
+  margin-top: 7px;
+  white-space: nowrap;
+  overflow: auto;
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  .daily {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+  .daily small,
+  .clues {
+    font-size: 12px;
+  }
+  .daily > div {
+    gap: 9px;
+  }
+  .daily .tile {
+    max-width: 42%;
+    padding: 6px 10px;
+  }
+  .clues {
+    margin-top: 4px;
+  }
+}

@@ -20,7 +20,7 @@ export default function Page() {
         <QuotaBar me={game.me} open={() => show(true)} />
       </header>
       <div className="workspace">
-        <Board game={game} />
+        <Board key={game.me?.day} game={game} />
       </div>
       {panel && game.me && (
         <PackPanel {...game} me={game.me} close={() => show(false)} />

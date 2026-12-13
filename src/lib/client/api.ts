@@ -1,5 +1,8 @@
 import type { ElementView, CombineResult } from "../combine/combine";
 export type Me = {
+  day: string;
+  expiresAt: string;
+  globalIngredient: ElementView | null;
   handle: string;
   wallet: string;
   freeLeft: number;

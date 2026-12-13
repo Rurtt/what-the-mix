@@ -3,6 +3,7 @@ import { Plus, RotateCcw } from "lucide-react";
 import { START_ITEMS } from "@/config/game";
 import type { ElementView as Item } from "@/lib/combine/combine";
 import type { useGame } from "@/lib/client/useGame";
+import { GlobalIngredient } from "./GlobalIngredient";
 import { Book } from "./Book";
 import { LoginPanel } from "./LoginPanel";
 import { Toast } from "./Toast";
@@ -143,74 +144,91 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
           : "Pick two items";
   return (
     <>
-      <div className="stage" ref={stage}>
-        <Scene />
-        <div className="target" aria-hidden>
-          <div />
-          <i />
-          <b />
-        </div>
-        <div className="instructions">
-          <h1>{title}</h1>
-          <p>
-            {!me
-              ? "Drag or tap two items to discover what they make."
-              : active
-                ? "Finding your recipe…"
-                : chosen
-                  ? "Tap another item or drop it here."
-                  : result
-                    ? "In your book. Tap it to keep mixing."
-                    : "Tap or drag from your item book."}
-          </p>
-        </div>
-        {!me ? (
-          <>
-            <div className="preview">
-              {tile(starters[0])}
-              <Plus size={38} />
-              {tile(starters[1])}
-            </div>
-            <LoginPanel start={start} busy={busy} />
-          </>
-        ) : active ? (
-          <div className="fusing">
-            <i />
-            <i />
-          </div>
-        ) : (
-          <>
-            {chosen ? (
-              <div
-                className="piece"
-                style={{ left: chosen.x + "%", top: chosen.y + "%" }}
-              >
-                {tile(chosen.item, true)}
-              </div>
-            ) : result ? (
-              <div className="piece result">{tile(result, true)}</div>
-            ) : (
-              <div className="empty">
-                <Plus size={44} />
-              </div>
-            )}
-            {(chosen || result) && (
-              <button
-                className="reset"
-                aria-label="Clear board"
-                onClick={() => {
-                  setChosen(null);
-                  setResult(null);
-                }}
-              >
-                <RotateCcw size={17} />
-              </button>
-            )}
-          </>
+      <div className="arena">
+        {me?.globalIngredient && (
+          <GlobalIngredient
+            me={me}
+            hints={game.hints}
+            tile={tile(me.globalIngredient)}
+          />
         )}
-        <Toast message={error} />
+        <div className="stage" ref={stage}>
+          <Scene />
+          <div className="target" aria-hidden>
+            <div />
+            <i />
+            <b />
+          </div>
+          <div className="instructions">
+            <h1>{title}</h1>
+            <p>
+              {!me
+                ? "Drag or tap two items to discover what they make."
+                : active
+                  ? "Finding your recipe…"
+                  : chosen
+                    ? "Tap another item or drop it here."
+                    : result
+                      ? result.id === me?.globalIngredient?.id &&
+                        !me.book.some((e) => e.id === result.id)
+                        ? "Borrowed today. Tap it to keep mixing."
+                        : "In your book. Tap it to keep mixing."
+                      : "Tap or drag from your item book."}
+            </p>
+          </div>
+          {!me ? (
+            <>
+              <div className="preview">
+                {tile(starters[0])}
+                <Plus size={38} />
+                {tile(starters[1])}
+              </div>
+              <LoginPanel start={start} busy={busy} />
+            </>
+          ) : active ? (
+            <div className="fusing">
+              <i />
+              <i />
+            </div>
+          ) : (
+            <>
+              {chosen ? (
+                <div
+                  className="piece"
+                  style={{ left: chosen.x + "%", top: chosen.y + "%" }}
+                >
+                  {tile(chosen.item, true)}
+                </div>
+              ) : result ? (
+                <div className="piece result">{tile(result, true)}</div>
+              ) : (
+                <div className="empty">
+                  <Plus size={44} />
+                </div>
+              )}
+              {(chosen || result) && (
+                <button
+                  className="reset"
+                  aria-label="Clear board"
+                  onClick={() => {
+                    setChosen(null);
+                    setResult(null);
+                  }}
+                >
+                  <RotateCcw size={17} />
+                </button>
+              )}
+            </>
+          )}
+          <Toast message={error} />
+        </div>
       </div>
-      <Book items={me?.book ?? starters} tile={tile} />
+      <Book
+        items={
+          me?.book.filter((e) => e.id !== me.globalIngredient?.id) ?? starters
+        }
+        tile={tile}
+      />
       {drag && (
         <div className="drag" style={{ left: drag.x, top: drag.y }}>
           {drag.item.emoji}

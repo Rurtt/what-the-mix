@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { profile, fuse, type Me } from "./api";
 import { getGuestSigner, login, type Signer } from "../auth/guestWallet";
+import type { Hints } from "../daily/discoveries";
 const copy = {
   FIZZLED: "The machine fizzled. Your combine was refunded.",
   OUT_OF_COMBINES: "Out of combines. You get 30 more at midnight (Bangkok).",
@@ -71,6 +72,46 @@ export function useGame() {
       setBusy(false);
     }
   }
-  return { start, me, busy, error, combine, allowPack, optIn };
+  const [strip, setStrip] = useState<Hints | null>(null);
+  useEffect(() => {
+    if (!me) return;
+    let active = true;
+    const resume = () => {
+      if (!document.hidden) void refresh();
+    };
+    const reset = setTimeout(
+      resume,
+      Math.max(200, Date.parse(me.expiresAt) - Date.now() + 50),
+    );
+    const poll = async () => {
+      try {
+        const data: Hints = await (
+          await fetch("/api/daily/discoveries")
+        ).json();
+        if (
+          !active ||
+          Date.now() >= Date.parse(me.expiresAt) ||
+          data.day !== me.day
+        )
+          return;
+        if (data.elementId !== (me.globalIngredient?.id ?? null))
+          return resume();
+        setStrip(data);
+      } catch {}
+    };
+    void poll();
+    const t = setInterval(poll, 3000);
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      active = false;
+      clearTimeout(reset);
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [me, refresh]);
+  const hints =
+    me && strip?.day === me.day && strip.elementId === me.globalIngredient?.id
+      ? strip
+      : null;
+  return { start, me, busy, error, combine, allowPack, optIn, hints };
 }
-

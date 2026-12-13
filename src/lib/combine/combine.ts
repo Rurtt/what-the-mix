@@ -132,6 +132,7 @@ export async function resolveRecipe(
     clearTimeout(timer);
   }
 }
+import { getDailyIngredient } from "../daily/ingredient";
 class Duplicate extends Error {}
 export async function combine(
   db: Db,
@@ -146,7 +147,14 @@ export async function combine(
     .select()
     .from(book)
     .where(sql`player_id=${player_id} and element_id in (${a},${b})`);
-  if (![a, b].every((id) => owned.some((row) => row.element_id === id)))
+  const { globalIngredient } = await getDailyIngredient(db, now);
+  const [borrowed_a, borrowed_b] = [a, b].map(
+    (id) => !owned.some((row) => row.element_id === id),
+  );
+  if (
+    (borrowed_a && a !== globalIngredient?.id) ||
+    (borrowed_b && b !== globalIngredient?.id)
+  )
     return fail("NOT_OWNED");
   const repeat = (item: Element): CombineResult => ({
     ok: true,
@@ -177,9 +185,18 @@ export async function combine(
       .from(players)
       .where(eq(players.id, player_id));
     const [left, right] = await inputs(db, a, b);
+    const unchanged =
+      (borrowed_a && element.id === a) || (borrowed_b && element.id === b);
     const split =
       r.source === "pack"
-        ? await shares(deps.holders, player.wallet, left, right, element)
+        ? await shares(
+            deps.holders,
+            player.wallet,
+            left,
+            right,
+            element,
+            unchanged,
+          )
         : null;
     const element_id = element.id;
     return await db.transaction(async (tx) => {
@@ -204,11 +221,13 @@ export async function combine(
         })
         .where(sql`id=${element_id} and not is_start and discovered_by is null`)
         .returning();
-      const fresh = await tx
-        .insert(book)
-        .values({ player_id, element_id })
-        .onConflictDoNothing()
-        .returning();
+      const fresh = unchanged
+        ? []
+        : await tx
+            .insert(book)
+            .values({ player_id, element_id })
+            .onConflictDoNothing()
+            .returning();
       await tx
         .update(elements)
         .set({ craft_count: sql`craft_count+1` })
@@ -219,6 +238,8 @@ export async function combine(
           recipe_id,
           payer_wallet: player.wallet,
           day: r.day,
+          borrowed_a,
+          borrowed_b,
           ...split,
         });
       if (won.length)
