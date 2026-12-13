@@ -159,7 +159,7 @@ test("discovery points to the winning recipe and day, and pending spends can be 
   - `randomHandle(): string`, like `NeonFox42`
   - Browser: `type Signer = {address: Address; signMessage(message: string): Promise<Hex>}`, `getGuestSigner(): Signer`, `login(signer: Signer): Promise<void>`
 
-- [ ] **Step 1: Failing tests** using viem `privateKeyToAccount`:
+- [x] **Step 1: Failing tests** using viem `privateKeyToAccount`:
 
 ```ts
 test("valid signature creates a player who owns the 4 start items");
@@ -170,10 +170,10 @@ test("a signature from another wallet is rejected");
 test("a signature made for another origin is rejected");
 ```
 
-- [ ] **Step 2: Run** `npx vitest run tests/auth.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Mark the nonce used with one atomic `UPDATE ... WHERE used_at IS NULL AND expires_at > now RETURNING`. Store wallets in lowercase. The session is a jose HS256 JWT in cookie `session`: httpOnly, sameSite lax, secure in production, 7 days. `origin` on the server comes from `NEXT_PUBLIC_APP_URL`, not from the request body. The guest key lives in `localStorage` under `guest_key`.
-- [ ] **Step 4: Run the tests.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add signature login with guest wallet`
+- [x] **Step 2: Run** `npx vitest run tests/auth.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** Mark the nonce used with one atomic `UPDATE ... WHERE used_at IS NULL AND expires_at > now RETURNING`. Store wallets in lowercase. The session is a jose HS256 JWT in cookie `session`: httpOnly, sameSite lax, secure in production, 7 days. `origin` on the server comes from `NEXT_PUBLIC_APP_URL`, not from the request body. The guest key lives in `localStorage` under `guest_key`.
+- [x] **Step 4: Run the tests.** Expected: PASS.
+- [x] **Step 5: Commit** `feat: add signature login with guest wallet`
 
 ---
 

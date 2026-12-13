@@ -41,4 +41,3 @@ async function connect(): Promise<Db> {
 export function getDb() {
   return (shared.arcade ??= connect());
 }
-
