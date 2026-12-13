@@ -1,10 +1,20 @@
-# AI Arcade on KUB Chain: handoff (อัปเดต 2026-12-13)
+# AI Arcade on KUB Chain: handoff (อัปเดต 2026-12-14)
 
 ไฟล์เดียวสำหรับทั้งทีมและ AI
 - **ส่วนที่ 1 สรุป (ไทย):** คนในทีมอ่านแค่ส่วนนี้ก็พอ
 - **ส่วนที่ 2 รายละเอียด (English):** สำหรับ AI (Claude / Codex) ที่ทำงานต่อ และคนที่อยากดูตัวเลขกับเหตุผลทั้งหมด
 
 ไอเดียเก่า "ครัวไทยไม่รู้จบ" (`idea-brief.md`) ตัดทิ้งไปแล้ว เก็บไว้ดูเป็น reference เท่านั้น
+
+---
+
+## Start here (Codex, 2026-12-14)
+
+1. **Do now:** `docs/superpowers/plans/2026-12-14-ownership-visible.md`, Tasks 1 to 4 in order. Its spec is `docs/superpowers/specs/2026-12-14-ownership-visible-design.md`. No code from it is written yet.
+2. **Then:** the open steps of `docs/superpowers/plans/2026-12-13-ai-crafting-arcade.md`, starting with Task 10 Step 8 (first public deploy and first real mint). Nothing is deployed and no real KUB mint is recorded.
+3. **Stop and ask Pong before:** migrating Neon, pushing, deploying, or any on-chain transaction. Each needs its own yes.
+4. **Do not reopen the game idea.** Pong went through it on 14 Dec. See the 2026-12-14 entries in the decisions log.
+5. Baseline on commit `8d8f509`: 83 tests, typecheck and lint pass.
 
 ---
 
@@ -133,6 +143,11 @@ Alternative mentioned earlier: an "X beats Y" style AI game. Not pursued.
 - 2026-12-13 DECIDED (Pong): Global Ingredient replaces the daily challenge. Keep the unrestricted depth draw and no extra daily reward credits.
 - 2026-12-13 DECIDED (Pong, revised): borrowed inputs receive the same 1 satang per eligible pack-funded slot as permanent inputs. Retire the prior exemption because that same pair stays free on subsequent uses. No payment for the draw alone.
 - 2026-12-13 DECIDED (Pong): add Living Discovery, guest-first entry, automatic sound on reveal, no audio button, robust budgets and a demo independent of a fresh world-first.
+
+- 2026-12-14 DECIDED (Pong): keep WHAT THE MIX?!. Pong finds it too close to Infinite Craft and looked for another core. Reason for keeping it: mixing something new makes you the owner automatically, with no extra step. Known weak spot: the core mechanic is not original. Say so if asked; never pitch it as new.
+- 2026-12-14 KILLED: craft an answer to a daily crisis (a feature, not a new core), item duels (InfinityWars did it), Word Tower (less fun, chain forced), fusing only with another person (too much friction), one-line drawing read by AI (no instant payoff, heavy AI use, drawing games exist), slash by absurd rule (players will not write rules, and sample rounds were not fun). Also shown and not chosen: "how do you die today" and one shared world to dig.
+- 2026-12-14 DECIDED (Pong): tell players a world-first is theirs, tell them when others used their discoveries, and let each player choose whether their nickname is shown. Assistant's calls: nickname off by default, never in NFT metadata, seen counts kept in the browser.
+- 2026-12-14 NOTE: an item used a lot earns more only at depth 3 or deeper and only from pack spends. At 1 satang per input use, 1,000 uses pay 10 THB. Do not pitch holding NFTs as income.
 
 ## Current economy (not player-tested)
 - 1 play = 1 combine, new or duplicate result. A world-first discovery is an outcome, not a separate action.
