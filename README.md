@@ -1,6 +1,6 @@
-# What the Mix
+# WHAT THE MIX?!
 
-What the Mix is a solo crafting game in a shared world. Guests can play immediately. The local build uses prepared recipes and a deterministic inventor unless a provider is configured. No money or live network writes are needed to play.
+WHAT THE MIX?! is a solo crafting game in a shared world. Guests can play immediately. The local build uses prepared recipes and a deterministic inventor unless a provider is configured. No money or live network writes are needed to play.
 
 ## Start locally
 
@@ -16,6 +16,7 @@ npm run dev -- --hostname 127.0.0.1
 Open [the board](http://127.0.0.1:3000) and drag Fire onto Water or select **Play now**. Try Steam with Water next. Drag copies from the book onto the canvas, including duplicates. Tap two items or drag one onto another. The result replaces only those inputs. Drag a copy back to the book to remove it, or use Delete on a focused piece. Clearing the board leaves your book and balance intact. Positions reset on reload. A new pair costs one combine. A repeat is free. The first qualifying discovery unlocks the daily draw. [The silent projector](http://127.0.0.1:3000/live) follows the same database.
 
 - No keys needed for local play. Development uses PGlite under `.data/world/`, automatic migrations, four starters and 64 prepared pairs. Use one process per local store. Stop the server before running database scripts on that store.
+- If `DATABASE_URL` is set, the server uses Neon. Keep `.env.local` and `.neon` private. Restart the dev server after switching databases and use a separate session secret per environment. Migrations prefer `DATABASE_URL_UNPOOLED`. Keep automated players off the shared database.
 - Guests own a local test signer. Clearing site data loses it. Google uses a separate wallet. Never put funds in a guest wallet.
 - Paid packs are disabled. Run `npm run demo` for an isolated in-memory, 20-satang simulation using the real settlement path. No guest receives pack credits.
 - Chain writes default off. Leave `ENABLE_TESTNET_MINT` unset. Get explicit approval before any deployment, push or network transaction. Only KUB testnet 25925 is in scope.
