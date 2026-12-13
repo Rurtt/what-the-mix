@@ -188,3 +188,5 @@ Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KU
 - Rehearse guest and Google login. Secure approval before any testnet transaction.
 - Each member registers for ElevenLabs credits (Google Form in OpenChat, 10 Dec).
 - 5-friend validation.
+
+- 2026-12-13 IMPLEMENTATION: Local development uses a single file-backed PGlite process. Chain writes stay disabled by default. Keep ENABLE_TESTNET_MINT unset until approval.

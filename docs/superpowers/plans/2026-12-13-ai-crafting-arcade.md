@@ -80,7 +80,7 @@ Do not wait for these. Continue with the fake service and tell Pong what is miss
 **Interfaces:**
 - Produces: `GAME` (object below), `START_ITEMS`, `APP_NAME`; `bangkokDay(now: Date): string` as `YYYY-MM-DD`; type `Db` (Drizzle Postgres type accepted by both Neon and PGlite); `getDb(): Db`; test helper `createTestDb(): Promise<Db>` (fresh PGlite with all migrations and the four start items).
 
-- [ ] **Step 1: Scaffold.** The folder name has a space and already contains files, so scaffold into a temp folder and move the contents up. Keep our `AGENTS.md`; do not let the template overwrite it.
+- [x] **Step 1: Scaffold.** The folder name has a space and already contains files, so scaffold into a temp folder and move the contents up. Keep our `AGENTS.md`; do not let the template overwrite it.
 
 ```bash
 npx create-next-app@latest app-tmp --ts --tailwind --app --src-dir --eslint --use-npm --import-alias "@/*" --disable-git
@@ -88,7 +88,7 @@ npx create-next-app@latest app-tmp --ts --tailwind --app --src-dir --eslint --us
 
 Set the package name to `ai-crafting-arcade`. Install `drizzle-orm @neondatabase/serverless viem zod jose` and, as dev dependencies, `drizzle-kit @electric-sql/pglite vitest tsx`. Add scripts `test` = `vitest run`, `typecheck` = `tsc --noEmit`, `db:generate`, `db:migrate`. Confirm `.gitignore` covers `.env*` except `.env.example`.
 
-- [ ] **Step 2: Write `src/config/game.ts`**
+- [x] **Step 2: Write `src/config/game.ts`**
 
 ```ts
 export const APP_NAME = "Fusecade"; // working title, Pong decides
@@ -108,7 +108,7 @@ export const START_ITEMS = [
 ] as const;
 ```
 
-- [ ] **Step 3: Failing tests**
+- [x] **Step 3: Failing tests**
 
 ```ts
 test("day changes at midnight in Bangkok, not UTC", () => {
@@ -122,9 +122,9 @@ test("recipes reject a_id greater than b_id", async () => { /* insert (2,1) reje
 test("discovery points to the winning recipe and day, and pending spends can be recovered");
 ```
 
-- [ ] **Step 4: Run `npm test`.** Expected: FAIL, modules missing.
+- [x] **Step 4: Run `npm test`.** Expected: FAIL, modules missing.
 
-- [ ] **Step 5: Implement the schema.** Tables and keys from spec section 5, with these details:
+- [x] **Step 5: Implement the schema.** Tables and keys from spec section 5, with these details:
   - `players`: `rate_second bigint`, `rate_count int`, `pack_balance int default 0 check >= 0`
   - `elements`: `is_start boolean`, nullable `sound_recipe jsonb` until Task 11, nullable `discovery_recipe_id` referencing recipes after both tables exist, `discovery_day date`. Index the day and timestamp.
   - `combine_reservations`: id, player_id, source, Bangkok day, expires_at and status in pending/settled/refunded. Index pending expiry per player.
@@ -136,11 +136,11 @@ test("discovery points to the winning recipe and day, and pending spends can be 
 
   `client.ts` uses `drizzle-orm/neon-serverless` with a `Pool`. Do not use `neon-http`: it has no interactive transactions, and the combine flow needs them. When `DATABASE_URL` is missing and `NODE_ENV` is not `production`, `getDb()` uses a file-based PGlite in `.data/` (git-ignored), migrated and seeded on first use, so Tasks 1-9 need no accounts. In production a missing `DATABASE_URL` is an error.
 
-- [ ] **Step 6: `.env.example` and `check-env.ts`.** Names from spec section 9 with the `AI_BASE_URL` change. The script prints which variables are missing and which feature each one disables. It never prints values. Read server-only `MINT_DAILY_BUDGET_WEI` and `MINT_MIN_RESERVE_WEI` as integer strings. Missing values disable new signing. Use explicit fake budgets in tests.
+- [x] **Step 6: `.env.example` and `check-env.ts`.** Names from spec section 9 with the `AI_BASE_URL` change. The script prints which variables are missing and which feature each one disables. It never prints values. Read server-only `MINT_DAILY_BUDGET_WEI` and `MINT_MIN_RESERVE_WEI` as integer strings. Missing values disable new signing. Use explicit fake budgets in tests.
 
-- [ ] **Step 7: Run `npm test && npm run typecheck && npm run build`.** Expected: all pass.
+- [x] **Step 7: Run `npm test && npm run typecheck && npm run build`.** Expected: all pass.
 
-- [ ] **Step 8: Commit** `feat: scaffold app with config and schema`
+- [x] **Step 8: Commit** `feat: scaffold app with config and schema`
 
 ---
 

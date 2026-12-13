@@ -1,0 +1,25 @@
+import env from "@next/env";
+env.loadEnvConfig(process.cwd());
+for (const [key, feature] of Object.entries({
+  DATABASE_URL: "Neon",
+  SESSION_SECRET: "production sessions",
+  AI_BASE_URL: "live AI",
+  AI_MODEL: "live AI",
+  AI_API_KEY: "live AI",
+  MINTER_PRIVATE_KEY: "mint signing",
+  DISCOVERY_CONTRACT_ADDRESS: "chain reads and signing",
+  NEXT_PUBLIC_APP_URL: "production origin",
+  NEXT_PUBLIC_WEB3AUTH_CLIENT_ID: "Google login",
+  ELEVENLABS_API_KEY: "offline effects",
+  MINT_DAILY_BUDGET_WEI: "mint signing",
+  MINT_MIN_RESERVE_WEI: "mint signing",
+  ENABLE_TESTNET_MINT: "sponsored transactions",
+})) {
+  const value = process.env[key];
+  if (
+    !value ||
+    (key.endsWith("_WEI") && !/^\d+$/.test(value)) ||
+    (key === "ENABLE_TESTNET_MINT" && value !== "true")
+  )
+    console.log(key, "missing or disabled —", feature, "off");
+}

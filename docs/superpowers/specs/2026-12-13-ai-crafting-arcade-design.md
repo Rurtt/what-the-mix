@@ -262,3 +262,6 @@ Stretch, only when 1-8 are done: buy a pack with tKUB.
 5. Ask in the OpenChat: does a web-based game count, how is the top 30 picked, what must be submitted by 17:00, is testnet enough.
 6. Choose the game's name. Placeholder in code: `APP_NAME` in config.
 7. Agree who does what: pitch, design, build.
+
+### Implementation notes 2026-12-13 [C]
+- Await getDb() so local migrations finish before any request. Require explicit ENABLE_TESTNET_MINT=true in addition to approved limits and approval for chain writes.
