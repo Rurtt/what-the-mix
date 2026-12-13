@@ -408,12 +408,12 @@ test("empty and stale daily responses never block play or mislabel the new day")
 **Interfaces:**
 - Produces: `createInventor(env: {baseUrl: string; apiKey: string; model: string}, fetchFn?: typeof fetch): Inventor`; `getInventor(): Inventor` (fake when `AI_BASE_URL=fake`); `npm run warm -- --limit 300 --rpm 10`; `npm run warm -- --daily`, `npm run remove-element -- <slug>`
 
-- [ ] **Step 1: Failing tests** with a stub `fetchFn`: sends model and both names to `{baseUrl}/chat/completions`; 8000 ms total AI deadline including retry, no fresh timeout on attempt two; HTTP 429 and 500 throw `InventError`; the API key never appears in an error message. Test daily warm-up handles the five pairs once, honors the global AI budget, creates no discovery and skips a missing pick.
-- [ ] **Step 2: Implement.** Gemini base URL: `https://generativelanguage.googleapis.com/v1beta/openai`. Take the exact Flash-Lite model ID from AI Studio and put it in `AI_MODEL`. Prompt rules are in spec section 7; pass item names as a JSON user message and include 5 examples in the system message.
-- [ ] **Step 3: Implement `warm.ts`.** Combine the shallowest known items that have no recipe yet, through `resolveRecipe`, so nothing is marked discovered. It can stop and continue, respects `--rpm`, and stops cleanly on a quota error. It writes `warm-review.csv` (git-ignored). `remove-element` refuses start items and discovered items, and also deletes the recipes that use the item. Add `npm run warm -- --daily` for the persisted current pick with each starter and itself. Skip existing recipes. Use only after the draw, at rehearsal and after each reset. Never mark a warm-up as a discovery or re-roll to fit the demo. Account for warm-up and retry calls against the same cap.
-- [ ] **Step 4: Run the tests.** Expected: PASS.
+- [x] **Step 1: Failing tests** with a stub `fetchFn`: sends model and both names to `{baseUrl}/chat/completions`; 8000 ms total AI deadline including retry, no fresh timeout on attempt two; HTTP 429 and 500 throw `InventError`; the API key never appears in an error message. Test daily warm-up handles the five pairs once, honors the global AI budget, creates no discovery and skips a missing pick.
+- [x] **Step 2: Implement.** Gemini base URL: `https://generativelanguage.googleapis.com/v1beta/openai`. Take the exact Flash-Lite model ID from AI Studio and put it in `AI_MODEL`. Prompt rules are in spec section 7; pass item names as a JSON user message and include 5 examples in the system message.
+- [x] **Step 3: Implement `warm.ts`.** Combine the shallowest known items that have no recipe yet, through `resolveRecipe`, so nothing is marked discovered. It can stop and continue, respects `--rpm`, and stops cleanly on a quota error. It writes `warm-review.csv` (git-ignored). `remove-element` refuses start items and discovered items, and also deletes the recipes that use the item. Add `npm run warm -- --daily` for the persisted current pick with each starter and itself. Skip existing recipes. Use only after the draw, at rehearsal and after each reset. Never mark a warm-up as a discovery or re-roll to fit the demo. Account for warm-up and retry calls against the same cap.
+- [x] **Step 4: Run the tests.** Expected: PASS.
 - [ ] **Step 5: Quality check with the real key.** Generate 30 pairs and show Pong the list. If it is dull, change the prompt before warming 300.
-- [ ] **Step 6: Commit** `feat: connect AI and add warm-up script`
+- [x] **Step 6: Commit** `feat: connect AI and add warm-up script`
 
 ---
 

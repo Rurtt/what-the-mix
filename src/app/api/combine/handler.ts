@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db/client";
 import { requirePlayer } from "@/lib/auth/session";
 import { combine } from "@/lib/combine/combine";
 import { getBalance } from "@/lib/combine/quota";
-import { fakeInventor } from "@/lib/ai/fake";
+import { getInventor } from "@/lib/ai/client";
 import { unavailable } from "@/lib/combine/rewards";
 export const statusFor = {
   NOT_OWNED: 409,
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   const r = await combine(
     db,
     {
-      invent: fakeInventor,
+      invent: getInventor(),
       holders: unavailable,
       now: () => {
         if (first) {

@@ -12,7 +12,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "check-env": "tsx scripts/check-env.ts",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "warm": "tsx scripts/warm.ts",
+    "remove-element": "tsx scripts/remove-element.ts"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",
