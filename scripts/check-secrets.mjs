@@ -7,6 +7,7 @@ const keys = [
   "DATABASE_URL_UNPOOLED",
   "SESSION_SECRET",
   "AI_API_KEY",
+  ...Array.from({ length: 8 }, (_, i) => "AI_API_KEY_" + (i + 2)),
   "MINTER_PRIVATE_KEY",
   "ELEVENLABS_API_KEY",
   "TEST_DATABASE_URL",
@@ -35,7 +36,7 @@ function scan(buffer) {
   const content = buffer.toString();
   if (
     [...markers].some((p) => content.includes(p)) ||
-    /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|(?:^|\n)(?:AI_API_KEY|SESSION_SECRET|DATABASE_URL(?:_UNPOOLED)?|MINTER_PRIVATE_KEY|ELEVENLABS_API_KEY)\s*=[ \t]*[^\s#]/.test(
+    /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|(?:^|\n)(?:AI_API_KEY(?:_\d)?|SESSION_SECRET|DATABASE_URL(?:_UNPOOLED)?|MINTER_PRIVATE_KEY|ELEVENLABS_API_KEY)\s*=[ \t]*[^\s#]/.test(
       content,
     )
   )

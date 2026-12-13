@@ -1,5 +1,7 @@
 import env from "@next/env";
+import { providers } from "../src/lib/ai/client";
 env.loadEnvConfig(process.cwd());
+console.log("AI providers ready:", providers(process.env).length);
 for (const [key, feature] of Object.entries({
   DATABASE_URL: "Neon",
   SESSION_SECRET: "production sessions",

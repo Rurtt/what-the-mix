@@ -271,3 +271,4 @@ Stretch, only when 1-8 are done: buy a pack with tKUB.
 - Local font files support offline play. QA uses isolated browser sessions. npm run demo generates a separate in-memory receipt. Scripts and local playback never award a real pack.
 - Use .data/world for local players, .data/rehearsal for isolated browser checks. Coalesce a simultaneous first result and the matching daily sound.
 - Pong found results too random. The prompt now asks for a link that uses both items, common names and shared answers for close pairs. Gemini models get `reasoning_effort: "low"`. Names of common brands and game characters are blocked and retried. With DATABASE_URL set, missing AI settings fail and refund instead of using the fake inventor.
+- Optional backup AI keys `AI_API_KEY_2` to `_9`, tried in order when a provider is limited, down, hung for 5 seconds or returns invalid output twice. Every extra call counts against the shared daily budget. The total stays within 8 seconds.

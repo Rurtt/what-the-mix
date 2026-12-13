@@ -1,6 +1,11 @@
 import { test, expect, vi } from "vitest";
-import { createInventor, getInventor } from "@/lib/ai/client";
-import { InventError } from "@/lib/ai/types";
+import {
+  createFailover,
+  createInventor,
+  getInventor,
+  providers,
+} from "@/lib/ai/client";
+import { BusyError, InventError } from "@/lib/ai/types";
 import { db, now } from "./helpers/game";
 import { play } from "./helpers/play";
 import { warmDaily } from "@/lib/ai/warm";
@@ -142,4 +147,84 @@ test("brand name triggers the retry", async () => {
   );
   expect(await invent(a, b)).toEqual({ name: "Drone", emoji: "🚁" });
   expect(calls).toBe(2);
+});
+const keys = (...names: string[]) =>
+  names.map((apiKey) => ({ ...env, apiKey }));
+const keyOf = (o?: RequestInit) =>
+  new Headers(o?.headers).get("authorization")?.replace("Bearer ", "");
+test.each([429, 500])("HTTP %i moves to the next key", async (status) => {
+  const used: unknown[] = [],
+    debit = vi.fn(async () => {});
+  const invent = createFailover(keys("k1", "k2", "k3"), async (_, o) => {
+    used.push(keyOf(o));
+    return keyOf(o) === "k2"
+      ? answer(JSON.stringify(b))
+      : new Response("", { status });
+  });
+  expect(await invent(a, b, debit)).toEqual(b);
+  expect(used).toEqual(["k1", "k2"]);
+  expect(debit).toHaveBeenCalledTimes(1);
+});
+test("healthy first key is the only one used", async () => {
+  const send = vi.fn(async () => answer(JSON.stringify(b)));
+  await createFailover(keys("k1", "k2"), send)(a, b);
+  expect(send).toHaveBeenCalledTimes(1);
+});
+test("all keys limited reports busy without leaking keys", async () => {
+  const r = createFailover(
+    keys("k1", "k2"),
+    async () => new Response("k1 k2", { status: 429 }),
+  )(a, b);
+  await expect(r).rejects.toThrow(BusyError);
+  await expect(r).rejects.not.toThrow(/k1|k2/);
+});
+test("shared budget stops failover", async () => {
+  const send = vi.fn(async () => new Response("", { status: 500 }));
+  const spent = async () => {
+    throw new BusyError();
+  };
+  await expect(
+    createFailover(keys("k1", "k2"), send)(a, b, spent),
+  ).rejects.toThrow(BusyError);
+  expect(send).toHaveBeenCalledTimes(1);
+});
+test("hung key leaves time for backup, total stays 8s", async () => {
+  vi.useFakeTimers();
+  try {
+    const hang = () => new Promise<Response>(() => {});
+    const ok = createFailover(keys("k1", "k2"), async (_, o) =>
+      keyOf(o) === "k1" ? hang() : answer(JSON.stringify(b)),
+    )(a, b);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await ok).toEqual(b);
+    const dead = expect(
+      createFailover(keys("k1", "k2", "k3"), hang)(a, b),
+    ).rejects.toThrow(InventError);
+    await vi.advanceTimersByTimeAsync(8000);
+    await dead;
+  } finally {
+    vi.useRealTimers();
+  }
+});
+test("numbered keys reuse the main endpoint unless overridden", () => {
+  const main = { AI_BASE_URL: "https://g.test", AI_MODEL: "gemini-x" };
+  expect(
+    providers({
+      ...main,
+      AI_API_KEY: "k1",
+      AI_API_KEY_2: "k2",
+      AI_API_KEY_4: "k4",
+      AI_BASE_URL_4: "https://other.test",
+      AI_MODEL_4: "other",
+      AI_API_KEY_5: "k5",
+      AI_BASE_URL_5: "https://no-model.test",
+    }),
+  ).toEqual([
+    { baseUrl: "https://g.test", model: "gemini-x", apiKey: "k1" },
+    { baseUrl: "https://g.test", model: "gemini-x", apiKey: "k2" },
+    { baseUrl: "https://other.test", model: "other", apiKey: "k4" },
+  ]);
+  expect(providers({ ...main, AI_BASE_URL: "fake", AI_API_KEY: "k" })).toEqual(
+    [],
+  );
 });
