@@ -58,7 +58,13 @@ export function getInventor(): Inventor {
     AI_MODEL: model,
     AI_API_KEY: apiKey,
   } = process.env;
-  return !baseUrl || !model || !apiKey || baseUrl === "fake"
-    ? fakeInventor
-    : createInventor({ baseUrl, model, apiKey });
+  if (baseUrl && baseUrl !== "fake" && model && apiKey)
+    return createInventor({ baseUrl, model, apiKey });
+  // Never persist placeholders in the shared world. Fail lazily so cached
+  // recipes still work and unknown pairs follow normal refund handling.
+  if (process.env.DATABASE_URL || process.env.NODE_ENV === "production")
+    return async () => {
+      throw new InventError("AI is not configured");
+    };
+  return fakeInventor;
 }

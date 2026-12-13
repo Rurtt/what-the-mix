@@ -1,5 +1,5 @@
 import { test, expect, vi } from "vitest";
-import { createInventor } from "@/lib/ai/client";
+import { createInventor, getInventor } from "@/lib/ai/client";
 import { InventError } from "@/lib/ai/types";
 import { db, now } from "./helpers/game";
 import { play } from "./helpers/play";
@@ -69,4 +69,52 @@ test("retry budget exhausted", async () => {
   const invent = createInventor(env, async () => answer("{}"));
   expect(await play(1, 2, 1, invent)).toMatchObject({ code: "AI_BUSY" });
   expect(await db.select().from(ai)).toMatchObject([{ count: 2000 }]);
+});
+
+test.each(["fake", ""])(
+  "shared world refuses placeholder recipes when AI endpoint is %s",
+  async (baseUrl) => {
+    vi.stubEnv("DATABASE_URL", "postgres://example.invalid/arcade");
+    vi.stubEnv("AI_BASE_URL", baseUrl);
+    vi.stubEnv("AI_MODEL", "test");
+    vi.stubEnv("AI_API_KEY", "fixture");
+    try {
+      const invent = getInventor();
+      await expect(invent(a, b)).rejects.toThrow(InventError);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  },
+);
+test("offline local development can still use a fake", async () => {
+  vi.stubEnv("DATABASE_URL", "");
+  vi.stubEnv("AI_BASE_URL", "fake");
+  try {
+    expect(getInventor()).toBe(fakeInventor);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+test("configured shared game invokes the Gemini endpoint for an unseen pair", async () => {
+  vi.stubEnv("DATABASE_URL", "postgres://example.invalid/arcade");
+  vi.stubEnv(
+    "AI_BASE_URL",
+    "https://generativelanguage.googleapis.com/v1beta/openai",
+  );
+  vi.stubEnv("AI_MODEL", "gemini-test");
+  vi.stubEnv("AI_API_KEY", "fixture");
+  const send = vi.fn(async () =>
+    answer(JSON.stringify({ name: "Steam", emoji: "💨" })),
+  );
+  vi.stubGlobal("fetch", send);
+  try {
+    await getInventor()(a, b);
+    expect(send).toHaveBeenCalledWith(
+      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      expect.any(Object),
+    );
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
 });
