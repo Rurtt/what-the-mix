@@ -110,6 +110,8 @@ Risk: other teams will probably go neon too. The thing people should remember is
 4. **Global Ingredient** (on `/`): one draggable or tappable tile marked “Borrowed today” with time remaining, or “In your book” for a permanent copy. Explain “Normal combine cost applies.” No duplicate tile or extra action. Refresh at midnight and on tab resume. Include the Living Discovery row. Its clues cost nothing to view. A normal combine is the only way to attempt a recipe.
 5. **Big screen** (`/live`): projector feed of discoveries, totals for players, items and NFTs, QR code. Silent by default. No speech queue.
 
+**[C] 2026-12-13 — Minimal Neon Sandbox.** Pong requested a simpler free-placement board. Use a quiet dot grid, cyan interaction cues, pixel wordmark and compact item chips. Keep gold for world-first moments. The opening Fire and Water examples are playable. A first gesture starts a guest session and uses the player's actual item IDs. Drag copies to open positions, including duplicates. Drop one on another or tap a pair to fuse. Replace only the participating copies at the target. Leave the remaining board intact. On failure restore both board inputs. Drag a copy back to the book to remove it. Layout and selection are transient. Only a combine request can consume quota. On phones expand the book to browse and tap, or collapse it to drag straight onto the board.
+
 Every wait has a visible state. Distinguish rejected, refunded, pending and completed operations. Only promise a refund when the reservation has actually been restored.
 
 ## 5. Architecture

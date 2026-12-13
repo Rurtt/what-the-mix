@@ -4,8 +4,10 @@ import type { ElementView } from "@/lib/combine/combine";
 export function Book({
   items,
   tile,
+  discarding,
 }: {
   items: ElementView[];
+  discarding?: boolean;
   tile: (item: ElementView) => ReactNode;
 }) {
   const [search, filter] = useState(""),
@@ -14,13 +16,18 @@ export function Book({
     e.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
   return (
-    <aside className={full ? "expanded" : ""}>
+    <aside
+      className={(full ? "expanded" : "") + (discarding ? " discarding" : "")}
+    >
+      <h2 className="bookTitle">
+        <BookOpen size={19} /> Item book <b>{items.length}</b>
+      </h2>
       <button
         className="bookTitle"
         onClick={() => toggle(!full)}
         aria-expanded={full}
       >
-        <BookOpen /> Item book <b>{items.length}</b>
+        <BookOpen size={19} /> Item book <b>{items.length}</b>
         <ChevronUp />
       </button>
       <label className="search">

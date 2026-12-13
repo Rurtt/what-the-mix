@@ -5,7 +5,7 @@ export function LoginPanel({
   start,
   busy,
 }: {
-  start: (s?: Signer) => Promise<void>;
+  start: (s?: Signer) => Promise<unknown>;
   busy: boolean;
 }) {
   const [status, set] = useState(""),
@@ -47,7 +47,7 @@ export function LoginPanel({
         <Play size={18} fill="currentColor" />
         {busy ? "Starting…" : "Play now"}
       </button>
-      <small>Play as a guest. Clearing browser data loses wallet access.</small>
+      <small>Guest wallet access is lost if you clear site data.</small>
       {process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID && (
         <div className="google">
           <button onClick={google} disabled={busy || status === "Connecting…"}>

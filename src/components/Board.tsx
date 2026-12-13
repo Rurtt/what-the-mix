@@ -1,164 +1,329 @@
-import { useRef, useState, type PointerEvent as PE } from "react";
-import { Plus, RotateCcw } from "lucide-react";
-import { makeSoundRecipe } from "@/lib/audio/recipe";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as PE,
+} from "react";
+import { Eraser, Trash2, Move, MousePointer2, Plus } from "lucide-react";
 import { START_ITEMS } from "@/config/game";
+import { makeSoundRecipe } from "@/lib/audio/recipe";
 import type { ElementView as Item } from "@/lib/combine/combine";
 import type { useGame } from "@/lib/client/useGame";
-import { GlobalIngredient } from "./GlobalIngredient";
-import { WorldFirst, Mint } from "./WorldFirst";
+import {
+  dropPiece,
+  freeSpot,
+  replacePair,
+  type Point,
+} from "@/lib/client/sandbox";
 import { Book } from "./Book";
+import { GlobalIngredient } from "./GlobalIngredient";
 import { LoginPanel } from "./LoginPanel";
+import { WorldFirst, Mint } from "./WorldFirst";
 import { Toast } from "./Toast";
-type Piece = { item: Item; x: number; y: number };
+
 const starters = START_ITEMS.map((e, i) => ({
   ...e,
   id: i + 1,
-  sound: makeSoundRecipe({ ...e, id: i + 1 }, []),
   depth: 0,
+  sound: makeSoundRecipe({ ...e, id: i + 1 }, []),
 }));
-function Scene() {
+type Piece = Point & { item: Item; key: number; loanDay?: string };
+type Source = { item: Item; piece?: Piece };
+type Drag = Point & Source & { target?: number; discard: boolean };
+type Pending = Point & { items: Item[]; keys: number[] };
+
+function position(p: Point) {
+  return { "--x": p.x + "cqw", "--y": p.y + "cqh" } as CSSProperties;
+}
+function face(item: Item) {
   return (
-    <div className="scene" aria-hidden>
-      <svg viewBox="0 0 1000 240" preserveAspectRatio="none">
-        {Array.from({ length: 82 }, (_, i) => {
-          const h = 14 + ((i * 47) % 67) * (0.25 + Math.abs(41 - i) / 36);
-          return (
-            <g key={i} transform={`translate(${i * 12.5},${160 - h})`}>
-              <path d={`M0 ${h}V0h10v${h}`} fill="#111535" stroke="#34406e" />
-              {i % 3 === 1 && <path d="M5 0v-16" stroke="#476398" />}
-              <path
-                d={`M3 4v${Math.floor(h * 0.65)}`}
-                stroke="#459ac0"
-                strokeDasharray="2 5"
-              />
-            </g>
-          );
-        })}
-        <path d="M0 160H1000" stroke="var(--neon)" />
-        {Array.from({ length: 41 }, (_, i) => (
-          <path
-            key={i}
-            d={`M${i * 25} 160L${(i - 20) * 75 + 500} 240`}
-            stroke="#315686"
-          />
-        ))}
-        {[163, 168, 177, 192, 214, 239].map((y) => (
-          <path key={y} d={`M0 ${y}h1000`} stroke="#315686" />
-        ))}
-      </svg>
-    </div>
+    <>
+      <span aria-hidden>{item.emoji}</span>
+      <strong>{item.name}</strong>
+    </>
   );
 }
+
+function center(node: DOMRect, area: DOMRect) {
+  return {
+    x: node.left + node.width / 2 - area.left,
+    y: node.top + node.height / 2 - area.top,
+  };
+}
+
+function Gesture() {
+  return (
+    <svg className="gesture" viewBox="0 0 132 66" aria-hidden>
+      <path
+        d="M7 33C32 33 36 15 64 15S101 33 122 33"
+        fill="none"
+        stroke="currentColor"
+        strokeDasharray="3 5"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="m115 26 9 7-10 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <path fill="currentColor" d="M61 3h6v8h8v6h-8v8h-6v-8h-8v-6h8z" />
+      <path fill="#f1fcff" d="M45 3h4v4h-4zm32 20h4v4h-4z" />
+      <g transform="translate(53 32)">
+        <MousePointer2
+          size={26}
+          fill="currentColor"
+          stroke="var(--bg)"
+          strokeWidth={1.5}
+        />
+      </g>
+    </svg>
+  );
+}
+
 export function Board({ game }: { game: ReturnType<typeof useGame> }) {
   const { busy, me, error, combine, start } = game;
-  const [win, celebrate] = useState<Item | null>(null);
+  const [pieces, place] = useState<Piece[]>([]);
+  const [selection, select] = useState<number>();
+  const [last, setLast] = useState<number>();
+  const [pending, setPending] = useState<Pending>();
+  const [drag, setDrag] = useState<Drag>();
+  const [win, celebrate] = useState<Item>();
   const stage = useRef<HTMLDivElement>(null);
-  const [pieces, place] = useState<Piece[]>([]),
-    [result, setResult] = useState<Item | null>(null),
-    [drag, setDrag] = useState<Piece | null>(null);
-  const [pair, setPair] = useState<Item[]>([]);
-  const down = useRef<Piece | null>(null);
-  const active = busy && me;
-  const chosen = pieces[0];
-  async function mix(a: Item, b: Item) {
-    setPair([a, b]);
-    const r = await combine(a.id, b.id);
-    if (r) {
-      place([]);
-      setResult(r.element);
-      if (r.worldFirst) celebrate(r.element);
+  const counter = useRef(0);
+  const down = useRef<(Point & { id: number }) | null>(null);
+  useEffect(() => {
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        select(undefined);
+        down.current = null;
+        setDrag(undefined);
+      }
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, []);
+  const visible = !me
+    ? []
+    : pieces.filter(
+        (p) =>
+          !p.loanDay ||
+          p.loanDay === me?.day ||
+          me?.book.some((e) => e.id === p.item.id),
+      );
+  const selected = visible.find((p) => p.key === selection);
+
+  function make(item: Item, point: Point): Piece {
+    const loanDay =
+      me?.globalIngredient?.id === item.id &&
+      !me.book.some((e) => e.id === item.id)
+        ? me.day
+        : undefined;
+    return { ...point, item, key: ++counter.current, loanDay };
+  }
+  function remove(key: number) {
+    place(visible.filter((p) => p.key !== key));
+    if (key === selection) select(undefined);
+  }
+  function hit(x: number, y: number, except?: number) {
+    const nodes =
+      stage.current?.querySelectorAll<HTMLElement>("[data-piece]") ?? [];
+    for (const el of Array.from(nodes).reverse()) {
+      const key = Number(el.dataset.piece);
+      if (key === except) continue;
+      const rect = el.getBoundingClientRect();
+      if (
+        x >= rect.left - 5 &&
+        x <= rect.right + 5 &&
+        y >= rect.top - 5 &&
+        y <= rect.bottom + 5
+      )
+        return key;
     }
   }
-  function tile(item: Item, index = -1) {
-    function tap() {
-      if (!me || busy) return;
-      if (index >= 0 && pieces.length === 2) {
-        void mix(pieces[0].item, pieces[1].item);
-        return;
-      }
-      if (index >= 0 && chosen) {
-        place([]);
-        return;
-      }
-      if (chosen) {
-        void mix(chosen.item, item);
-        return;
-      }
-      setResult(null);
-      place([{ item, x: 50, y: 51 }]);
+  function locationOfTap(button: HTMLElement) {
+    const area = stage.current!.getBoundingClientRect();
+    const occupied = Array.from(
+      stage.current!.querySelectorAll(".piece"),
+      (el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          ...center(rect, area),
+          width: rect.width,
+          height: rect.height,
+        };
+      },
+    );
+    return freeSpot(area, occupied, Math.min(210, button.offsetWidth + 12));
+  }
+
+  async function mix(a: Source, b: Source, point: Point) {
+    const keys = [a.piece, b.piece].flatMap((p) => (p ? [p.key] : []));
+    setLast(undefined);
+    setPending({ ...point, items: [a.item, b.item], keys });
+    select(undefined);
+    try {
+      const result = await combine(a.item.id, b.item.id);
+      if (!result) return;
+      const created = make(result.element, point);
+      place(replacePair(visible, keys, created));
+      setLast(created.key);
+      if (result.worldFirst) celebrate(result.element);
+    } finally {
+      setPending(undefined);
     }
-    function release(e: PE<HTMLButtonElement>) {
+  }
+
+  // A first gesture on the starter shelf is also a guest entry point.
+  // Resolve preview IDs against the signed-in book before using them.
+  async function add(item: Item, point: Point, arm: boolean) {
+    const owned = me
+      ? item
+      : (await start())?.book.find((e) => e.slug === item.slug);
+    if (!owned) return;
+    const piece = make(owned, point);
+    place(dropPiece(visible, piece));
+    select(arm ? piece.key : undefined);
+  }
+
+  async function selectExample(item: Item) {
+    const player = await start();
+    if (!player || !stage.current) return;
+    // Keep both examples in reach for the second tap, including on wide screens.
+    const spread = Math.min(28, 11000 / stage.current.clientWidth);
+    const pair = starters.slice(0, 2).flatMap((preview, i) => {
+      const owned = player.book.find((e) => e.slug === preview.slug);
+      return owned
+        ? [make(owned, { x: 50 + (i ? spread : -spread), y: 44 })]
+        : [];
+    });
+    place(pair);
+    select(pair.find((p) => p.item.slug === item.slug)?.key);
+  }
+
+  function tile(item: Item, piece?: Piece, example = false) {
+    const source = { item, piece };
+    function tap(button: HTMLButtonElement) {
+      if (busy) return;
+      if (example) {
+        void selectExample(item);
+        return;
+      }
+      if (piece && selected?.key === piece.key) {
+        select(undefined);
+        return;
+      }
+      if (selected) {
+        void mix(
+          { item: selected.item, piece: selected },
+          source,
+          piece ?? selected,
+        );
+        return;
+      }
+      if (piece) {
+        select(piece.key);
+        return;
+      }
+      void add(item, locationOfTap(button), true);
+    }
+    async function release(e: PE<HTMLButtonElement>) {
       const d = down.current;
+      if (!d || d.id !== e.pointerId || !stage.current) return;
       down.current = null;
-      setDrag(null);
-      if (!d || !stage.current) return;
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) {
-        tap();
+      setDrag(undefined);
+      const x = e.clientX,
+        y = e.clientY;
+      if (Math.hypot(x - d.x, y - d.y) < 6) {
+        if (!drag) tap(e.currentTarget);
         return;
       }
       const rect = stage.current.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100,
-        y = ((e.clientY - rect.top) / rect.height) * 100;
-      if (x < 0 || x > 100 || y < 0 || y > 100) return;
-      const resting = result ? [{ item: result, x: 50, y: 51 }] : pieces;
-      const others = resting.filter((_, i) => i !== index);
-      const target = others.find(
-        (p) =>
-          (Math.abs(x - p.x) * rect.width) / 100 <
-            e.currentTarget.offsetWidth * 0.8 + 30 &&
-          (Math.abs(y - p.y) * rect.height) / 100 < 100,
-      );
-      if (target) {
-        void mix(target.item, item);
+      if (piece && document.elementFromPoint(x, y)?.closest("aside")) {
+        remove(piece.key);
+        return;
+      }
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom)
+        return;
+      const target = hit(x, y, piece?.key ?? (example ? -item.id : undefined));
+      const other = visible.find((p) => p.key === target);
+      if (other) {
+        await mix(source, { item: other.item, piece: other }, other);
+        return;
+      }
+      if (!me && target !== undefined && target < 0) {
+        const partner = starters[-target - 1];
+        const player = await start();
+        const left = player?.book.find((e) => e.slug === item.slug),
+          right = player?.book.find((e) => e.slug === partner.slug);
+        if (left && right)
+          await mix({ item: left }, { item: right }, { x: 50, y: 50 });
         return;
       }
       const point = {
-        item,
-        x: Math.min(83, Math.max(17, x)),
-        y: Math.min(80, Math.max(36, y)),
+        x: (100 * (x - rect.left)) / rect.width,
+        y: (100 * (y - rect.top)) / rect.height,
       };
-      place([...others.slice(-1), point]);
-      setResult(null);
+      if (!piece) {
+        await add(item, point, false);
+        return;
+      }
+      place(dropPiece(visible, { ...piece, ...point }));
+      select(undefined);
     }
     return (
       <button
+        type="button"
         className="tile"
-        disabled={!me || busy}
+        disabled={busy}
+        aria-label={item.name}
+        data-starter={item.depth === 0 ? true : undefined}
+        aria-pressed={piece ? selection === piece.key : undefined}
+        data-piece={example ? -item.id : undefined}
         onClick={(e) => {
-          if (e.detail === 0) tap();
+          if (e.detail === 0) tap(e.currentTarget);
+        }}
+        onKeyDown={(e) => {
+          if (piece && ["Delete", "Backspace"].includes(e.key)) {
+            e.preventDefault();
+            remove(piece.key);
+          }
         }}
         onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return;
+          if (e.button !== 0 || !e.isPrimary || busy) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          down.current = { item, x: e.clientX, y: e.clientY };
+          down.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
         }}
         onPointerMove={(e) => {
-          const d = down.current;
-          if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7)
-            setDrag({ item, x: e.clientX, y: e.clientY });
+          const d = down.current,
+            x = e.clientX,
+            y = e.clientY;
+          if (!d || d.id !== e.pointerId || Math.hypot(x - d.x, y - d.y) < 6)
+            return;
+          const target = hit(
+            x,
+            y,
+            piece?.key ?? (example ? -item.id : undefined),
+          );
+          const discard =
+            !!piece && !!document.elementFromPoint(x, y)?.closest("aside");
+          setDrag({ ...source, x, y, target, discard });
         }}
         onPointerUp={release}
-        onPointerCancel={() => {
-          down.current = null;
-          setDrag(null);
+        onLostPointerCapture={(e) => {
+          if (e.pointerId === down.current?.id) {
+            down.current = null;
+            setDrag(undefined);
+          }
         }}
       >
-        <span>{item.emoji}</span>
-        {item.name}
+        {face(item)}
       </button>
     );
   }
-  const title = !me
-    ? "Fuse two items"
-    : active
-      ? "Fusing…"
-      : chosen
-        ? pieces.length === 2
-          ? "Bring them together"
-          : "Pick one more"
-        : result
-          ? result.name
-          : "Pick two items";
+
   return (
     <>
       <div className="arena">
@@ -169,94 +334,114 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
             tile={tile(me.globalIngredient)}
           />
         )}
-        <div className="stage" ref={stage}>
-          <Scene />
-          <div className="target" aria-hidden>
-            <div />
-            <i />
-            <b />
-          </div>
-          <div className="instructions">
-            <h1>{title}</h1>
-            <p>
-              {!me
-                ? "Drag or tap two items to discover what they make."
-                : active
-                  ? "Finding your recipe…"
-                  : chosen
-                    ? pieces.length === 2
-                      ? "Drag one onto the other or tap either item."
-                      : "Tap another item or drop it here."
-                    : result
-                      ? result.id === me?.globalIngredient?.id &&
-                        !me.book.some((e) => e.id === result.id)
-                        ? "Borrowed today. Tap it to keep mixing."
-                        : "In your book. Tap it to keep mixing."
-                      : "Tap or drag from your item book."}
-            </p>
-          </div>
+        <div
+          className="stage"
+          ref={stage}
+          aria-label="Crafting canvas"
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) select(undefined);
+          }}
+        >
           {!me ? (
-            <>
-              <div className="preview">
-                {tile(starters[0])}
-                <Plus size={38} />
-                {tile(starters[1])}
+            <div className="intro">
+              <div className="examples">
+                {tile(starters[0], undefined, true)}
+                <Gesture />
+                {tile(starters[1], undefined, true)}
               </div>
+              <h1>Drag together or tap two items</h1>
               <LoginPanel start={start} busy={busy} />
-            </>
-          ) : active ? (
-            <div className="fusing" role="status">
-              {pair.map((e, i) => (
-                <span key={i}>{e.emoji}</span>
-              ))}
             </div>
-          ) : (
-            <>
-              {chosen ? (
-                pieces.map((piece, i) => (
-                  <div
-                    className="piece"
-                    key={i}
-                    style={{ left: piece.x + "%", top: piece.y + "%" }}
-                  >
-                    {tile(piece.item, i)}
-                  </div>
-                ))
-              ) : result ? (
-                <div className="piece result">{tile(result, 0)}</div>
-              ) : (
-                <div className="empty">
-                  <Plus size={44} />
-                </div>
-              )}
-              {(chosen || result) && (
-                <button
-                  className="reset"
-                  aria-label="Clear board"
-                  onClick={() => {
-                    place([]);
-                    setResult(null);
-                  }}
-                >
-                  <RotateCcw size={17} />
-                </button>
-              )}
-            </>
+          ) : !visible.length && !pending ? (
+            <div className="hint">
+              <Move size={24} />
+              <span>Drag items here or tap two to combine</span>
+            </div>
+          ) : null}
+          {visible.map((p) => (
+            <div
+              className={[
+                "piece",
+                p.key === last ? "result" : "",
+                drag?.piece?.key === p.key ? "moving" : "",
+                drag?.target === p.key ? "over" : "",
+                pending?.keys.includes(p.key) ? "merging" : "",
+              ].join(" ")}
+              data-piece={p.key}
+              key={p.key}
+              style={position(p)}
+            >
+              {tile(p.item, p)}
+            </div>
+          ))}
+          {pending && (
+            <div className="fusing" style={position(pending)} role="status">
+              <span>{pending.items[0].emoji}</span>
+              <Plus size={14} />
+              <span>{pending.items[1].emoji}</span>
+              <strong>Fusing…</strong>
+            </div>
           )}
-          {win && <WorldFirst item={win} close={() => celebrate(null)} />}
-          {me?.mint && <Mint key={me.mint.id} {...me.mint} />}
-          <Toast message={error} />
         </div>
+        <div className="sr-only" role="status">
+          {!pending && visible.find((p) => p.key === last)?.item.name}
+        </div>
+        {me && (
+          <div className="tools">
+            {me.mint && <Mint key={me.mint.id} {...me.mint} />}
+            {selected && (
+              <button
+                className="discard"
+                aria-label={"Remove " + selected.item.name}
+                onClick={() => remove(selected.key)}
+                disabled={busy}
+              >
+                <Trash2 size={16} /> Remove
+              </button>
+            )}
+            {visible.length > 0 && (
+              <button
+                className="reset"
+                aria-label="Clear board"
+                disabled={busy}
+                onClick={() => {
+                  select(undefined);
+                  place([]);
+                }}
+              >
+                <Eraser size={17} />
+                Clear board
+              </button>
+            )}
+          </div>
+        )}
+        {win && <WorldFirst item={win} close={() => celebrate(undefined)} />}
+        <Toast message={error} />
       </div>
       <Book
         items={
           me?.book.filter((e) => e.id !== me.globalIngredient?.id) ?? starters
         }
-        tile={tile}
+        tile={(item) => tile(item)}
+        discarding={drag?.discard}
       />
       {drag && (
-        <div className="drag" style={{ left: drag.x, top: drag.y }}>
-          {drag.item.emoji}
+        <div
+          aria-hidden
+          className={"drag tile" + (drag.target !== undefined ? " ready" : "")}
+          style={{ left: drag.x, top: drag.y }}
+        >
+          {drag.discard ? (
+            <>
+              <Trash2 size={20} />
+              Remove
+            </>
+          ) : (
+            <>
+              {face(drag.item)}
+              {drag.target !== undefined && <Plus size={14} />}
+            </>
+          )}
         </div>
       )}
     </>

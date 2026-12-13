@@ -22,7 +22,10 @@ export function useGame() {
     const key = ++seq.current;
     try {
       const data = await profile();
-      if (key === seq.current) setMe(data);
+      if (key === seq.current) {
+        setMe(data);
+        return data;
+      }
     } catch (e) {
       if (e instanceof Error && e.message === "Session expired") {
         setMe(null);
@@ -41,7 +44,7 @@ export function useGame() {
     try {
       await login(signer ?? getGuestSigner());
       localStorage.setItem("playing", "1");
-      await refresh();
+      return await refresh();
     } catch {
       setError("Couldn’t sign in. Check browser storage and try again.");
     } finally {
@@ -50,7 +53,7 @@ export function useGame() {
     }
   }
   async function combine(a: number, b: number) {
-    if (lock.current || !me) return;
+    if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");

@@ -23,7 +23,7 @@ export default function Page() {
         <Sound me={game.me} />
       </header>
       <div className="workspace">
-        <Board key={game.me?.day} game={game} />
+        <Board game={game} />
       </div>
       <Feed />
       {panel && game.me && (

@@ -13,7 +13,7 @@ npm run check-env
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [the board](http://127.0.0.1:3000) and select **Play now**. Try Fire with Water, then combine Steam and Water. Tap two items or drag one onto another. A new pair costs one combine. A repeat is free. The first qualifying discovery unlocks the daily draw. [The silent projector](http://127.0.0.1:3000/live) follows the same database.
+Open [the board](http://127.0.0.1:3000) and drag Fire onto Water or select **Play now**. Try Steam with Water next. Drag copies from the book onto the canvas, including duplicates. Tap two items or drag one onto another. The result replaces only those inputs. Drag a copy back to the book to remove it, or use Delete on a focused piece. Clearing the board leaves your book and balance intact. Positions reset on reload. A new pair costs one combine. A repeat is free. The first qualifying discovery unlocks the daily draw. [The silent projector](http://127.0.0.1:3000/live) follows the same database.
 
 - No keys needed for local play. Development uses PGlite under `.data/world/`, automatic migrations, four starters and 64 prepared pairs. Use one process per local store. Stop the server before running database scripts on that store.
 - Guests own a local test signer. Clearing site data loses it. Google uses a separate wallet. Never put funds in a guest wallet.
@@ -37,4 +37,6 @@ Regenerate the browser ABI from the compiled artifact with `node scripts/abi.mjs
 
 See the [spec](docs/superpowers/specs/2026-12-13-ai-crafting-arcade-design.md), [implementation checklist](docs/superpowers/plans/2026-12-13-ai-crafting-arcade.md) and [release gates](docs/demo-runbook.md).
 
-For browser checks use an empty disposable rehearsal store, set ARCADE_REHEARSAL=true and AI_BASE_URL=fake in the local development process, leave DATABASE_URL unset, and use 127.0.0.1 port 3000. With Edge installed, run node scripts/play-check.mjs first, then daily-check.mjs, drag-check.mjs, audio-check.mjs and win-check.mjs from scripts. These checks create real local test activity and assume Steam wins the first draw. Never use a shared deployment or a team rehearsal store for QA.
+Run `node scripts/sandbox-check.mjs` against the local dev server on port 3000 for isolated UI checks at 390, 1440 and 1920 px. The script intercepts game API calls with fixtures. Set `SANDBOX_SCREENSHOTS` to a local output directory to save captures.
+
+For the other browser checks use an empty disposable rehearsal store, set ARCADE_REHEARSAL=true and AI_BASE_URL=fake in the local development process, leave DATABASE_URL unset, and use 127.0.0.1 port 3000. With Edge installed, run node scripts/play-check.mjs first, then daily-check.mjs, drag-check.mjs, audio-check.mjs and win-check.mjs from scripts. These checks create real local test activity and assume Steam wins the first draw. Never use a shared deployment or a team rehearsal store for QA.
