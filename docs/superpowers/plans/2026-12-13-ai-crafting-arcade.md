@@ -231,7 +231,7 @@ test("a lost success response never refunds a settled attempt, including after m
   - `fakeInventor: Inventor`, same pair always gives the same answer
   - `class InventError extends Error`
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```ts
 test.each([
@@ -246,9 +246,9 @@ test.each([
 //          two emoji, a letter in the emoji field, a blocklisted word, text that is not JSON
 ```
 
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Only the last word is made singular: `ies` to `y`; `ches/shes/xes/oes` drop `es`; otherwise drop a final `s` unless the word ends in `ss`, `us` or `is`. Count emoji with `Intl.Segmenter`. Match the blocklist on whole words so "Grape" is not blocked.
-- [ ] **Step 4: Run.** Expected: PASS. **Step 5: Commit** `feat: add AI output validation`
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement.** Only the last word is made singular: `ies` to `y`; `ches/shes/xes/oes` drop `es`; otherwise drop a final `s` unless the word ends in `ss`, `us` or `is`. Count emoji with `Intl.Segmenter`. Match the blocklist on whole words so "Grape" is not blocked.
+- [x] **Step 4: Run.** Expected: PASS. **Step 5: Commit** `feat: add AI output validation`
 
 ---
 

@@ -71,13 +71,11 @@ export async function reserveCombine(
       source: free.length ? "free" : "pack",
       day,
     };
-    await tx
-      .insert(reservations)
-      .values({
-        ...r,
-        player_id: id,
-        expires_at: new Date(+now + GAME.RESERVATION_TTL_MS),
-      });
+    await tx.insert(reservations).values({
+      ...r,
+      player_id: id,
+      expires_at: new Date(+now + GAME.RESERVATION_TTL_MS),
+    });
     return r;
   });
 }
