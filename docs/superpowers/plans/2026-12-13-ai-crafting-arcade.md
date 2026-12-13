@@ -437,11 +437,11 @@ event Discovered(uint256 indexed tokenId, bytes32 indexed itemKey, address index
 error AlreadyDiscovered(bytes32 itemKey);
 ```
 
-- [ ] **Step 1: Scaffold** with `npx hardhat --init` (viem toolbox, node test runner). Solidity 0.8.28, `evmVersion: "cancun"`, optimizer on. Network `kubTestnet`: chain 25925, key from `MINTER_PRIVATE_KEY`.
-- [ ] **Step 2: Failing tests:** minter mints and the event has the right values. A second mint reverts with `AlreadyDiscovered`. Non-minters revert. Transfer updates `ownerOf` and preserves discovery attribution. Royalty interface 0x2a55205a is unsupported. `tokenURI(1)` is base URI + `1`.
-- [ ] **Step 3: Implement** with `ERC721` and `AccessControl`. Use `_mint`, not `_safeMint`, so a receiving contract cannot run code or block the queue.
-- [ ] **Step 4: Run `npx hardhat test` in `contracts/`.** Expected: PASS. Exclude `contracts/` from the root `tsconfig.json` and from Vitest.
-- [ ] **Step 5: Commit** `feat: add Discovery NFT contract`
+- [x] **Step 1: Scaffold** with `npx hardhat --init` (viem toolbox, node test runner). Solidity 0.8.28, `evmVersion: "cancun"`, optimizer on. Network `kubTestnet`: chain 25925, key from `MINTER_PRIVATE_KEY`.
+- [x] **Step 2: Failing tests:** minter mints and the event has the right values. A second mint reverts with `AlreadyDiscovered`. Non-minters revert. Transfer updates `ownerOf` and preserves discovery attribution. Royalty interface 0x2a55205a is unsupported. `tokenURI(1)` is base URI + `1`.
+- [x] **Step 3: Implement** with `ERC721` and `AccessControl`. Use `_mint`, not `_safeMint`, so a receiving contract cannot run code or block the queue.
+- [x] **Step 4: Run `npx hardhat test` in `contracts/`.** Expected: PASS. Exclude `contracts/` from the root `tsconfig.json` and from Vitest.
+- [x] **Step 5: Commit** `feat: add Discovery NFT contract`
 
 ---
 
