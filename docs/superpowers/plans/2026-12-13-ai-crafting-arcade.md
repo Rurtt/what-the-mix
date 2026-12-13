@@ -1,4 +1,4 @@
-# What the Mix Implementation Plan
+# WHAT THE MIX?! Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (Pong's default is native, inline execution) or superpowers:subagent-driven-development to implement this plan task-by-task. Without those skills (for example plain Codex): do the tasks in order, test first, commit at the end of each task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -91,7 +91,7 @@ Set the package name to `ai-crafting-arcade`. Install `drizzle-orm @neondatabase
 - [x] **Step 2: Write `src/config/game.ts`**
 
 ```ts
-export const APP_NAME = "What the Mix";
+export const APP_NAME = "WHAT THE MIX?!";
 export const GAME = {
   FREE_PER_DAY: 30, PACK_SIZE: 100, PACK_PRICE_THB: 20,
   INPUT_SHARE_SATANG: 1, RESULT_SHARE_SATANG: 2, REWARD_MIN_DEPTH: 3,
@@ -412,7 +412,7 @@ test("empty and stale daily responses never block play or mislabel the new day")
 - [x] **Step 2: Implement.** Gemini base URL: `https://generativelanguage.googleapis.com/v1beta/openai`. Take the exact Flash-Lite model ID from AI Studio and put it in `AI_MODEL`. Prompt rules are in spec section 7; pass item names as a JSON user message and include 5 examples in the system message.
 - [x] **Step 3: Implement `warm.ts`.** Combine the shallowest known items that have no recipe yet, through `resolveRecipe`, so nothing is marked discovered. It can stop and continue, respects `--rpm`, and stops cleanly on a quota error. It writes `warm-review.csv` (git-ignored). `remove-element` refuses start items and discovered items, and also deletes the recipes that use the item. Add `npm run warm -- --daily` for the persisted current pick with each starter and itself. Skip existing recipes. Use only after the draw, at rehearsal and after each reset. Never mark a warm-up as a discovery or re-roll to fit the demo. Account for warm-up and retry calls against the same cap.
 - [x] **Step 4: Run the tests.** Expected: PASS.
-- [ ] **Step 5: Quality check with the real key.** Generate 30 pairs and show Pong the list. If it is dull, change the prompt before warming 300.
+- [x] **Step 5: Quality check with the real key.** Generate 30 pairs and show Pong the list. If it is dull, change the prompt before warming 300.
 - [x] **Step 6: Commit** `feat: connect AI and add warm-up script`
 
 ---

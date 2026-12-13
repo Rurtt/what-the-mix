@@ -1,4 +1,4 @@
-# What the Mix rehearsal and release gates
+# WHAT THE MIX?! rehearsal and release gates
 
 13 Dec 2026. Local rehearsal build only. Do not use QA handles, test totals or queued jobs as proof of real players or real mints. No public deployment, push or on-chain transaction has been approved here.
 
@@ -9,7 +9,7 @@
 | First combine in 30 seconds | Automated guest Fire + Water on Edge at 390 px took 1.32 s, 1440 px took 8.60 s including cold initialization. Ten crafts and reload succeeded per size. | Measure unassisted human comprehension by 10 s and first craft on actual phones. |
 | Race for one discovery | PGlite tests produced one winner and one job. Hardhat rejected the second mint. | Repeat on a disposable Neon branch with independent connections. PGlite serializes queries. |
 | Failure refunds | Injected HTTP 401, daily cap and exception. Each restored one debit. Failed required holder reads restore pack credit. | Confirm provider behavior in staging. |
-| No AI key | 64 prepared pairs available. Known recipe succeeded during simulated provider outage. Local unknown recipes use a deterministic sample inventor. | Review 30 real outputs, then warm and verify cache. |
+| No AI key | 64 prepared pairs available. Known recipe succeeded during simulated provider outage. Local unknown recipes use a deterministic sample inventor. | Initial 30-pair Gemini review completed in isolation. Review the revised prompt before warming the shared cache. |
 | Mint visible on KUB Scan | Blocked. Local ERC-721 tests cover authorization, uniqueness, transfer, attribution, metadata and no royalties. | Record contract, gas used and verified testnet URL below after approval. |
 | Pack simulation | Transfer fixture preserved prior rows. New spends used updated wallet. 16 + 1 + 1 + 2 = 20 satang. No share for free, repeat, failed or refunded calls. | Repeat against real confirmed testnet holder reads after approval. |
 | Loans, sounds and abandoned spends | Both eligible borrowed slots earn normally. Two recovery attempts restore one original-day debit. A settled attempt stays charged. Edge played two samples and the motif. Blocking samples preserved the motif. Reload, mute and projector stayed silent. | Check speaker clarity, unlock behavior and Lava Cat with real samples on two phones. |
@@ -21,7 +21,7 @@
 ## Before rehearsal
 
 1. Confirm web eligibility, testnet acceptance, submission format and timing in the organizer channel. Check in from 09:00 on 15 Dec. Challenge reveal 09:45. Build window 12:00–17:00 Bangkok.
-2. Use a separate Neon rehearsal database. Never copy local test activity into it. Only after approval, apply migrations and seed the target. Use a stable high-entropy SESSION_SECRET and NEXT_PUBLIC_APP_URL. Keep MINTER_PRIVATE_KEY in server secrets only. No production PGlite fallback.
+2. Use a separate Neon rehearsal database. Never copy local test activity into it. The linked Neon default branch was initialized on 13 Dec with 14 public tables and 64 recipes. Review any further schema or seed changes before applying them. Use a stable high-entropy SESSION_SECRET and NEXT_PUBLIC_APP_URL. Keep MINTER_PRIVATE_KEY in server secrets only. No production PGlite fallback.
 3. Set AI_BASE_URL, AI_API_KEY and AI_MODEL together. For Gemini use `https://generativelanguage.googleapis.com/v1beta/openai` and the exact current Flash-Lite model ID from AI Studio. Confirm the account quota. Use `npm run warm -- --limit 30 --rpm 10`, review warm-review.csv, and remove a rejected undiscovered result with `npm run remove-element -- slug`. Check dependencies first. Continue with up to 270 more. Existing pairs persist across provider switches. The shared 2,000-call app ceiling includes retries and warm-up. Vendor limits can be lower. Keep fake recipes isolated from the live world.
 4. Use `npm run sounds -- --elevenlabs` only offline with the registered account key. It stages two-second WAV files in .data/review/v1 using FFmpeg. Listen to every clip, confirm usage rights and normalize before freezing and copying the approved v1 bank into public/audio/v1 for first release. Keep published versions immutable. The synthesized cat sounds whistle-like. Never claim the local bank uses provider samples.
 5. Google is optional. Configure a Sapphire Devnet client, KUB testnet and the allowed HTTPS origin. Set NEXT_PUBLIC_WEB3AUTH_CLIENT_ID before building. Test sign-in, combine, sign out and return with the same Google identity. Block Web3Auth domains and check guest access. Guest items do not migrate.

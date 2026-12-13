@@ -22,6 +22,10 @@ test("model and JSON names, invalid retry", async () => {
     expect(url).toBe("https://example.test/v1/chat/completions");
     const body = JSON.parse(String(params?.body));
     expect(body.model).toBe("test");
+    expect(body.messages[0]).toMatchObject({
+      role: "system",
+      content: expect.stringMatching(/specific to this pair/i),
+    });
     expect(body.messages[1].content).toContain("Ice");
     expect(body.messages[1].content).toContain("Fire");
     return answer(++calls === 1 ? "{}" : JSON.stringify(b));

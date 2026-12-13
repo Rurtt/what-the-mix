@@ -11,7 +11,7 @@
 # ส่วนที่ 1: สรุป
 
 ## ตัดสินใจแล้ว (Pong, 13 ธ.ค.)
-- ชื่อเกม **What the Mix**
+- ชื่อเกม **WHAT THE MIX?!**
 - ผสมฟรีวันละ 30 ครั้ง แพ็ค 100 ครั้ง 20 บาท ทีมรับอย่างน้อย 80% ผู้ถือ NFT รับรวมสูงสุด 20% จากการใช้แพ็ค ตัด Royalty ผู้ค้นพบออก
 - สร้างเกมให้ครบก่อนวันงาน หน้าตาแนว arcade neon มืด
 - รายละเอียดสำหรับสร้าง: `superpowers/specs/2026-12-13-ai-crafting-arcade-design.md`
@@ -198,3 +198,6 @@ Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KU
 - 2026-12-13 LOCAL STORAGE: A clean checkout lacked the parent of the embedded database, causing ENOENT on initial migration. Create .data recursively only after excluding configured Neon and production. Verified a fresh isolated PGlite world with the real guest, combine and profile APIs, including a free repeat and book persistence after reload.
 - 2026-12-13 UI: Pong requested Minimal Neon Sandbox. Each copy has its own board ID and relative position. The opening pair starts guest play directly. Drop on a target or tap two items to craft. Only those copies are replaced. Return a piece to the book to remove it. Expanded phone book allows vertical scrolling and tapping. Collapse for dragging. Positions last until reload. Permanent inventory and balances remain server-backed.
 - 2026-12-13 UI CHECK: Edge automation on an isolated local PGlite server completed five crafts at each of 390, 1440 and 1920 px, leaving 26 free after one repeat. Verified guest reload, inventory and balance. First gesture to Steam took 1.02 s, 3.20 s and 1.00 s respectively. These timings exclude reading time. Human comprehension and physical device checks remain open. scripts/sandbox-check.mjs exercises refunds, daily hints, world-first and the other interaction states with API fixtures.
+- 2026-12-13 TITLE: Pong specified WHAT THE MIX?! including uppercase and punctuation. Verified the board, tab, projector and wallet message.
+- 2026-12-13 NEON: Linked summer-meadow-57976429 in org-rapid-pond-63403324 with agent codex. The empty default branch was migrated and seeded with 14 public tables, four starters and 64 recipes. No local accounts, discoveries or unreviewed recipes were copied. The local dev server restarted with Neon and a fresh session secret. Existing browser guests need to enter again. The former PGlite database remains under .data/world. Never use the default branch for automated player tests. No web or contract deployment occurred.
+- 2026-12-13 AI: Verified Google AI Studio with the game client in an isolated in-memory database. The 30-pair sample returned 21 distinct names. Revised the prompt for pair-specific results. A seven-pair follow-up still produced Geyser three times. Keep the 300-pair warm-up pending quality review. Never copy provider credentials or test activity into Git.
