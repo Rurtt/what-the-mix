@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import { Pool } from "@neondatabase/serverless";
 import { drizzle as local } from "drizzle-orm/pglite";
@@ -38,6 +39,7 @@ async function connect(): Promise<Db> {
     return drizzle(new Pool({ connectionString: process.env.DATABASE_URL }));
   if (process.env.NODE_ENV === "production")
     throw Error("Missing DATABASE_URL");
+  await mkdir(".data", { recursive: true });
   const db = await embedded(
     process.env.ARCADE_REHEARSAL === "true" ? ".data/rehearsal" : ".data/world",
   );
