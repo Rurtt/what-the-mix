@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach } from "vitest";
 import { createTestDb } from "./db";
-import { type Db } from "@/lib/db/client";
+import { starters, type Db } from "@/lib/db/client";
 import { sql } from "drizzle-orm";
 export let db: Db;
 export const now = new Date("2026-12-14T16:59:59Z"),
@@ -13,7 +13,7 @@ beforeEach(async () => {
   await db.execute(
     sql`truncate players,recipes,global_ingredients,ai_usage,mint_usage,locks restart identity cascade`,
   );
-  await db.execute(sql`delete from elements where not is_start`);
+  await starters(db);
   await db.execute(
     sql`insert into players(wallet,handle) values('alice','Alice'),('bob','Bob')`,
   );

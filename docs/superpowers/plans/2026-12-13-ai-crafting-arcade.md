@@ -276,7 +276,7 @@ seedDatabase(db: Db): Promise<void>  // safe to run twice
 type HolderReader = (tokenIds: number[]) => Promise<{ block: bigint; wallets: Map<number, string> }>
 ```
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```ts
 // combine.test.ts
@@ -308,16 +308,16 @@ test("every seed input is a start item or made by an earlier seed");
 test("every seed passes parseInvention and no pair appears twice");
 ```
 
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Write about 60 seeds.** Global and playful. Include short paths to Tsunami, Volcano, Robot, Dragon, Rainbow, Computer and Astronaut. Leave all non-start items undiscovered.
-- [ ] **Step 4: Implement `combine`** in the order given in spec section 5, plus these rules:
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Write about 60 seeds.** Global and playful. Include short paths to Tsunami, Volcano, Robot, Dragon, Rainbow, Computer and Astronaut. Leave all non-start items undiscovered.
+- [x] **Step 4: Implement `combine`** in the order given in spec section 5, plus these rules:
   - Rate check comes first. The AI call runs outside any transaction.
   - Use one total AI deadline across both attempts. Count each real call against the global AI budget before sending. Allow at most one invalid-output retry within the remaining time.
   - Claim with `WHERE id = ? AND discovered_by IS NULL AND is_start = false RETURNING id`. Set discovered_by, discovered_at, discovery_recipe_id and discovery_day together based on the winning player and recipe, even on prepared items.
   - In the final transaction require the reservation to still be pending and unexpired, mark it settled, then insert into player_recipes with ON CONFLICT DO NOTHING. On a duplicate, roll back that transaction, refund the losing pending debit exactly once and return the saved result with charged false. Never commit book, split or mint effects from a late worker.
   - Derive unit satang from pack price and size. For pack reservations only, read eligible minted holders together at one confirmed block outside the transaction. Use a fake reader until Task 10. Normalize addresses, never use discovered_by as owner. Insert exactly one split with the winning player_recipes row. Handle unavailable snapshots as OWNER_UNAVAILABLE.
-- [ ] **Step 5: Run `npm test`.** Expected: PASS. PGlite has one connection, so race tests there only prove the constraints. When a Neon database exists, run the two race tests once against a throwaway branch through `TEST_DATABASE_URL`.
-- [ ] **Step 6: Commit** `feat: add combine flow, owner rewards and seeds`
+- [x] **Step 5: Run `npm test`.** Expected: PASS. PGlite has one connection, so race tests there only prove the constraints. When a Neon database exists, run the two race tests once against a throwaway branch through `TEST_DATABASE_URL`.
+- [x] **Step 6: Commit** `feat: add combine flow, owner rewards and seeds`
 
 ---
 

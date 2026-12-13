@@ -36,7 +36,10 @@ async function connect(): Promise<Db> {
     return drizzle(new Pool({ connectionString: process.env.DATABASE_URL }));
   if (process.env.NODE_ENV === "production")
     throw Error("Missing DATABASE_URL");
-  return embedded(".data");
+  const db = await embedded(".data");
+  const { seedDatabase } = await import("../combine/seed");
+  await seedDatabase(db);
+  return db;
 }
 export function getDb() {
   return (shared.arcade ??= connect());
