@@ -25,6 +25,8 @@ try {
       await press(item("Fire"));
       await press(item("Water"));
       await page.locator(".result").filter({ hasText: "Steam" }).waitFor();
+      if (await page.locator(".win").isVisible())
+        await press(page.getByText("Keep playing"));
       if (i === 0) {
         console.log(width, "first ms", Date.now() - start);
         assert(Date.now() - start < 30000);
@@ -32,7 +34,18 @@ try {
       await page.waitForTimeout(550);
     }
     await page.reload();
-    await item("Steam").waitFor();
+    await page
+      .locator(".daily .tile,aside .tile")
+      .filter({ hasText: "Steam" })
+      .first()
+      .waitFor();
+    assert(
+      await page.evaluate(async () =>
+        (await (await fetch("/api/me")).json()).book.some(
+          (e) => e.name === "Steam",
+        ),
+      ),
+    );
     assert.equal(
       await page.locator("body").evaluate((el) => el.scrollWidth),
       width,

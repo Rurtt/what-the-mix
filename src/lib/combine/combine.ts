@@ -8,6 +8,7 @@ import {
   solved,
   jobs,
   splits,
+  reservations,
   players,
 } from "../db/schema";
 import { checkRate, refundCombine, reserveCombine, settle } from "./quota";
@@ -197,6 +198,7 @@ export async function combine(
     return repeat(known.element);
   const r = await reserveCombine(db, player_id, now, input.allowPack);
   if (!r) return fail("OUT_OF_COMBINES");
+  let staged: CombineResult | undefined;
   try {
     const { recipeId: recipe_id, element } =
       known ??
@@ -265,16 +267,24 @@ export async function combine(
         });
       if (won.length)
         await tx.insert(jobs).values({ element_id, to_wallet: player.wallet });
-      return {
+      return (staged = {
         ok: true as const,
         charged: true,
         worldFirst: !!won.length,
         newToMe: !!fresh.length,
         element: view(element),
-      };
+      });
     });
   } catch (error) {
     await refundCombine(db, player_id, r);
+    // A timeout at COMMIT can hide a successful settlement. Verify durable status before promising a refund.
+    const [persisted] = await db
+      .select({ status: reservations.status })
+      .from(reservations)
+      .where(eq(reservations.id, r.id));
+    if (persisted?.status === "settled" && staged) return staged;
+    if (persisted?.status !== "refunded")
+      throw Error("Combine status unconfirmed");
     if (error instanceof Duplicate)
       return repeat((await lookup(db, a, b)).element);
     return fail(

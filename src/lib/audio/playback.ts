@@ -11,6 +11,7 @@ type AudioGate = {
   play: (r: SoundRecipe) => void;
 };
 export function createCues(g: AudioGate) {
+  let recent: { motif: string; day: string; at: number } | undefined;
   let pending: { day: string; r: SoundRecipe } | undefined;
   const events = new Set<string>();
   function unlock() {
@@ -29,12 +30,22 @@ export function createCues(g: AudioGate) {
   return {
     unlock,
     daily(day: string, r: SoundRecipe) {
+      if (
+        recent?.day === day &&
+        recent.motif === r.motif.join("-") &&
+        Date.now() - recent.at < GAME.SFX_SECONDS * 1000
+      ) {
+        g.mark(day);
+        pending = undefined;
+        return;
+      }
       pending = { day, r };
       unlock();
     },
     result(id: string, r: SoundRecipe) {
       if (events.has(id)) return;
       events.add(id);
+      recent = { motif: r.motif.join("-"), day: g.day(), at: Date.now() };
       if (pending) {
         g.mark(pending.day);
         pending = undefined;

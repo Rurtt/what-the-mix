@@ -20,6 +20,8 @@ try {
     await p.locator(".daily .tile").tap();
     await p.locator("aside .tile").filter({ hasText: "Water" }).first().tap();
     await p.waitForSelector(".result");
+    if (await p.locator(".win").isVisible())
+      await p.getByText("Keep playing").tap();
   };
   await mix(a);
   await b.getByText(/\+ \? = Cloud/).waitFor({ timeout: 10000 });

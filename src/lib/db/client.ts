@@ -38,7 +38,9 @@ async function connect(): Promise<Db> {
     return drizzle(new Pool({ connectionString: process.env.DATABASE_URL }));
   if (process.env.NODE_ENV === "production")
     throw Error("Missing DATABASE_URL");
-  const db = await embedded(".data");
+  const db = await embedded(
+    process.env.ARCADE_REHEARSAL === "true" ? ".data/rehearsal" : ".data/world",
+  );
   const { seedDatabase } = await import("../combine/seed");
   await seedDatabase(db);
   return db;

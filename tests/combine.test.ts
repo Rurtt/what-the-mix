@@ -88,3 +88,25 @@ test("expiry prevents late side effects", async () => {
   expect(await db.select().from(jobs)).toHaveLength(0);
   expect((await getBalance(db, 1, now)).pack).toBe(1);
 });
+test("lost acknowledgement after commit cannot produce a false refund notice", async () => {
+  const transact = db.transaction.bind(db);
+  const spy = vi
+    .spyOn(db, "transaction")
+    .mockImplementation(async (callback, options) => {
+      const saved = await transact(callback, options);
+      if (saved && typeof saved === "object" && "charged" in saved)
+        throw Error("lost acknowledgement");
+      return saved;
+    });
+  try {
+    expect(await play()).toMatchObject({
+      ok: true,
+      worldFirst: true,
+      charged: true,
+    });
+    expect((await getBalance(db, 1, now)).freeLeft).toBe(29);
+    expect(await play()).toMatchObject({ charged: false });
+  } finally {
+    spy.mockRestore();
+  }
+});

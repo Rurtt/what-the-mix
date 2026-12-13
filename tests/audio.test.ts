@@ -93,3 +93,23 @@ test("gesture, silent refresh, priority, stale, mute and event dedup", () => {
   expect(play).toHaveBeenCalledTimes(3);
   expect(now).toBeDefined();
 });
+test("the first result also triggering a daily draw sounds once", () => {
+  const play = vi.fn(),
+    seen = new Set<string>();
+  const c = createCues({
+    play,
+    seen: (s) => seen.has(s),
+    mark: (s) => {
+      seen.add(s);
+    },
+    day: () => "today",
+    ready: () => true,
+    hidden: () => false,
+    muted: () => false,
+  });
+  const sound = makeSoundRecipe({ id: 5, name: "Steam", emoji: "💨" }, []);
+  c.result("first", sound);
+  c.daily("today", sound);
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(seen.has("today")).toBe(true);
+});
