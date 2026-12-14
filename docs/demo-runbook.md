@@ -41,6 +41,16 @@ If asked how this differs from Infinite Craft, say “Infinite Craft gives you a
 
 Contract address, verified transaction URL, gas used, approved spend limit and minimum reserve are all **pending**.
 
+## Mint readiness check on 14 Dec
+
+**Keep automatic minting off.** The read-only Neon check found 15 queued jobs and one recipient. All recipients matched the original discoverer. Every winning recipe matched its item and appeared in the discoverer's solved pairs. No attempts, signatures, hashes, errors, fee reservations or missing jobs appeared. Life (element 13, Water + Spark) was first. Confirm the discoverer still controls that wallet before using it for the demo. Never ask for a guest key or redirect a claim.
+
+**Planning estimates only.** The configured KUB testnet RPC returned chain ID 25925 and 30 gwei. A local Hardhat simulation used compiled Discovery bytecode, synthetic addresses and one recipient. With the app's 20% gas margin, the estimated fee reservation was 0.00375 tKUB for Life and 0.04763 tKUB for all 15 successful first attempts. A separate constructor estimate with a placeholder metadata URL was about 0.04323 tKUB before any margin. Actual gas, retries, URI changes and network conditions can change costs. Recheck before requesting approval.
+
+**One approval per transaction.** A status poll or world-first can advance the queue when enabled. In an isolated PGlite simulation with a fake chain, a 0.004 tKUB daily cap allowed one job at 30 gwei and two at 15 gwei. A 0.06 cap with 0.07 balance and 0.01 reserve allowed all 15 at 30 gwei. At 0.013 balance the same reserve blocked the first job. These are test inputs only. Leave the app worker disabled for a single approved mint. Use a separately reviewed one-shot operation restricted to the approved item, recipient and maximum fee. Check the receipt before seeking approval for another attempt.
+
+**Release prerequisites.** Local config lacked a testnet minter, contract address, public app URL and approved limits at review time. Confirm the final HTTPS origin, a dedicated tKUB-only sponsor and its balance, contract roles, and exact limits. The deployment script uses the same account for admin and minter and reads the mint-enable flag. Isolate any approved deployment process from the running web app. Never turn on the web worker to run the deploy script.
+
 ## Two-minute run without a new world-first
 
 | Time | Action |
