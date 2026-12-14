@@ -14,6 +14,9 @@ const copy = {
   NOT_OWNED: "Item unavailable. Check today’s ingredient.",
 };
 export function useGame() {
+  const [nameSave, setNameSave] = useState<"idle" | "saving" | "failed">(
+    "idle",
+  );
   const [news, setNews] = useState<string | null>(null);
   const newsWallet = useRef<string | null>(null);
   const [me, setMe] = useState<Me | null>(null),
@@ -38,6 +41,7 @@ export function useGame() {
     } catch (e) {
       if (e instanceof Error && e.message === "Session expired") {
         setMe(null);
+        setNameSave("idle");
         setNews(null);
         savePreference("playing", null);
       } else setError("Book offline. Try again.");
@@ -48,9 +52,16 @@ export function useGame() {
     if (preference("playing") !== null) queueMicrotask(refresh);
   }, [refresh]);
   async function setShowName(show: boolean) {
-    await saveShowName(show);
-    setMe((current) => current && { ...current, showName: show });
-    await refresh();
+    if (nameSave === "saving") return;
+    setNameSave("saving");
+    try {
+      await saveShowName(show);
+      setMe((current) => current && { ...current, showName: show });
+      await refresh();
+      setNameSave("idle");
+    } catch {
+      setNameSave("failed");
+    }
   }
   async function start(signer?: Signer) {
     if (lock.current) return;
@@ -144,6 +155,7 @@ export function useGame() {
     optIn,
     hints,
     setShowName,
+    nameSave,
     news,
     dismissNews: () => setNews(null),
   };

@@ -1,34 +1,23 @@
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Me } from "@/lib/client/api";
 import { savePreference } from "@/lib/client/preferences";
 export function PackPanel({
   me,
   setShowName,
+  nameSave,
   allowPack,
   optIn,
   close,
 }: {
   me: Me;
   setShowName: (show: boolean) => Promise<void>;
+  nameSave: "idle" | "saving" | "failed";
   allowPack: boolean;
   optIn: (v: boolean) => void;
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
-  async function changeNameVisibility(show: boolean) {
-    setSaving(true);
-    setFailed(false);
-    try {
-      await setShowName(show);
-    } catch {
-      setFailed(true);
-    } finally {
-      setSaving(false);
-    }
-  }
   useEffect(() => {
     ref.current?.showModal();
   }, []);
@@ -44,9 +33,9 @@ export function PackPanel({
           <input
             type="checkbox"
             checked={me.showName}
-            disabled={saving}
+            disabled={nameSave === "saving"}
             aria-describedby="nickname-help"
-            onChange={(e) => void changeNameVisibility(e.target.checked)}
+            onChange={(e) => void setShowName(e.target.checked)}
           />{" "}
           Show my nickname to other players
         </label>
@@ -54,7 +43,7 @@ export function PackPanel({
           Off: your discoveries appear without a name.
         </small>
       </p>
-      {failed && <p role="alert">Couldn’t save. Try again.</p>}
+      {nameSave === "failed" && <p role="alert">Couldn’t save. Try again.</p>}
       <h3>100 combines, 20 THB in KUB.</h3>
       <button disabled>Coming soon</button>
       {(me.pack > 0 || me.receipt || me.simulatedEarningsSatang > 0) && (

@@ -51,6 +51,8 @@ try {
       depth: i < 4 ? 0 : 2,
     }));
     let uses = [];
+    let showName = false;
+    let nameSave;
     let calls = 0,
       fail = false,
       full = false,
@@ -60,7 +62,7 @@ try {
       day,
       expiresAt: new Date(Date.now() + 36000000).toISOString(),
       handle: "OrbitFox",
-      showName: false,
+      showName,
       uses,
       wallet: "0xDemo",
       freeLeft: 30 - calls,
@@ -77,7 +79,11 @@ try {
         return reply({ origin, nonce: "local-fixture" });
       if (endpoint === "/api/auth/verify") return reply({ ok: true });
       if (endpoint === "/api/me") return reply(profile());
-      if (endpoint === "/api/me/name") return route.fulfill({ status: 503 });
+      if (endpoint === "/api/me/name") {
+        const status = await nameSave.promise;
+        if (status === 204) showName = route.request().postDataJSON().show;
+        return route.fulfill({ status });
+      }
       if (endpoint === "/api/daily/discoveries")
         return reply({
           day,
@@ -133,12 +139,27 @@ try {
       name: "Show my nickname to other players",
     });
     assert.equal(await nickname.isChecked(), false);
-    await press(nickname);
+    const close = page.getByRole("button", { name: "Close", exact: true });
+    async function saveAcrossReopen(status) {
+      nameSave = Promise.withResolvers();
+      const pending = page.waitForRequest("**/api/me/name");
+      await press(nickname);
+      await pending;
+      await press(close);
+      await press(page.locator(".handle"));
+      const disabled = await nickname.isDisabled();
+      nameSave.resolve(status);
+      assert(disabled, "nickname stays disabled across panel remount");
+      await page.locator("dialog input:enabled").waitFor();
+    }
+    await saveAcrossReopen(204);
+    assert.equal(await nickname.isChecked(), true);
+    await saveAcrossReopen(503);
     await page.getByText("Couldn’t save. Try again.").waitFor();
-    assert.equal(await nickname.isChecked(), false);
+    assert.equal(await nickname.isChecked(), true);
     assert.equal(await nickname.isEnabled(), true);
     await shot("nickname");
-    await press(page.getByRole("button", { name: "Close", exact: true }));
+    await press(close);
     assert(
       await page
         .locator("header")
