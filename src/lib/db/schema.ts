@@ -25,6 +25,7 @@ export const players = table(
     id: id(),
     wallet: text().unique().notNull(),
     handle: text().notNull(),
+    show_name: flag(),
     pack_balance: count(),
     rate_second: bigint({ mode: "number" }),
     rate_count: count(),

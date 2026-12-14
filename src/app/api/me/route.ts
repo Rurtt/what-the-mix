@@ -42,6 +42,7 @@ export async function GET() {
       )
     )[0],
     handle: p.handle,
+    showName: p.show_name,
     wallet: p.wallet,
     ...(await getBalance(db, id, now)),
     simulatedEarningsSatang: earn.total,

@@ -4,6 +4,7 @@ import type { Db } from "../db/client";
 import { elements, players, recipes, solved } from "../db/schema";
 import { view } from "../combine/combine";
 import { getDailyIngredient } from "./ingredient";
+import { publicHandle } from "../names";
 export async function discoveries(db: Db, id: number, now: Date) {
   const { day, globalIngredient } = await getDailyIngredient(db, now);
   const elementId = globalIngredient?.id ?? null;
@@ -13,7 +14,7 @@ export async function discoveries(db: Db, id: number, now: Date) {
       : await db
           .select({
             win: elements,
-            handle: players.handle,
+            handle: publicHandle,
             a: recipes.a_id,
             b: recipes.b_id,
             done: solved.recipe_id,

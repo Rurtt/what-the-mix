@@ -48,7 +48,8 @@ export function Feed({ live = false }: { live?: boolean }) {
         {empty ??
           data?.items.slice(0, 3).map((e) => (
             <span key={e.elementId}>
-              {e.emoji} {e.handle} discovered <strong>{e.name}</strong>
+              {e.emoji} {e.handle ?? "Someone"} discovered{" "}
+              <strong>{e.name}</strong>
             </span>
           ))}
       </footer>
@@ -68,7 +69,7 @@ export function Feed({ live = false }: { live?: boolean }) {
           <div className="story" key={e.elementId}>
             <span>{e.emoji}</span>
             <strong>{e.name}</strong>
-            <span>by {e.handle}</span>
+            {e.handle && <span>by {e.handle}</span>}
           </div>
         ))}
     </section>

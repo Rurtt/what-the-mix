@@ -13,8 +13,8 @@ export function LivingDiscovery({
           <b>{hints.count} today</b>
           {hints.items.map((e) => (
             <span key={e.result.id}>
-              {name} + {e.partner?.name ?? "?"} = {e.result.name} · by{" "}
-              {e.handle}
+              {name} + {e.partner?.name ?? "?"} = {e.result.name}
+              {e.handle && ` · by ${e.handle}`}
             </span>
           ))}
         </>

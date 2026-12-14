@@ -59,7 +59,7 @@ drizzle/0001_*.sql             new: generated migration
   - `showName: boolean` in `GET /api/me` and in `Me`
   - `POST /api/me/name` with body `{ show: boolean }`: 204, or 401 without a session, or 400 for any other body
 
-- [ ] **Step 1: Write the failing tests** in `tests/names.test.ts`. Import `./helpers/game` and `./helpers/play`. Players are 1 `Alice` and 2 `Bob`; elements 1 to 4 are the starters. Mock the session and `getDb` for the route test the way `tests/api-combine.test.ts` does.
+- [x] **Step 1: Write the failing tests** in `tests/names.test.ts`. Import `./helpers/game` and `./helpers/play`. Players are 1 `Alice` and 2 `Bob`; elements 1 to 4 are the starters. Mock the session and `getDb` for the route test the way `tests/api-combine.test.ts` does.
 
 ```ts
 test("nickname is private until switched on, and private again after", async () => {
@@ -97,13 +97,13 @@ Also in this file:
 - Route test: no session gives 401; `{}` and `{ show: "yes" }` give 400; `{ show: true }` as player 1 gives 204 and changes only player 1's row.
 - In `tests/nft-metadata.test.ts` remove `handle` from the item and expect `attributes` to equal exactly `[{ trait_type: "Recipe", value: "Rock + Roll" }, { trait_type: "Depth", value: 4 }]`.
 
-- [ ] **Step 2: Run** `npx vitest run tests/names.test.ts tests/nft-metadata.test.ts`. Expected: FAIL (missing modules, extra attribute).
+- [x] **Step 2: Run** `npx vitest run tests/names.test.ts tests/nft-metadata.test.ts`. Expected: FAIL (missing modules, extra attribute).
 
-- [ ] **Step 3: Add the column, then run `npm run db:generate`.** The new SQL file must contain only `ALTER TABLE "players" ADD COLUMN "show_name" boolean DEFAULT false NOT NULL;`. Generating needs no database. Do not run `db:migrate`.
+- [x] **Step 3: Add the column, then run `npm run db:generate`.** The new SQL file must contain only `ALTER TABLE "players" ADD COLUMN "show_name" boolean DEFAULT false NOT NULL;`. Generating needs no database. Do not run `db:migrate`.
 
-- [ ] **Step 4: Implement the interfaces above.** Move the item page's query into `itemDetail` unchanged except for the added `id`, `handle` and `mine` fields. Drop `handle` from the metadata type and query.
+- [x] **Step 4: Implement the interfaces above.** Move the item page's query into `itemDetail` unchanged except for the added `id`, `handle` and `mine` fields. Drop `handle` from the metadata type and query.
 
-- [ ] **Step 5: Update the screens** with this exact copy:
+- [x] **Step 5: Update the screens** with this exact copy:
 
 | Place | `handle` is null | `handle` is set |
 |---|---|---|
@@ -114,11 +114,11 @@ Also in this file:
 
 The item page shows `You discovered this` whenever `mine` is true.
 
-- [ ] **Step 6: Add the switch to `PackPanel`**, directly under the wallet line and outside the simulation section. Checkbox label `Show my nickname to other players`, helper text `Off: your discoveries appear without a name.` `useGame` exposes `setShowName(show: boolean): Promise<void>`, which posts the change and then calls `refresh()`. The checkbox shows the saved value from `me.showName`, is disabled while saving, and on failure keeps the old value and shows `Couldn’t save. Try again.` inside the dialog.
+- [x] **Step 6: Add the switch to `PackPanel`**, directly under the wallet line and outside the simulation section. Checkbox label `Show my nickname to other players`, helper text `Off: your discoveries appear without a name.` `useGame` exposes `setShowName(show: boolean): Promise<void>`, which posts the change and then calls `refresh()`. The checkbox shows the saved value from `me.showName`, is disabled while saving, and on failure keeps the old value and shows `Couldn’t save. Try again.` inside the dialog.
 
-- [ ] **Step 7: Run** `npm test && npm run typecheck && npm run lint`. Expected: all pass.
+- [x] **Step 7: Run** `npm test && npm run typecheck && npm run lint`. Expected: all pass.
 
-- [ ] **Step 8: Commit** `feat: let players choose whether their nickname is public`
+- [x] **Step 8: Commit** `feat: let players choose whether their nickname is public`
 
 ---
 

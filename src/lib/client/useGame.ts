@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { cues } from "../audio/playback";
-import { profile, fuse, type Me } from "./api";
+import { profile, fuse, saveShowName, type Me } from "./api";
 import { getGuestSigner, login, type Signer } from "../auth/guestWallet";
 import type { Hints } from "../daily/discoveries";
 const copy = {
@@ -36,6 +36,11 @@ export function useGame() {
   useEffect(() => {
     if (localStorage.getItem("playing")) queueMicrotask(refresh);
   }, [refresh]);
+  async function setShowName(show: boolean) {
+    await saveShowName(show);
+    setMe((current) => current && { ...current, showName: show });
+    await refresh();
+  }
   async function start(signer?: Signer) {
     if (lock.current) return;
     lock.current = true;
@@ -118,5 +123,15 @@ export function useGame() {
     me && strip?.day === me.day && strip.elementId === me.globalIngredient?.id
       ? strip
       : null;
-  return { start, me, busy, error, combine, allowPack, optIn, hints };
+  return {
+    start,
+    me,
+    busy,
+    error,
+    combine,
+    allowPack,
+    optIn,
+    hints,
+    setShowName,
+  };
 }

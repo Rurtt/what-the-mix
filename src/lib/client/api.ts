@@ -5,6 +5,7 @@ export type Me = {
   globalIngredient: ElementView | null;
   mint?: { id: number; name: string };
   handle: string;
+  showName: boolean;
   wallet: string;
   freeLeft: number;
   pack: number;
@@ -12,6 +13,14 @@ export type Me = {
   simulatedEarningsSatang: number;
   receipt?: { team: number; a: number; b: number; result: number };
 };
+export async function saveShowName(show: boolean) {
+  const r = await fetch("/api/me/name", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ show }),
+  });
+  if (r.status !== 204) throw Error("Couldn’t save. Try again.");
+}
 export async function profile(): Promise<Me> {
   const r = await fetch("/api/me", { cache: "no-store" });
   if (!r.ok)

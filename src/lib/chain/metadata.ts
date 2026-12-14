@@ -3,7 +3,6 @@ import { rows, type Db } from "../db/client";
 type Item = {
   name: string;
   emoji: string;
-  handle: string;
   a: string;
   b: string;
   depth: number;
@@ -12,7 +11,7 @@ export async function minted(db: Db, id: number) {
   return (
     await rows<Item>(
       db,
-      sql`select e.name,e.emoji,p.handle,a.name a,b.name b,e.depth from elements e join players p on p.id=e.discovered_by join recipes r on r.id=e.discovery_recipe_id join elements a on a.id=r.a_id join elements b on b.id=r.b_id where e.token_id=${id}`,
+      sql`select e.name,e.emoji,a.name a,b.name b,e.depth from elements e join recipes r on r.id=e.discovery_recipe_id join elements a on a.id=r.a_id join elements b on b.id=r.b_id where e.token_id=${id}`,
     )
   )[0];
 }
@@ -33,7 +32,6 @@ export function metadata(e: Item, url: string, id: number) {
     description: "First discovery on KUB Testnet",
     image: new URL("/api/nft/" + id + "/image", url).href,
     attributes: [
-      { trait_type: "Discoverer", value: e.handle },
       { trait_type: "Recipe", value: e.a + " + " + e.b },
       { trait_type: "Depth", value: e.depth },
     ],
