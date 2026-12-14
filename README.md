@@ -1,5 +1,7 @@
 # WHAT THE MIX?!
 
+**15 Dec 2026** · [สรุปและรายละเอียดสำหรับทีม](docs/team-th.md) · [English team and AI handoff](docs/team-en.md) · [Demo checklist](docs/demo-runbook.md)
+
 WHAT THE MIX?! is a solo crafting game in a shared world. Guests can play immediately. The local build uses prepared recipes and a deterministic inventor unless a provider is configured. No money or live network writes are needed to play.
 
 ## Start locally

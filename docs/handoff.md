@@ -10,6 +10,8 @@
 
 ## Start here (Codex, 2026-12-14)
 
+Current team brief and numbers in [Thai](team-th.md) and [English for Claude Code and Codex](team-en.md). Use these and the latest dated checks for implementation status. Older sections below include design targets and historical decisions.
+
 1. **Visible ownership is complete** through Task 4 Step 5 in `docs/superpowers/plans/2026-12-14-ownership-visible.md`. Pong approved migration 0001 and one guest check on 14 Dec. Both passed. The shared Neon database is already seeded and migrated. Never use rehearsal overrides, fake recipes or automated players against shared Neon.
 2. **Next gate is Task 10 Step 8** in `docs/superpowers/plans/2026-12-13-ai-crafting-arcade.md`. No public deployment or real KUB mint is recorded. Check the existing 15 mint jobs and sponsor limits before enabling writes. Obtain separate approvals first.
 3. **Stop and ask Pong before:** migrating Neon, pushing, deploying, or any on-chain transaction. Each needs its own yes.
@@ -105,7 +107,7 @@ AI Arcade on KUB Chain, กรุงเทพ, 15 ธ.ค. 2026, 09:00-21:00 (�
 # ส่วนที่ 2: Details (for AI and anyone who wants the full reasoning)
 
 ## How to continue (for AI agents)
-- Read Part 1 first. It is the current state. Sections below give the numbers and reasons.
+- Start with the dated status at the top and the team briefs. Part 1 describes the concept. Sections below give the numbers and reasons.
 - Status legend: DECIDED = team agreed. RECOMMENDED = assistant pick, team not yet confirmed. PROPOSED = idea only. KILLED = rejected.
 - Team workflow: spec, plan, new chat, execute. Follow the approved design and ordered task list. Only log new user decisions as DECIDED.
 - Do not change DECIDED items without the team. Log new decisions here with a date.
