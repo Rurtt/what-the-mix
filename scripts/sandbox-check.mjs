@@ -51,6 +51,7 @@ try {
       depth: i < 4 ? 0 : 2,
     }));
     let uses = [];
+    let mintJob;
     let showName = false;
     let nameSave;
     let calls = 0,
@@ -63,6 +64,7 @@ try {
       expiresAt: new Date(Date.now() + 36000000).toISOString(),
       handle: "OrbitFox",
       showName,
+      mint: mintJob && { id: 5, name: "Steam" },
       uses,
       wallet: "0xDemo",
       freeLeft: 30 - calls,
@@ -79,6 +81,7 @@ try {
         return reply({ origin, nonce: "local-fixture" });
       if (endpoint === "/api/auth/verify") return reply({ ok: true });
       if (endpoint === "/api/me") return reply(profile());
+      if (endpoint === "/api/mint/5") return reply(mintJob);
       if (endpoint === "/api/me/name") {
         const status = await nameSave.promise;
         if (status === 204) showName = route.request().postDataJSON().show;
@@ -252,15 +255,24 @@ try {
       width,
     );
     first = true;
+    mintJob = { status: "failed", enabled: true };
     await press(shelf("Fire"));
     await press(shelf("Water"));
     await page.waitForSelector(".win");
     await page.getByText("It’s yours.", { exact: true }).waitFor();
+    async function checkMint(selector, expected) {
+      const label = page.locator(selector);
+      await label.filter({ hasNotText: "Checking mint" }).waitFor();
+      assert.equal(await label.innerText(), expected);
+      assert.equal(await label.locator("a").count(), 0);
+    }
+    await checkMint(".win .mint", "KUB Testnet · Mint failed");
     const keep = page.getByText("Keep playing");
     const bounds = await keep.boundingBox();
     assert(bounds && bounds.y + bounds.height <= page.viewportSize().height);
     await shot("world-first");
     await keep.click();
+    await checkMint(".tools .mint", "Steam · Mint failed");
     if (width === 390) {
       await press(page.locator("button.bookTitle"));
       const library = page.locator(".library");
@@ -282,6 +294,7 @@ try {
       );
     }
     first = false;
+    mintJob = undefined;
     full = false;
     for (const gesture of ["tap", "drag"]) {
       await page.evaluate(() => localStorage.clear());
@@ -307,7 +320,9 @@ try {
       assert.equal(calls, before + 1);
     }
     uses = [{ id: 16, name: "Lava Cat", emoji: "😼", count: 14 }];
+    mintJob = { status: "queued", enabled: false };
     await page.reload();
+    await checkMint(".tools .mint", "Steam · Queued");
     const news = page.locator(".news");
     await news.waitFor();
     assert.match(await news.innerText(), /14 new mixes/);
@@ -335,7 +350,7 @@ try {
     }
     console.log(
       width,
-      "drag, touch, selective fuse, refund, daily, delete, clear, search, world first, preview gestures, return to book and news passed",
+      "drag, touch, selective fuse, refund, daily, delete, clear, search, world first, failed and queued mints, preview gestures, return to book and news passed",
     );
     await page.close();
   }

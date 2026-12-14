@@ -86,7 +86,7 @@ Open http://127.0.0.1:3000 and http://127.0.0.1:3000/live on this laptop. Develo
 
 **Remaining gates in order.**
 
-1. Task 10.8 requires fresh approvals. Shared Neon already has migrations 0000 and 0001 and seed data. Skip initial setup there. No fake recipes, QA players, rehearsal overrides or automatic warm-up there. Audit the 15 previously recorded jobs and sponsor limits first. Distinguish failed from queued in WorldFirst before live demo. Repeat concurrency test on disposable Neon with independent connections.
+1. Task 10.8 requires fresh approvals. Shared Neon already has migrations 0000 and 0001 and seed data. Skip initial setup there. No fake recipes, QA players, rehearsal overrides or automatic warm-up there. Audit the 15 previously recorded jobs and sponsor limits first. World-first and board now distinguish “Mint failed” from “Queued”. Repeat concurrency test on disposable Neon with independent connections.
 2. KUB testnet only, chain ID 25925. Contract address, measured gas, explorer receipt, approved daily budget and reserve remain unknown. Keep ENABLE_TESTNET_MINT unset. Never clear a signed transaction hash. Ask Pong separately before any further push, Neon migration, deploy or each on-chain action. This migration approval covers only private GitHub transfer.
 3. Task 11.5 needs real phone audio, mute, unlock, missing assets, Lava Cat and silent projector. Task 12.3 needs deployed Google return and blocked-provider guest fallback. Task 13.2/6/7/8 needs live acceptance, two-phone rehearsal, five tests, final backup and only then the event-ready tag.
 

@@ -10,7 +10,7 @@ Nicknames are off by default for existing and new players. Anyone who wants cred
 
 Have player two complete a pair they have never tried using player one's discovery. Reopen player one's board to show the new use. Reopening again on that browser should show nothing new. The item page keeps the total. Repeats and the discoverer's own mixes do not count. Keep the verified mint link ready even if no one discovers anything during the pitch.
 
-If asked how this differs from Infinite Craft, say “Infinite Craft gives you a label. Here you own it, and you can see people using it.” Avoid claiming the mixing mechanic is new. Explain queued mints as pending and usage as activity, with no promise of income.
+If asked how this differs from Infinite Craft, say “Infinite Craft gives you a label. Here you own it, and you can see people using it.” Avoid claiming the mixing mechanic is new. “Queued” means the mint is pending. “Mint failed” means retries ended. The discovery stays in the book. Explain usage as activity, with no promise of income.
 
 ## Acceptance record
 

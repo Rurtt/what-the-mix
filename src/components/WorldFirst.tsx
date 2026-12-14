@@ -45,6 +45,8 @@ export function Mint({ id, name }: { id: number; name: string }) {
         "Minting..."
       ) : job.status === "done" ? (
         "Minted"
+      ) : job.status === "failed" ? (
+        "Mint failed"
       ) : (
         "Queued"
       )}
