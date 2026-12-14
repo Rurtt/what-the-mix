@@ -284,7 +284,7 @@ In a second terminal run `node scripts/sandbox-check.mjs`. Expected: 390, 1440 a
 - [x] **Step 2: Update the runbook.** Note that names are off by default, so a team member who wants a name on the projector must switch it on. Add the pitch answer: "Infinite Craft gives you a label. Here you own it, and you can see people using it." Do not claim the mechanic is new.
 - [x] **Step 3: Log the result in `docs/handoff.md`:** what passed, what was not checked.
 - [x] **Step 4: Commit** `docs: record visible ownership and the nickname switch`
-- [ ] **Step 5: Ask Pong before touching Neon.** Say it adds one column with a default and changes no existing rows. After a yes: run `npm run db:migrate`, then start the normal dev server, make one mix as a guest and open the panel. Log it in `docs/handoff.md`.
+- [x] **Step 5: Ask Pong before touching Neon.** Say it adds one column with a default and changes no existing rows. After a yes: run `npm run db:migrate`, then start the normal dev server, make one mix as a guest and open the panel. Log it in `docs/handoff.md`.
 
 Next after this plan: Task 10 Step 8 of `docs/superpowers/plans/2026-12-13-ai-crafting-arcade.md` (first public deploy and first real mint). It needs Pong's separate approval.
 

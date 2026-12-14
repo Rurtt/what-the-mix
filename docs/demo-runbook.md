@@ -4,7 +4,7 @@
 
 ## Ownership rehearsal
 
-Wait for approval to migrate Neon before using this build with the shared database. Apply `0001_fixed_proteus.sql` through Drizzle before starting the updated app against Neon.
+Pong approved the shared Neon migration and one guest check on 14 Dec. Drizzle migration `0001_fixed_proteus.sql` and the Fire + Water guest check passed. Keep automated rehearsals isolated.
 
 Nicknames are off by default for existing and new players. Anyone who wants credit on the projector can open their nickname in the header and check **Show my nickname to other players**. Turning it off removes their name from past discoveries on refresh. NFT metadata omits nicknames. Minted wallet addresses remain public.
 
@@ -21,7 +21,7 @@ If asked how this differs from Infinite Craft, say “Infinite Craft gives you a
 | Failure refunds | Injected HTTP 401, daily cap and exception. Each restored one debit. Failed required holder reads restore pack credit. | Confirm provider behavior in staging. |
 | No AI key | 64 prepared pairs available. Known recipe succeeded during simulated provider outage. Local unknown recipes use a deterministic sample inventor. | Initial 30-pair Gemini review completed in isolation. Review the revised prompt before warming the shared cache. |
 | Mint visible on KUB Scan | Blocked. Local ERC-721 tests cover authorization, uniqueness, transfer, attribution, metadata and no royalties. | Record contract, gas used and verified testnet URL below after approval. |
-| Ownership and privacy | Local guest saved the switch across reload. Edge fixtures at 390, 1440 and 1920 px verified failed saves, world-first copy and one-time news. | Verify the migration, then repeat with two real players and the projector. |
+| Ownership and privacy | Local guest saved the switch across reload. Edge fixtures at 390, 1440 and 1920 px verified failed saves, world-first copy and one-time news. Shared Neon migration and private-by-default guest check passed. | Repeat with two real players and the projector. |
 | Pack simulation | Transfer fixture preserved prior rows. New spends used updated wallet. 16 + 1 + 1 + 2 = 20 satang. No share for free, repeat, failed or refunded calls. | Repeat against real confirmed testnet holder reads after approval. |
 | Loans, sounds and abandoned spends | Both eligible borrowed slots earn normally. Two recovery attempts restore one original-day debit. A settled attempt stays charged. Edge played two samples and the motif. Blocking samples preserved the motif. Reload, mute and projector stayed silent. | Check speaker clarity, unlock behavior and Lava Cat with real samples on two phones. |
 | One daily draw across reset | Separate 390 px and 1440 px touch sessions saw Steam. The clock tests reject expired loans and preserve earned items. | Real device and tab-resume check around midnight Bangkok. |
