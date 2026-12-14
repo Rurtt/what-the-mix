@@ -198,7 +198,7 @@ test("a refunded mix is not a use", async () => {
   - `loadSeen(wallet: string): Seen` and `saveSeen(wallet: string, uses: Use[]): void`, using `localStorage` key `uses:{wallet}`. Neither ever throws. Anything that is not a plain object of numbers loads as `{}`.
   - `useGame` also returns `news: string | null` and `dismissNews(): void`
 
-- [ ] **Step 1: Write the failing tests** in `tests/news.test.ts`.
+- [x] **Step 1: Write the failing tests** in `tests/news.test.ts`.
 
 ```ts
 const cat = { id: 7, name: "Lava Cat", emoji: "😼", count: 14 };
@@ -231,11 +231,11 @@ test("nothing new", () => {
 
 Also test storage with `vi.stubGlobal("localStorage", …)`: broken JSON, `null`, an array and a `getItem` that throws all load as `{}`; a `setItem` that throws does not escape `saveSeen`; save then load returns `{ 7: 14 }`.
 
-- [ ] **Step 2: Run** `npx vitest run tests/news.test.ts`. Expected: FAIL, module not found.
-- [ ] **Step 3: Implement `news.ts`.**
-- [ ] **Step 4: Connect it in `useGame`.** On the first successful profile load for a wallet in this page load, compute the line from `loadSeen`, set `news`, then `saveSeen`. A ref holding that wallet stops later refreshes (after each mix, on tab resume) from doing it again.
-- [ ] **Step 5: Show it.** `News({ text, close }: { text: string; close: () => void })` renders `<div className="news" role="status">` with the text and an `X` button labelled `Dismiss`. Put it in `Board` directly above `.stage`, outside it, so it never covers pieces. Use the dim text colour, the panel background, 14 px text that wraps and a 44 px close target. No gold, no sound, no animation.
-- [ ] **Step 6: World-first copy.** In `WorldFirst.tsx` replace the single paragraph with:
+- [x] **Step 2: Run** `npx vitest run tests/news.test.ts`. Expected: FAIL, module not found.
+- [x] **Step 3: Implement `news.ts`.**
+- [x] **Step 4: Connect it in `useGame`.** On the first successful profile load for a wallet in this page load, compute the line from `loadSeen`, set `news`, then `saveSeen`. A ref holding that wallet stops later refreshes (after each mix, on tab resume) from doing it again.
+- [x] **Step 5: Show it.** `News({ text, close }: { text: string; close: () => void })` renders `<div className="news" role="status">` with the text and an `X` button labelled `Dismiss`. Put it in `Board` directly above `.stage`, outside it, so it never covers pieces. Use the dim text colour, the panel background, 14 px text that wraps and a 44 px close target. No gold, no sound, no animation.
+- [x] **Step 6: World-first copy.** In `WorldFirst.tsx` replace the single paragraph with:
 
 ```tsx
 <p>
@@ -248,11 +248,11 @@ Also test storage with `vi.stubGlobal("localStorage", …)`: broken JSON, `null`
 
 Keep the `Mint` line and the button as they are.
 
-- [ ] **Step 7: Extend `scripts/sandbox-check.mjs`.** Add `let uses = []`, and put `uses` and `showName: false` in `profile()`. Change the daily fixture's `handle` to `null`. Then assert:
+- [x] **Step 7: Extend `scripts/sandbox-check.mjs`.** Add `let uses = []`, and put `uses` and `showName: false` in `profile()`. Change the daily fixture's `handle` to `null`. Then assert:
   - On the world-first screen, "It’s yours." is visible and the bottom edge of "Keep playing" is inside the viewport.
   - At the end of each width, set `uses = [{ id: 16, name: "Lava Cat", emoji: "😼", count: 14 }]` and reload: `.news` contains "14 new mixes". Reload again: no `.news`.
   - The page body is still no wider than the viewport while `.news` is showing.
-- [ ] **Step 8: Run** `npm test && npm run typecheck && npm run lint && npm run build`. Then run the browser check on a server that cannot reach Neon. Fake recipes already leaked into Neon once this way (see `docs/handoff.md`), so check before starting. Use PowerShell 7 (`pwsh`): Windows PowerShell 5.1 deletes a variable set to `''`, and `.env.local` would then load Neon.
+- [x] **Step 8: Run** `npm test && npm run typecheck && npm run lint && npm run build`. Then run the browser check on a server that cannot reach Neon. Fake recipes already leaked into Neon once this way (see `docs/handoff.md`), so check before starting. Use PowerShell 7 (`pwsh`): Windows PowerShell 5.1 deletes a variable set to `''`, and `.env.local` would then load Neon.
 
 ```powershell
 $env:DATABASE_URL=''; $env:DATABASE_URL_UNPOOLED=''; $env:ARCADE_REHEARSAL='true'; $env:AI_BASE_URL='fake'
@@ -270,8 +270,8 @@ npm run dev -- --hostname 127.0.0.1
 
 In a second terminal run `node scripts/sandbox-check.mjs`. Expected: 390, 1440 and 1920 all print "passed". The script answers game API calls from fixtures. Stop the server afterwards.
 
-- [ ] **Step 9: Check the switch by hand** on that same server: open the panel, turn it on, close, reopen. It stays on after a reload.
-- [ ] **Step 10: Commit** `feat: say who owns a discovery and when others use it`
+- [x] **Step 9: Check the switch by hand** on that same server: open the panel, turn it on, close, reopen. It stays on after a reload.
+- [x] **Step 10: Commit** `feat: say who owns a discovery and when others use it`
 
 ---
 

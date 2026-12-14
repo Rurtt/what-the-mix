@@ -151,6 +151,28 @@ dialog h3 {
   font-weight: bold;
   margin: 12px 0;
 }
+.nickname {
+  margin: 16px 0 20px;
+  border-block: 1px solid var(--line);
+  padding: 8px 0 12px;
+}
+.nickname label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.nickname input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--neon);
+}
+.nickname small {
+  display: block;
+  margin: 4px 0 0 30px;
+}
 dialog button:disabled {
   color: var(--dim);
 }
@@ -485,6 +507,31 @@ footer {
   position: relative;
   background: radial-gradient(circle, #282a39 1px, transparent 1.3px)
     center/24px 24px #0b0b13;
+}
+.news {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.news span {
+  padding-block: 8px;
+}
+.news button {
+  transition: none;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+}
+.news button:enabled:active {
+  transform: none;
 }
 .stage {
   container-type: size;

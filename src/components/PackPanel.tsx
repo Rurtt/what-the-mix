@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Me } from "@/lib/client/api";
+import { savePreference } from "@/lib/client/preferences";
 export function PackPanel({
   me,
   setShowName,
@@ -38,7 +39,7 @@ export function PackPanel({
       </button>
       <h2>{me.handle}</h2>
       <small>{me.wallet}</small>
-      <p>
+      <p className="nickname">
         <label>
           <input
             type="checkbox"
@@ -49,7 +50,6 @@ export function PackPanel({
           />{" "}
           Show my nickname to other players
         </label>
-        <br />
         <small id="nickname-help">
           Off: your discoveries appear without a name.
         </small>
@@ -85,7 +85,7 @@ export function PackPanel({
           onClick={async () => {
             const r = await fetch("/api/auth/logout", { method: "POST" });
             if (r.ok) {
-              localStorage.removeItem("playing");
+              savePreference("playing", null);
               location.reload();
             }
           }}

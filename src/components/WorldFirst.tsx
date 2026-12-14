@@ -85,7 +85,12 @@ export function WorldFirst({
           <span>{item.emoji}</span>
         </div>
         <h1>{item.name}</h1>
-        <p>You are the first in the world to make this.</p>
+        <p>
+          You are the first in the world to make this.
+          <br />
+          <strong>It’s yours.</strong>
+        </p>
+        <small>We’ll show you when other players mix with it.</small>
         <Mint id={item.id} name="KUB Testnet" />
         <button className="primary" onClick={close}>
           Keep playing

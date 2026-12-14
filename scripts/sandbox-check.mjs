@@ -50,6 +50,7 @@ try {
       sound,
       depth: i < 4 ? 0 : 2,
     }));
+    let uses = [];
     let calls = 0,
       fail = false,
       full = false,
@@ -59,6 +60,8 @@ try {
       day,
       expiresAt: new Date(Date.now() + 36000000).toISOString(),
       handle: "OrbitFox",
+      showName: false,
+      uses,
       wallet: "0xDemo",
       freeLeft: 30 - calls,
       pack: 0,
@@ -74,13 +77,14 @@ try {
         return reply({ origin, nonce: "local-fixture" });
       if (endpoint === "/api/auth/verify") return reply({ ok: true });
       if (endpoint === "/api/me") return reply(profile());
+      if (endpoint === "/api/me/name") return route.fulfill({ status: 503 });
       if (endpoint === "/api/daily/discoveries")
         return reply({
           day,
           elementId: full ? 9 : null,
           count: full ? 1 : 0,
           items: full
-            ? [{ result: items[16], handle: "NeonFox", solved: false }]
+            ? [{ result: items[16], handle: null, solved: false }]
             : [],
         });
       if (endpoint === "/api/feed")
@@ -124,6 +128,17 @@ try {
     await shot("opening");
     await press(page.getByText("Play now"));
     await page.waitForSelector(".handle");
+    await press(page.locator(".handle"));
+    const nickname = page.getByRole("checkbox", {
+      name: "Show my nickname to other players",
+    });
+    assert.equal(await nickname.isChecked(), false);
+    await press(nickname);
+    await page.getByText("Couldn’t save. Try again.").waitFor();
+    assert.equal(await nickname.isChecked(), false);
+    assert.equal(await nickname.isEnabled(), true);
+    await shot("nickname");
+    await press(page.getByRole("button", { name: "Close", exact: true }));
     assert(
       await page
         .locator("header")
@@ -219,7 +234,12 @@ try {
     await press(shelf("Fire"));
     await press(shelf("Water"));
     await page.waitForSelector(".win");
-    await page.getByText("Keep playing").click();
+    await page.getByText("It’s yours.", { exact: true }).waitFor();
+    const keep = page.getByText("Keep playing");
+    const bounds = await keep.boundingBox();
+    assert(bounds && bounds.y + bounds.height <= page.viewportSize().height);
+    await shot("world-first");
+    await keep.click();
     if (width === 390) {
       await press(page.locator("button.bookTitle"));
       const library = page.locator(".library");
@@ -265,9 +285,36 @@ try {
       assert.equal(await pieces.count(), 1);
       assert.equal(calls, before + 1);
     }
+    uses = [{ id: 16, name: "Lava Cat", emoji: "😼", count: 14 }];
+    await page.reload();
+    const news = page.locator(".news");
+    await news.waitFor();
+    assert.match(await news.innerText(), /14 new mixes/);
+    assert(
+      await page.locator("body").evaluate((el) => el.scrollWidth <= innerWidth),
+    );
+    await shot("news");
+    await news.getByRole("button", { name: "Dismiss" }).click();
+    await news.waitFor({ state: "detached" });
+    await page.reload();
+    await page.waitForSelector(".handle");
+    assert.equal(await news.count(), 0);
+    if (width === 390) {
+      await page.addInitScript(() => {
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("Blocked", "SecurityError");
+          },
+        });
+      });
+      await page.reload();
+      await page.waitForSelector(".handle");
+      await news.waitFor();
+      assert.match(await news.innerText(), /14 new mixes/);
+    }
     console.log(
       width,
-      "drag, touch, selective fuse, refund, daily, delete, clear, search, world first, preview gestures and return to book passed",
+      "drag, touch, selective fuse, refund, daily, delete, clear, search, world first, preview gestures, return to book and news passed",
     );
     await page.close();
   }

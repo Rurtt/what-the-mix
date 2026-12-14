@@ -1,4 +1,5 @@
 import { GAME } from "@/config/game";
+import { preference, savePreference } from "../client/preferences";
 import { bangkokDay } from "../time";
 import type { SoundRecipe } from "./recipe";
 type AudioGate = {
@@ -83,9 +84,9 @@ function fade() {
     prior.gain.setTargetAtTime(0, ctx.currentTime, 0.018);
   }
 }
-export const muted = () => localStorage.getItem("muted") === "1";
+export const muted = () => preference("muted") === "1";
 export function setMuted(value: boolean) {
-  localStorage.setItem("muted", value ? "1" : "0");
+  savePreference("muted", value ? "1" : "0");
   if (value) fade();
   cues.unlock();
 }
@@ -138,8 +139,8 @@ export const cues = createCues({
   ready: () => ctx?.state === "running",
   hidden: () => document.hidden,
   muted,
-  seen: (day) => localStorage.getItem("dailySound") === day,
-  mark: (day) => localStorage.setItem("dailySound", day),
+  seen: (day) => preference("dailySound") === day,
+  mark: (day) => savePreference("dailySound", day),
   play: playItem,
 });
 export async function unlockAudio() {

@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { cues } from "../audio/playback";
+import { loadSeen, newsLine, saveSeen } from "./news";
+import { preference, savePreference } from "./preferences";
 import { profile, fuse, saveShowName, type Me } from "./api";
 import { getGuestSigner, login, type Signer } from "../auth/guestWallet";
 import type { Hints } from "../daily/discoveries";
@@ -12,6 +14,8 @@ const copy = {
   NOT_OWNED: "Item unavailable. Check today’s ingredient.",
 };
 export function useGame() {
+  const [news, setNews] = useState<string | null>(null);
+  const newsWallet = useRef<string | null>(null);
   const [me, setMe] = useState<Me | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -23,18 +27,25 @@ export function useGame() {
     try {
       const data = await profile();
       if (key === seq.current) {
+        if (newsWallet.current !== data.wallet) {
+          newsWallet.current = data.wallet;
+          setNews(newsLine(data.uses, loadSeen(data.wallet)));
+          saveSeen(data.wallet, data.uses);
+        }
         setMe(data);
         return data;
       }
     } catch (e) {
       if (e instanceof Error && e.message === "Session expired") {
         setMe(null);
-        localStorage.removeItem("playing");
+        setNews(null);
+        savePreference("playing", null);
       } else setError("Book offline. Try again.");
     }
   }, []);
   useEffect(() => {
-    if (localStorage.getItem("playing")) queueMicrotask(refresh);
+    // If storage is blocked, try an existing session cookie.
+    if (preference("playing") !== null) queueMicrotask(refresh);
   }, [refresh]);
   async function setShowName(show: boolean) {
     await saveShowName(show);
@@ -48,7 +59,7 @@ export function useGame() {
     setError("");
     try {
       await login(signer ?? getGuestSigner());
-      localStorage.setItem("playing", "1");
+      savePreference("playing", "1");
       return await refresh();
     } catch {
       setError("Couldn’t sign in. Check browser storage and try again.");
@@ -133,5 +144,7 @@ export function useGame() {
     optIn,
     hints,
     setShowName,
+    news,
+    dismissNews: () => setNews(null),
   };
 }

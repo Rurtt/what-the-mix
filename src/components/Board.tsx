@@ -21,6 +21,7 @@ import { GlobalIngredient } from "./GlobalIngredient";
 import { LoginPanel } from "./LoginPanel";
 import { WorldFirst, Mint } from "./WorldFirst";
 import { Toast } from "./Toast";
+import { News } from "./News";
 
 const starters = START_ITEMS.map((e, i) => ({
   ...e,
@@ -334,6 +335,7 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
             tile={tile(me.globalIngredient)}
           />
         )}
+        {game.news && <News text={game.news} close={game.dismissNews} />}
         <div
           className="stage"
           ref={stage}
