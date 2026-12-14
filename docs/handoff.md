@@ -10,11 +10,11 @@
 
 ## Start here (Codex, 2026-12-14)
 
-1. **Do now:** `docs/superpowers/plans/2026-12-14-ownership-visible.md`, Tasks 1 to 4 in order. Its spec is `docs/superpowers/specs/2026-12-14-ownership-visible-design.md`. No code from it is written yet.
-2. **Then:** the open steps of `docs/superpowers/plans/2026-12-13-ai-crafting-arcade.md`, starting with Task 10 Step 8 (first public deploy and first real mint). Nothing is deployed and no real KUB mint is recorded.
+1. **Next gate is Task 4 Step 5** in `docs/superpowers/plans/2026-12-14-ownership-visible.md`. Visible ownership is complete locally. Wait for Pong's approval before migrating Neon. The new app needs `players.show_name`. Do not start it against the shared database until migration succeeds.
+2. **After approval** run `npm run db:migrate` in a fresh shell with the normal configuration. Check minting is disabled, use a normal guest for one approved mix and open the panel. Log the result here. Never use rehearsal overrides, fake recipes or automated players against shared Neon. Then resume `docs/superpowers/plans/2026-12-13-ai-crafting-arcade.md` at Task 10 Step 8. Neon was already seeded on 13 Dec. No public deployment or real KUB mint is recorded.
 3. **Stop and ask Pong before:** migrating Neon, pushing, deploying, or any on-chain transaction. Each needs its own yes.
 4. **Do not reopen the game idea.** Pong went through it on 14 Dec. See the 2026-12-14 entries in the decisions log.
-5. Baseline on commit `8d8f509`: 83 tests, typecheck and lint pass.
+5. Local checks on 14 Dec passed 102 tests, typecheck, lint, production build and Edge sandbox checks. See [ownership design](superpowers/specs/2026-12-14-ownership-visible-design.md) and [demo runbook](demo-runbook.md).
 
 ---
 
@@ -221,3 +221,5 @@ Slides: possible marketplace fee, seasons, brand sponsors, tx projections and KU
 - 2026-12-13 AI TUNING: On the same pairs, reasoning effort low beat none (off-topic answers, brands) and medium (about 3 s, plainer names). Typical wait is about 0.4-2.5 s. One of 40 low-effort pairs failed both attempts and would refund. The brand blocklist is not exhaustive, so review warm-up output. Samples called Gemini directly and wrote nothing to Neon.
 - 2026-12-13 AI RATE LIMIT: Requests about 2.2 s apart started returning HTTP 429 after 14 calls. Confirm the real limit in AI Studio. Enable billing or warm the cache before several people play at once.
 - 2026-12-13 AI FAILOVER: Pong asked for backup keys. See .env.example. Run `npm run check-env` for the number of providers ready. Restart the server after adding keys. Vercel needs the same variables. Stubbed tests pass, and one live call recovered from a deliberately invalid first key. No second real key tested yet.
+- 2026-12-14 VISIBLE OWNERSHIP. Local commits `96dc014`, `e9c4158` and `7d66dc7` added opt-in nickname visibility, other-player usage counts, world-first copy and per-wallet browser updates. Generated `drizzle/0001_fixed_proteus.sql` adds only `players.show_name` with default false. Existing columns and values stay intact.
+- 2026-12-14 LOCAL QA. In-memory PGlite covered public name removal, metadata, counts, refunds and invalid browser storage. Edge fixtures passed at 390, 1440 and 1920 px, including failed nickname saves, visible Keep playing and news on first reload only. The 390 px fixture also loaded with blocked storage. A local PGlite guest switched visibility on, closed and reopened the panel and retained the setting after reload. Both Neon URLs were blank, minting disabled and the rehearsal server stopped afterward. No Neon migration, shared guest check, public deploy, push, on-chain transaction or physical phone test in this run.

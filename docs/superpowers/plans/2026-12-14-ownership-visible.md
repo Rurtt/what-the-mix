@@ -280,10 +280,10 @@ In a second terminal run `node scripts/sandbox-check.mjs`. Expected: 390, 1440 a
 **Files:**
 - Modify: `docs/superpowers/specs/2026-12-13-ai-crafting-arcade-design.md`, `docs/handoff.md`, `docs/demo-runbook.md`
 
-- [ ] **Step 1: Update the main spec.** Add a 2026-12-14 revision entry pointing to the new spec. Update the `players` table row, the API table (`/api/me` fields, `POST /api/me/name`), the Living Discovery and feed examples, and the item page line.
-- [ ] **Step 2: Update the runbook.** Note that names are off by default, so a team member who wants a name on the projector must switch it on. Add the pitch answer: "Infinite Craft gives you a label. Here you own it, and you can see people using it." Do not claim the mechanic is new.
-- [ ] **Step 3: Log the result in `docs/handoff.md`:** what passed, what was not checked.
-- [ ] **Step 4: Commit** `docs: record visible ownership and the nickname switch`
+- [x] **Step 1: Update the main spec.** Add a 2026-12-14 revision entry pointing to the new spec. Update the `players` table row, the API table (`/api/me` fields, `POST /api/me/name`), the Living Discovery and feed examples, and the item page line.
+- [x] **Step 2: Update the runbook.** Note that names are off by default, so a team member who wants a name on the projector must switch it on. Add the pitch answer: "Infinite Craft gives you a label. Here you own it, and you can see people using it." Do not claim the mechanic is new.
+- [x] **Step 3: Log the result in `docs/handoff.md`:** what passed, what was not checked.
+- [x] **Step 4: Commit** `docs: record visible ownership and the nickname switch`
 - [ ] **Step 5: Ask Pong before touching Neon.** Say it adds one column with a default and changes no existing rows. After a yes: run `npm run db:migrate`, then start the normal dev server, make one mix as a guest and open the panel. Log it in `docs/handoff.md`.
 
 Next after this plan: Task 10 Step 8 of `docs/superpowers/plans/2026-12-13-ai-crafting-arcade.md` (first public deploy and first real mint). It needs Pong's separate approval.

@@ -5,6 +5,12 @@ Status: APPROVED by Pong 2026-12-13. Date: 2026-12-13. Event: 15 Dec 2026.
 Read first: `docs/event-facts.md` (rules, schedule), `docs/handoff.md` (idea, economy, reasons).
 Labels: **[P]** = decided by Pong or the team. **[C]** = implementation choice, open to revision. **[Proposal]** = pending, outside the approved build.
 
+### Revision log • 2026-12-14
+- **[P]** [Visible ownership](2026-12-14-ownership-visible-design.md) adds explicit world-first ownership, updates about other players using discoveries, and a nickname switch. Mixing, prices, pack splits and the contract stay unchanged.
+- **[C]** Default nicknames to private for every account. Apply the current setting to past and future discoveries on refresh. Never include nicknames in NFT metadata. Minting still makes the wallet address public.
+- **[C]** Count one use per other player's first completed pair with the discovery. Two identical inputs count once. Two different discoveries each get one use. Exclude repeats, the discoverer's own mixes and refunds. This count measures activity, independent of pack accounting.
+- **[C]** Compare totals once per wallet on page load with counts stored under `uses:{wallet}`. Show positive changes above the board, naming the largest increase and breaking ties by newest discovery. A second browser can show lifetime totals once. Blocked storage can repeat the message. Optional audio and session preferences tolerate blocked storage. Guest login still requires durable wallet storage.
+
 ### Revision log • 2026-12-13
 - **[P]** The approved game title is **WHAT THE MIX?!**. Pong confirmed uppercase and both punctuation marks. Use this spelling on the board, projector, browser tab and wallet sign-in prompt.
 - **[P]** Pong approved 20 THB for 100 combines, paid-only 80/20 sharing with current NFT holders and no discoverer royalty. Keep distinct sounds for every item.
@@ -79,9 +85,9 @@ All numbers live in one file, `src/config/game.ts`.
 - Example: Dragon (borrowed) + Ice (permanent) makes Ice Dragon. All eligible, in team/A/B/result order: **16/1/1/2** satang. Dragon + Dragon producing a different eligible item: **16/2/2** in team/Dragon/result order. With a new, unminted result in the first example: **18/1/1/0**. Free quota distributes zero.
 
 ### Living Discovery **[P]**
-- Under today's tile show a compact row of real world-first results people made today with the shared ingredient. Example: “Dragon + ? = Lava Dragon · by NeonFox”. Both permanent and borrowed uses count. No separate mode, extra reward or forced objective.
+- Under today's tile show a compact row of real world-first results people made today with the shared ingredient. Show “Dragon + ? = Lava Dragon” by default. Append “ · by NeonFox” only with permission. Both permanent and borrowed uses count. No separate mode, extra reward or forced objective.
 - Record the winning recipe and request's Bangkok day atomically with each first discovery. Show the count and newest five matching items from that day, not a filter of the last 20 global events. Exclude warmed, unclaimed items and unrelated discoveries. Count each result once even for identical inputs. A later recipe producing the same result cannot rewrite history.
-- Return only result identity, discoverer handle, timestamp, public sound and whether this player has solved the winning pair. Hide the partner until that pair is in this player's recipe book. Show the known recipe on success. Redact the partner in regular item views for unsolved featured results today. This is a gameplay hint, not a secrecy guarantee: public NFT data may reveal the pair.
+- Return only result identity, discoverer handle or `null`, timestamp, public sound and whether this player has solved the winning pair. Hide the partner until that pair is in this player's recipe book. Show the known recipe on success. Redact the partner in regular item views for unsolved featured results today. This is a gameplay hint, not a secrecy guarantee: public NFT data may reveal the pair.
 - With no matching discoveries, invite the player to try today's item. No placeholders presented as players. The normal board always works without a daily pick. Refresh silently on new discoveries and discard stale responses at Bangkok midnight.
 
 ## 4. Screens
@@ -93,7 +99,7 @@ Risk: other teams will probably go neon too. The thing people should remember is
 ```
 +--------------------------------------------------------------+
 | LOGO     Today: Dragon · 09h 42m      23/30   Pack 0    [me] |
-| Today: Dragon + ? = Lava Dragon · by NeonFox                  |
+| Today: Dragon + ? = Lava Dragon                               |
 +------------------------------------------+-------------------+
 |                                          | Search...         |
 |        BOARD (drag items here)           | [fire] Fire       |
@@ -101,15 +107,16 @@ Risk: other teams will probably go neon too. The thing people should remember is
 |      [Steam]        [Stone]              | [steam] Steam     |
 |                                          | ...your book      |
 +------------------------------------------+-------------------+
-| LIVE  NeonFox42 just discovered Lava Cat!                    |
+| LIVE  😼 Someone discovered Lava Cat                          |
 +--------------------------------------------------------------+
 ```
 
 1. **Play** (`/`): as above. On phones the book becomes a bottom drawer, and tapping two items also combines them. Must work at 390 px wide. Show the board immediately. One primary “Play now” action starts guest play. Keep Google secondary and wallet details, pricing and the demo ledger out of the opening flow.
-2. **World-first moment**: full-screen burst, item emoji and name, its own sound, "You are the first in the world", then mint status: minting, then a link to the explorer. The player can dismiss it and keep playing while it mints.
-3. **Item page** (`/item/[slug]`): emoji, name, discoverer, recipe subject to today’s hint rule, times crafted and explorer link. No separate sound button.
+2. **World-first moment** shows a full-screen burst, item emoji and name, its own sound, “You are the first in the world to make this. It’s yours.” and “We’ll show you when other players mix with it.” Keep the mint status and explorer link when available. The player can dismiss it and keep playing while it mints.
+3. **Item page** (`/item/[slug]`) shows emoji, name, “You discovered this” for the discoverer or “Discovered by another player” unless the discoverer shares a nickname, recipe subject to today’s hint rule, times crafted and explorer link. Below the craft count, show “Used in 1 new mix by another player” or “Used in N new mixes by other players”. Omit zero. No separate sound button.
 4. **Global Ingredient** (on `/`): one draggable or tappable tile marked “Borrowed today” with time remaining, or “In your book” for a permanent copy. Explain “Normal combine cost applies.” No duplicate tile or extra action. Refresh at midnight and on tab resume. Include the Living Discovery row. Its clues cost nothing to view. A normal combine is the only way to attempt a recipe.
-5. **Big screen** (`/live`): projector feed of discoveries, totals for players, items and NFTs, QR code. Silent by default. No speech queue.
+5. **Big screen** (`/live`) shows discoveries, totals for players, items and NFTs, and a QR code. Only show “by NeonFox42” when the player opts in. The board footer then reads “😼 NeonFox42 discovered Lava Cat”. Silent by default. No speech queue.
+6. **Nickname setting** sits under the wallet in the header account panel. “Show my nickname to other players” is off by default. Keep the saved value if the request fails.
 
 **[C] 2026-12-13 — Minimal Neon Sandbox.** Pong requested a simpler free-placement board. Use a quiet dot grid, cyan interaction cues, pixel wordmark and compact item chips. Keep gold for world-first moments. The opening Fire and Water examples are playable. A first gesture starts a guest session and uses the player's actual item IDs. Drag copies to open positions, including duplicates. Drop one on another or tap a pair to fuse. Replace only the participating copies at the target. Leave the remaining board intact. On failure restore both board inputs. Drag a copy back to the book to remove it. Layout and selection are transient. Only a combine request can consume quota. On phones expand the book to browse and tap, or collapse it to drag straight onto the board.
 
@@ -134,7 +141,7 @@ scripts/               seed.ts, warm.ts, check-env.ts
 ### Tables
 | Table | Key fields |
 |---|---|
-| players | id, wallet (unique), handle, pack_balance |
+| players | id, wallet (unique), handle, show_name (boolean, not null, default false), pack_balance |
 | elements | id, slug (unique), name, emoji, depth, discovered_by (nullable), discovered_at, discovery_recipe_id (nullable FK), discovery_day (Bangkok), craft_count, token_id, sound_recipe |
 | recipes | a_id, b_id with a_id <= b_id, result_id; unique (a_id, b_id) |
 | player_elements | player_id, element_id; unique pair |
@@ -151,12 +158,13 @@ scripts/               seed.ts, warm.ts, check-env.ts
 | Route | Purpose |
 |---|---|
 | `POST /api/auth/nonce`, `POST /api/auth/verify` | login |
-| `GET /api/me` | permanent book, free and pack balances, simulated holder earnings, globalIngredient (element or null), expiresAt |
-| `GET /api/daily/discoveries` | authenticated player-specific hints, day, daily element ID, distinct total and up to five recent results |
+| `GET /api/me` | own handle, wallet, showName, uses (id, name, emoji, count for each used discovery, newest first), permanent book, free and pack balances, simulated holder earnings, receipt, mint, day, globalIngredient (element or null), expiresAt |
+| `POST /api/me/name` `{ show: boolean }` | save visibility for the signed-in player only. Return 204 on success, 401 without a session or 400 for invalid input |
+| `GET /api/daily/discoveries` | authenticated player-specific hints, day, daily element ID, distinct total and up to five recent results with public handle or null |
 | `POST /api/combine` `{aId, bId, allowPack?: boolean}` | server chooses funding source and resolves each input from the book or current loan |
-| `GET /api/feed` | latest 20 discoveries and totals, polled every 3 s |
+| `GET /api/feed` | latest 20 discoveries with public handle or null and totals, polled every 3 s |
 | `GET /api/mint/[elementId]` | mint status; also advances the queue |
-| `GET /api/nft/[tokenId]` and `/image` | NFT metadata and SVG image |
+| `GET /api/nft/[tokenId]` and `/image` | NFT metadata with Recipe and Depth only as attributes, SVG image, no nickname |
 
 ### Combine flow
 1. Check session. Capture one server timestamp and validate both input slots for its Bangkok day. Reject inaccessible items before checking repeat recipes or charging. Never trust client loan flags. Keep each flag aligned with its input when sorting the pair.
