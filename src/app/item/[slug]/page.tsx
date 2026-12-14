@@ -1,4 +1,5 @@
 import { itemDetail } from "@/lib/item";
+import { itemUses } from "@/lib/uses";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db/client";
@@ -18,6 +19,7 @@ export default async function Item({
   const player = await requirePlayer().catch(() => 0);
   const item = await itemDetail(db, slug, player, day, daily?.id ?? 0);
   if (!item) notFound();
+  const uses = await itemUses(db, item.id);
   return (
     <main className="detail">
       <span>{item.emoji}</span>
@@ -29,6 +31,13 @@ export default async function Item({
       </p>
       <h2>{item.hidden ? daily?.name + " + ?" : item.a + " + " + item.b}</h2>
       <p>Crafted {item.craft_count} times</p>
+      {uses > 0 && (
+        <p>
+          {uses === 1
+            ? "Used in 1 new mix by another player"
+            : `Used in ${uses} new mixes by other players`}
+        </p>
+      )}
       {item.tx_hash && (
         <a href={kub.blockExplorers.default.url + "/tx/" + item.tx_hash}>
           View on KUB Scan

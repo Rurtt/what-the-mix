@@ -1,5 +1,7 @@
 import type { ElementView, CombineResult } from "../combine/combine";
+import type { Use } from "../uses";
 export type Me = {
+  uses: Use[];
   day: string;
   expiresAt: string;
   globalIngredient: ElementView | null;

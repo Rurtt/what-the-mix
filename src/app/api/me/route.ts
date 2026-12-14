@@ -5,6 +5,7 @@ import { requirePlayer } from "@/lib/auth/session";
 import { getBalance } from "@/lib/combine/quota";
 import { view } from "@/lib/combine/combine";
 import { getDailyIngredient } from "@/lib/daily/ingredient";
+import { discoveryUses } from "@/lib/uses";
 export async function GET() {
   const now = new Date();
   const id = await requirePlayer().catch(() => null);
@@ -33,8 +34,13 @@ export async function GET() {
     .where(eq(splits.player_id, id))
     .orderBy(sql`created_at desc`)
     .limit(1);
+  const [daily, uses] = await Promise.all([
+    getDailyIngredient(db, now),
+    discoveryUses(db, id),
+  ]);
   return Response.json({
-    ...(await getDailyIngredient(db, now)),
+    ...daily,
+    uses,
     mint: (
       await rows<{ id: number; name: string }>(
         db,

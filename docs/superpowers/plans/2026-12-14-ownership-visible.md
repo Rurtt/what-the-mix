@@ -139,7 +139,7 @@ The item page shows `You discovered this` whenever `mine` is true.
 
 A use is one `player_recipes` row whose recipe has the item as either input and whose player is not the item's `discovered_by`. Join on `e.id in (r.a_id, r.b_id)` so a pair of identical inputs gives one row.
 
-- [ ] **Step 1: Write the failing tests** in `tests/uses.test.ts`. `eligible()` creates Dragon 91, Ice 92 and Steam 93, all discovered by player 2 and in both books. `play` is rate limited to 2 combines per second per player, so pass a later `clock` when one player makes more than two.
+- [x] **Step 1: Write the failing tests** in `tests/uses.test.ts`. `eligible()` creates Dragon 91, Ice 92 and Steam 93, all discovered by player 2 and in both books. `play` is rate limited to 2 combines per second per player, so pass a later `clock` when one player makes more than two.
 
 ```ts
 const other = async () => ({ name: "Other", emoji: "🐝" });
@@ -175,11 +175,11 @@ test("a refunded mix is not a use", async () => {
 });
 ```
 
-- [ ] **Step 2: Run** `npx vitest run tests/uses.test.ts`. Expected: FAIL, module not found.
-- [ ] **Step 3: Implement both functions** and add `uses` to `/api/me` and `Me`.
-- [ ] **Step 4: Item page:** under "Crafted N times" add `Used in {n} new mixes by other players`, or `Used in 1 new mix by another player` when n is 1. Show nothing when n is 0.
-- [ ] **Step 5: Run** `npm test && npm run typecheck && npm run lint`. Expected: all pass.
-- [ ] **Step 6: Commit** `feat: count how often other players use a discovery`
+- [x] **Step 2: Run** `npx vitest run tests/uses.test.ts`. Expected: FAIL, module not found.
+- [x] **Step 3: Implement both functions** and add `uses` to `/api/me` and `Me`.
+- [x] **Step 4: Item page:** under "Crafted N times" add `Used in {n} new mixes by other players`, or `Used in 1 new mix by another player` when n is 1. Show nothing when n is 0.
+- [x] **Step 5: Run** `npm test && npm run typecheck && npm run lint`. Expected: all pass.
+- [x] **Step 6: Commit** `feat: count how often other players use a discovery`
 
 ---
 
