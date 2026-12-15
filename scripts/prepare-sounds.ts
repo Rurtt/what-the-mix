@@ -1,6 +1,5 @@
 import env from "@next/env";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { bank, generateSample, type Clip } from "../src/lib/audio/bank";
 import { GAME } from "../src/config/game";
 env.loadEnvConfig(process.cwd());
@@ -94,24 +93,7 @@ mkdirSync(path, { recursive: true });
 for (const [i, clip] of bank.entries()) {
   const file = path + "/" + clip + ".wav";
   if (existsSync(file)) continue;
-  if (live)
-    execFileSync(
-      "ffmpeg",
-      [
-        "-v",
-        "error",
-        "-i",
-        "pipe:0",
-        "-ar",
-        "22050",
-        "-ac",
-        "1",
-        "-t",
-        "2",
-        file,
-      ],
-      { input: await generateSample(clip, key!) },
-    );
+  if (live) writeFileSync(file, await generateSample(clip, key!));
   else writeFileSync(file, synth(clip, i));
 }
 console.log(path, bank.length);

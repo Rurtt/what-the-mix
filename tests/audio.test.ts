@@ -34,12 +34,15 @@ test("generated item reuses sound, no runtime requests", async () => {
 });
 test("offline generation only, 32 clips", async () => {
   expect(bank).toHaveLength(32);
-  let duration = 0;
-  await generateSample("cat", "stub", async (_, o) => {
+  let duration = 0,
+    url = "";
+  await generateSample("cat", "stub", async (u, o) => {
+    url = String(u);
     duration = JSON.parse(String(o?.body)).duration_seconds;
     return new Response("clip");
   });
   expect(duration).toBe(2);
+  expect(url).toContain("output_format=wav_22050");
   expect(
     await loadClip({} as AudioContext, "cat", async () => {
       throw Error();
