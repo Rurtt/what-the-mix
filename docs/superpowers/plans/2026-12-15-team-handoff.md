@@ -68,3 +68,8 @@ This supersedes all earlier 1 USDT price and pitch notes. Pong wants decisions p
 
 - [x] KUB Wallet funding address ending 921D held 5.2 tKUB at block 37440487 on chain 25925. Google buyer is distinct. No Mainnet check. User approved local signer creation only. Generated separate Testnet deployer 0xaA620c3F5F18C38F7Ad01C4E8E5A00c1FE498B38 and verified address from ignored local configuration. Minting remains disabled. Never use this signer on Mainnet.
 - [ ] Next: separately authorize and verify Testnet funding, first deployer then buyer. Confirm treasury and isolated HTTPS hosting. No funds moved, no deployment approval. Preserve approval gates and never disclose signing keys.
+
+### 15 Dec 2026 · Codex · Testnet deployer funded
+
+- [x] Chain 25925 deployer ending 8B38 held 0.2 tKUB at block 37440781, outgoing nonce 0. Google buyer ending 892f held zero at 37440796. Check full buyer against Profile before funding. Suggested buyer gas 0.02 tKUB from Testnet funding wallet only.
+- [ ] MockUSDT deployment approval requested separately. Read-only estimate 375739 gas at 30 gwei, 0.01127217 tKUB. Enforce approved cap and check nonce before sending. No broadcast yet. HTTPS host remains pending for Discovery.
