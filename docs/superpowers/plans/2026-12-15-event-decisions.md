@@ -87,3 +87,8 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 - [x] Read-only Testnet check confirmed Firework was daily and still in discoverer inventory. Removed client filter hiding owned daily items. Edge sandbox verified borrowed exclusion, owned inclusion and search at 390, 1440 and 1920. No game data changed.
 - [x] Reproduced SDK READY followed by automatic CONNECTING in fixture. Wait for restored wallet before signing. Added local diagnostic categories only. 32 focused tests, typecheck and scoped lint passed.
 - [ ] Live Google link still unverified. Previous retry produced no fresh challenge. After refresh check [guest-claim], [guest-link] and response status before further changes. Original 401 remains unexplained.
+
+### 15 Dec 2026 · Codex · Google session recovery
+
+- [x] Reproduced No EOA when cached connector reports connected before provider exists. Gate on ethereumProvider. 27 auth tests, typecheck and scoped lint passed. Isolated Edge with synthetic stale cache reached Google twice, including after popup cancellation.
+- [ ] Verify real guest link after refresh. Earlier HTTP 401 remains unresolved until a new authenticated attempt reaches the server. Preserve guest storage.

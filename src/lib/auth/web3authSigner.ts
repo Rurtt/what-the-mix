@@ -69,7 +69,8 @@ async function connectWallet() {
   signal.throwIfAborted();
   // Modal init returns while the in-app connector is still loading its iframe.
   let connection = wallet.connection;
-  if (!wallet.connected) {
+  // Cached connector names can set connected before a provider exists.
+  if (!connection?.ethereumProvider) {
     const auth = wallet.getConnector(WALLET_CONNECTORS.AUTH);
     if (!auth) throw Error("Google connector unavailable");
     if (auth.status === CONNECTOR_STATUS.NOT_READY) {
@@ -95,7 +96,7 @@ async function connectWallet() {
     // A cached session starts reconnecting immediately after READY. The wallet
     // publishes CONNECTED once its primary provider is available.
     if (
-      !wallet.connected &&
+      !wallet.connection?.ethereumProvider &&
       (auth.status === CONNECTOR_STATUS.CONNECTING ||
         auth.status === CONNECTOR_STATUS.CONNECTED)
     ) {
@@ -121,11 +122,11 @@ async function connectWallet() {
         signal.addEventListener("abort", failed, { once: true });
       });
     }
-    if (!wallet.connected && auth.status !== CONNECTOR_STATUS.READY)
+    connection = wallet.connection;
+    if (!connection?.ethereumProvider && auth.status !== CONNECTOR_STATUS.READY)
       throw Error("Google connector unavailable");
 
-    if (wallet.connected) connection = wallet.connection;
-    else {
+    if (!connection?.ethereumProvider) {
       // SDK 11.5 connectTo listens for ERRORED but drops the connector promise.
       // Observe both failure paths on this instance only, including popup cancellation.
       const original = auth.connect;
