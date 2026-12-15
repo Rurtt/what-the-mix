@@ -117,3 +117,8 @@ Pong requested immediate handoff due to usage limits. Time critical. Use ONLY C:
 
 - [x] Pong approved new local Mainnet signer only. Address 0xCF61F10244B1972FC21ABbEF66bCc6e4C0602609, key in ignored .env.mainnet.local (chain 96, mint flags false). Never export to Vercel. Mainnet gas 30 gwei: Discovery deploy ≈0.045 KUB, one mint ≈0.004 KUB.
 - [ ] Pong funds signer (~0.1 KUB) directly and creates new Neon DB + new Vercel project in dashboards, then shares non-secret names. Then: separate approvals for migration, Vercel deploy, Discovery deploy on 96 with https://<mainnet-host>/api/nft/, one gameplay mint. Entry editable until 17:40.
+
+### 15 Dec 2026 · Claude Code · Mainnet Discovery deployed
+
+- [x] Pong funded signer 0xCF61F10244B1972FC21ABbEF66bCc6e4C0602609 to 0.06 KUB. Approved ONE Discovery deploy on 96, cap 0.05 KUB, metadata base https://what-the-mix-mainnet.vercel.app/api/nft/. [Discovery](https://www.kubscan.com/address/0x8ad8acb2218de70d011e06b2284f54564347dc9a) [creation](https://www.kubscan.com/tx/0x668c3a69b21f2ce7d509001090fc1c2575ba7da33fb1f18150d6a9919142839d), fee 0.04432131 KUB. Runtime matches artifact; signer has admin and minter roles. Balance 0.01567869 KUB, enough for one mint (~0.0038 max). Address appended to ignored .env.mainnet.local.
+- [ ] Next: Pong creates Vercel project what-the-mix-mainnet and new Neon DB. Separate approvals: migration, Vercel deploy with chain 96 and this Discovery address, then ONE gameplay mint (deployment hash does not count for submission).
