@@ -23,8 +23,8 @@ Submissions close 17:40 Bangkok. The entry is editable until then: submit a work
 | Partner booster (+500) | Undefined on the Builder Hub. Do not build anything for it until the organizer says what qualifies. |
 
 ## 2. Order of work
-1. Commit or finish the in-progress `mintQueue` work. Rerun `npm test`, `npm run typecheck`, `npm --prefix contracts test`.
-2. Set the pack price to `1000000`. Add a mock USDT contract and a testnet deploy path (Istanbul compile, same as Mainnet).
+1. [x] Commit or finish the in-progress `mintQueue` work. Rerun `npm test`, `npm run typecheck`, `npm --prefix contracts test`.
+2. [x] Set the pack price to `1000000`. Add a mock USDT contract and a testnet deploy path (Istanbul compile, same as Mainnet).
 3. Testnet rehearsal (ask Pong before each tx): deploy Discovery + PackCheckout + mock USDT on 25925, run one mint, one pack purchase (approve, then buy, then credit spent), and one Solana Memo on devnet. Record the hashes below.
    - Note: testnet uses EIP-1559 and accepts newer opcodes. Mainnet uses legacy type 0 transactions and Istanbul. A testnet pass does not prove Mainnet works.
 4. Share / referral feature with tests (duplicate friend, self-invite, daily cap, credit only after the friend's first combine).
@@ -47,3 +47,10 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 ## 5. Evidence (fill in)
 - Testnet: Discovery ___ · PackCheckout ___ · mock USDT ___ · mint tx ___ · purchase tx ___ · Solana devnet memo ___
 - Mainnet: Discovery ___ · PackCheckout ___ · game tx ___ · USDT purchase tx ___ · Solana proof ___ · app URL ___ · Dev Center ___ · video ___
+
+## Codex checks · 15 Dec
+
+- [x] Step 1 already committed in a679c20. No outstanding queue diff. 150 tests, typecheck and 2 contract tests passed with guest claim changes.
+- [x] Step 2 defaults to NEXT_PUBLIC_KUB_CHAIN_ID=25925 with Solana devnet. Set 96 at build and runtime only for approved Mainnet release, with a separate database and separate signing credentials. Signed login, order proof, explorer and mint scope follow network. Fixed pack price 1000000. Testnet client read block 37429993. Focused tests 19 Testnet and 10 Mainnet configuration, contract tests 3/3 including empty return and allowance reset. No public write.
+- [ ] Step 3 waiting for a real metadata host per Pong. Existing what-the-mix.vercel.app commit c8e1ef7 uses legacy elements.token_id, not scoped mint_jobs. Do not point new NFTs at this build. Treasury still undecided. No Testnet signer or Google client configured here. MockUSDT issues 100 rehearsal units to TESTNET_BUYER during deployment. Approve each deploy and transaction separately. Use a dedicated Testnet wallet and database. Never use the shared Neon credentials for rehearsal.
+- Pong explicitly authorized local Step 4 during Step 3 blockers. No release approval.

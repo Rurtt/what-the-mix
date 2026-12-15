@@ -1,3 +1,4 @@
+import { testnet } from "@/lib/chain/kub";
 import { useState, useEffect } from "react";
 export function Proof({ id }: { id: number }) {
   const [data, setData] = useState<{
@@ -53,7 +54,11 @@ export function Proof({ id }: { id: number }) {
         <a
           target="_blank"
           rel="noreferrer"
-          href={"https://explorer.solana.com/tx/" + data.signature}
+          href={
+            "https://explorer.solana.com/tx/" +
+            data.signature +
+            (testnet ? "?cluster=devnet" : "")
+          }
         >
           ✦ Foil · Solana
         </a>

@@ -22,7 +22,7 @@ export default defineConfig({
       type: "http",
       chainId: 25925,
       url: "https://rpc-testnet.bitkubchain.io",
-      accounts: [configVariable("MINTER_PRIVATE_KEY")],
+      accounts: [configVariable("TESTNET_MINTER_PRIVATE_KEY")],
     },
   },
 });

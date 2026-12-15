@@ -1,3 +1,4 @@
+import { kub } from "@/lib/chain/kub";
 import { test, expect, vi, afterEach } from "vitest";
 import { purchase } from "@/lib/client/checkout";
 const buyer = "0x" + "1".repeat(40);
@@ -9,13 +10,13 @@ vi.mock("@/lib/auth/web3authSigner", () => ({
 }));
 vi.mock("@/lib/chain/rpc", () => ({
   rpc: {
-    getChainId: async () => 96,
+    getChainId: async () => kub.id,
     getGasPrice: async () => 30_000_000_000n,
     getBalance: async () => 10n ** 18n,
     estimateGas: async () => 50000n,
     waitForTransactionReceipt: async () => receipt(),
     readContract: async ({ functionName }: { functionName: string }) =>
-      ({ decimals: 6, balanceOf: 100n, allowance: 0n })[
+      ({ decimals: 6, balanceOf: 1000000n, allowance: 0n })[
         functionName as "decimals"
       ],
   },
@@ -34,7 +35,7 @@ test.each([false, true])(
       vi.fn(async () =>
         Response.json({
           buyer,
-          amount: "25",
+          amount: "1000000",
           shop: "0x" + "2".repeat(40),
           token: "0x" + "3".repeat(40),
           order: "0x" + "1".repeat(64),

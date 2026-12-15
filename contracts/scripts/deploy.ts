@@ -1,52 +1,87 @@
 import { network } from "hardhat";
-import { isAddress, zeroAddress } from "viem";
-const name = process.env.DEPLOY_TARGET;
+import { isAddress, zeroAddress, erc20Abi } from "viem";
+const id = process.env.NEXT_PUBLIC_KUB_CHAIN_ID ?? "25925",
+  name = process.env.DEPLOY_TARGET;
 if (
-  (name !== "Discovery" && name !== "PackCheckout") ||
-  process.env.APPROVE_DEPLOY_96 !== name
+  (id !== "25925" && id !== "96") ||
+  !name ||
+  process.env["APPROVE_DEPLOY_" + id] !== name ||
+  !(
+    name === "Discovery" ||
+    name === "PackCheckout" ||
+    (name === "MockUSDT" && id === "25925")
+  )
 )
-  throw Error("Explicit single-contract approval required");
-const { viem } = await network.create("kubMainnet");
+  throw Error("Explicit chain and single contract approval required");
+const { viem } = await network.create(
+  id === "25925" ? "kubTestnet" : "kubMainnet",
+);
 const client = await viem.getPublicClient();
-if ((await client.getChainId()) !== 96) throw Error("Wrong chain");
+if ((await client.getChainId()) !== Number(id)) throw Error("Wrong chain");
 const [admin] = await viem.getWalletClients();
 const gasPrice = await client.getGasPrice();
 if (gasPrice <= 0n) throw Error("Missing gas quote");
-const options = { gasPrice, type: "legacy" as const };
+const options = { type: "legacy" as const, gasPrice };
+function address(raw?: string) {
+  if (!raw || !isAddress(raw) || raw === zeroAddress)
+    throw Error("Missing address");
+  return raw;
+}
 if (name === "Discovery") {
-  const base = new URL("/api/nft/", process.env.NEXT_PUBLIC_APP_URL);
-  if (base.protocol !== "https:") throw Error("HTTPS required");
+  const url = new URL("/api/nft/", process.env.NEXT_PUBLIC_APP_URL);
+  if (
+    url.protocol !== "https:" ||
+    url.hostname === "localhost" ||
+    /\.(example|invalid|test)$/.test(url.hostname)
+  )
+    throw Error("Real HTTPS metadata required");
   console.log(
     (
       await viem.deployContract(
         "Discovery",
-        [admin.account.address, admin.account.address, base.href],
+        [admin.account.address, admin.account.address, url.href],
+        options,
+      )
+    ).address,
+  );
+} else if (name === "MockUSDT") {
+  console.log(
+    (
+      await viem.deployContract(
+        "MockUSDT",
+        [address(process.env.TESTNET_BUYER)],
         options,
       )
     ).address,
   );
 } else {
-  const {
-    USDT_ADDRESS: token,
-    PACK_TREASURY: treasury,
-    PACK_PRICE_UNITS: price,
-  } = process.env;
+  const token = address(process.env.USDT_ADDRESS),
+    treasury = address(process.env.PACK_TREASURY);
   if (
-    !token ||
-    !isAddress(token) ||
-    !treasury ||
-    !isAddress(treasury) ||
-    treasury === zeroAddress ||
-    !price ||
-    BigInt(price) <= 0n ||
-    !(await client.getCode({ address: token }))
+    process.env.PACK_PRICE_UNITS !== "1000000" ||
+    (await client.readContract({
+      address: token,
+      abi: erc20Abi,
+      functionName: "decimals",
+    })) !== 6
   )
-    throw Error("Unverified checkout settings");
+    throw Error("Require one six-decimal USDT");
+  if (
+    id === "25925" &&
+    (address(process.env.TESTNET_BUYER).toLowerCase() ===
+      treasury.toLowerCase() ||
+      (await client.readContract({
+        address: token,
+        abi: erc20Abi,
+        functionName: "symbol",
+      })) !== "mUSDT")
+  )
+    throw Error("Use mock asset and distinct treasury");
   console.log(
     (
       await viem.deployContract(
         "PackCheckout",
-        [token, treasury, BigInt(price)],
+        [token, treasury, 1000000n],
         options,
       )
     ).address,

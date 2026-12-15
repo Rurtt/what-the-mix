@@ -1,3 +1,4 @@
+import { kub } from "./kub";
 import { discoveryScope } from "./scope";
 import { sql } from "drizzle-orm";
 import { rows, type Db } from "../db/client";
@@ -32,7 +33,7 @@ export function svg(e: Pick<Item, "name" | "emoji">) {
 export function metadata(e: Item, url: string, id: number) {
   return {
     name: e.name,
-    description: "First discovery on KUB Mainnet",
+    description: "First discovery on " + kub.name,
     image: new URL("/api/nft/" + id + "/image", url).href,
     attributes: [
       { trait_type: "Recipe", value: e.a + " + " + e.b },

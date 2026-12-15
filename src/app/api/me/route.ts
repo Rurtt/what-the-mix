@@ -48,7 +48,7 @@ export async function GET() {
           .then((j) => ({ name: j.name, foil: !!j.signature }))
           .catch(() => null)
       : null,
-    checkout: process.env.ENABLE_USDT === "true",
+    checkout: p.account_kind === "google" && process.env.ENABLE_USDT === "true",
     proofs: discoveryScope()
       ? await rows(
           db,

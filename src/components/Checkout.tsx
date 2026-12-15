@@ -1,3 +1,4 @@
+import { kub, explorer, currency } from "@/lib/chain/kub";
 import { useState, useEffect } from "react";
 import { purchase } from "@/lib/client/checkout";
 export function Checkout({
@@ -16,13 +17,13 @@ export function Checkout({
   useEffect(() => {
     fetch("/api/network")
       .then((r) => r.json())
-      .then((data) => setNetwork("KUB Mainnet · Block " + data.block))
+      .then((data) => setNetwork(kub.name + " · Block " + data.block))
       .catch(() => setNetwork("KUB unavailable · free play open"));
   }, []);
   return (
     <section>
       <small>{network}</small>
-      <h3>100 combines · USDT</h3>
+      <h3>100 combines · 1 {currency}</h3>
       <button
         disabled={!enabled || busy}
         onClick={async () => {
@@ -43,11 +44,7 @@ export function Checkout({
       </button>
       <p role="status">{message}</p>
       {hash && (
-        <a
-          href={"https://www.kubscan.com/tx/" + hash}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href={explorer + "/tx/" + hash} target="_blank" rel="noreferrer">
           Payment on KUB Scan
         </a>
       )}

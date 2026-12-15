@@ -1,3 +1,4 @@
+import { solEndpoint, solGenesis, solCluster } from "./kub";
 import { sql } from "drizzle-orm";
 import { rows, type Db } from "../db/client";
 import { verifyDiscovery } from "./client";
@@ -24,21 +25,17 @@ export function validMemo(tx: Parsed | null, signer: string, memo: string) {
 }
 export async function solana(method: string, params: unknown[]) {
   if (process.env.ENABLE_SOLANA !== "true") throw Error("Solana off");
-  const result = await fetch(
-    process.env.SOLANA_RPC || "https://api.mainnet-beta.solana.com",
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      signal: AbortSignal.timeout(8000),
-    },
-  );
+  const result = await fetch(process.env.SOLANA_RPC || solEndpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    signal: AbortSignal.timeout(8000),
+  });
   if (!result.ok) throw Error("Solana unavailable");
   return (await result.json()).result;
 }
 export function assertCluster(genesis: string) {
-  if (genesis !== "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d")
-    throw Error("Expected Solana mainnet-beta");
+  if (genesis !== solGenesis) throw Error("Expected Solana " + solCluster);
 }
 export async function owned(db: Db, id: number, element: number) {
   const scope = discoveryScope();

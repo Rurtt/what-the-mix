@@ -1,3 +1,4 @@
+import { kub, currency, packUnits } from "@/lib/chain/kub";
 import {
   erc20Abi,
   encodeFunctionData,
@@ -19,7 +20,7 @@ type Order = {
   buyer: Address;
 };
 export async function purchase(walletId: string, status: (v: string) => void) {
-  const key = "wtm-pending-pack:" + walletId.toLowerCase();
+  const key = "wtm-pending-pack:" + kub.id + ":" + walletId.toLowerCase();
   const pending = localStorage.getItem(key);
   let proof: { order: Hex; hash: Hex };
   if (pending) proof = JSON.parse(pending);
@@ -34,7 +35,7 @@ export async function purchase(walletId: string, status: (v: string) => void) {
     const { token, shop, amount, order, buyer }: Order = await res.json();
     if (
       wallet.toLowerCase() !== buyer.toLowerCase() ||
-      (await rpc.getChainId()) !== 96
+      (await rpc.getChainId()) !== kub.id
     )
       throw Error("Sign in with your payment wallet first");
     const asset = { address: token, abi: erc20Abi },
@@ -48,8 +49,10 @@ export async function purchase(walletId: string, status: (v: string) => void) {
         args: [wallet, shop],
       }),
     ]);
+    if (decimals !== 6 || amount !== packUnits)
+      throw Error("Unexpected pack price");
     if (balance < price) throw Error("Insufficient USDT");
-    const display = formatUnits(price, decimals) + " USDT";
+    const display = formatUnits(price, decimals) + " " + currency;
     async function send(to: Address, data: Hex, label: string) {
       const estimate = await rpc.estimateGas({ account: wallet, to, data });
       const gas = (estimate * 12n) / 10n,
@@ -64,9 +67,15 @@ export async function purchase(walletId: string, status: (v: string) => void) {
         !confirm(
           [
             label,
-            "KUB Mainnet · " + to,
-            "Estimated gas fee " + formatEther(estimate * gasPrice) + " KUB",
-            "Maximum " + formatEther(gas * gasPrice) + " KUB",
+            kub.name + " · " + to,
+            "Estimated gas fee " +
+              formatEther(estimate * gasPrice) +
+              " " +
+              kub.nativeCurrency.symbol,
+            "Maximum " +
+              formatEther(gas * gasPrice) +
+              " " +
+              kub.nativeCurrency.symbol,
           ].join("\n"),
         )
       )
@@ -80,7 +89,7 @@ export async function purchase(walletId: string, status: (v: string) => void) {
             from: wallet,
             to,
             data,
-            chainId: "0x60",
+            chainId: toHex(kub.id),
             type: "0x0",
             gas: toHex(gas),
             gasPrice: toHex(gasPrice),

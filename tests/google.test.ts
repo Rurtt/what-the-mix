@@ -1,3 +1,4 @@
+import { kub } from "@/lib/chain/kub";
 import { test, expect, vi } from "vitest";
 import { getWeb3AuthSigner, fromProvider } from "@/lib/auth/web3authSigner";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
@@ -12,7 +13,7 @@ test("reject different chain, verify EOA personal sign", async () => {
   const signer = await fromProvider({
     request: async ({ method, params }) =>
       method === "eth_chainId"
-        ? "0x60"
+        ? "0x" + kub.id.toString(16)
         : method === "eth_accounts"
           ? [account.address]
           : account.signMessage({
@@ -28,7 +29,7 @@ test("reject different chain, verify EOA personal sign", async () => {
     }),
   ).toBe(true);
   await expect(
-    fromProvider({ request: async () => "0x6545" }),
+    fromProvider({ request: async () => (kub.id === 96 ? "0x6545" : "0x60") }),
   ).rejects.toThrow();
 });
 test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () => {
@@ -42,7 +43,9 @@ test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () 
       connection = {
         ethereumProvider: {
           request: async ({ method }: { method: string }) =>
-            method === "eth_chainId" ? "0x60" : [account.address],
+            method === "eth_chainId"
+              ? "0x" + kub.id.toString(16)
+              : [account.address],
         },
       };
       init = async () => {};
@@ -52,9 +55,8 @@ test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () 
   vi.stubEnv("NEXT_PUBLIC_WEB3AUTH_CLIENT_ID", "client");
   vi.stubGlobal("location", { origin: "http://127.0.0.1:3000" });
   vi.resetModules();
-  const { getWeb3AuthSigner: fresh } = await import(
-    "@/lib/auth/web3authSigner"
-  );
+  const { getWeb3AuthSigner: fresh } =
+    await import("@/lib/auth/web3authSigner");
   const signer = await fresh();
   expect(signer.address).toBe(account.address);
   expect(signer.idToken).toBe("id.token.jwt");

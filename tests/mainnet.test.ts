@@ -1,9 +1,9 @@
 import { test, expect } from "vitest";
 import { kub } from "@/lib/chain/kub";
 import { loginMessage } from "@/lib/auth/message";
-test("chain 96 login invalidates testnet signatures", () => {
-  expect(kub.id).toBe(96);
+test("login binds active chain", () => {
+  expect([96, 25925]).toContain(kub.id);
   expect(
     loginMessage({ address: "0x01", origin: "local", nonce: "nonce" }),
-  ).toContain("KUB Mainnet 96");
+  ).toContain(kub.name + " " + kub.id);
 });

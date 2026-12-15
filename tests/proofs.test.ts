@@ -1,3 +1,4 @@
+import { kub } from "@/lib/chain/kub";
 import { test, expect, vi } from "vitest";
 import {
   encodeEventTopics,
@@ -17,7 +18,13 @@ vi.mock("@/lib/chain/client", () => ({ verifyDiscovery: vi.fn() }));
 const address = (n: number): Address =>
   ("0x" + String(n).repeat(40)) as Address;
 const [buyer, token, shop, treasury] = [1, 2, 3, 4].map(address);
-const config = { token, shop, treasury, amount: "25", scope: "96:" + shop };
+const config = {
+  token,
+  shop,
+  treasury,
+  amount: "25",
+  scope: kub.id + ":" + shop,
+};
 const order = ("0x" + "a".repeat(64)) as Address;
 test("require correct token, transfer, buyer, successful purchase and order", () => {
   const data = encodeAbiParameters([{ type: "uint256" }], [25n]);
@@ -68,7 +75,11 @@ test("require correct token, transfer, buyer, successful purchase and order", ()
 });
 test("reject wrong Solana cluster, transfer and replay", async () => {
   expect(() =>
-    assertCluster("5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"),
+    assertCluster(
+      kub.id === 25925
+        ? "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+        : "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+    ),
   ).not.toThrow();
   expect(() => assertCluster("devnet")).toThrow();
   vi.stubEnv("DISCOVERY_CONTRACT_ADDRESS", shop);

@@ -1,3 +1,4 @@
+import { kub } from "@/lib/chain/kub";
 import type { Address } from "viem";
 import { APP_NAME } from "@/config/game";
 export function loginMessage({
@@ -13,7 +14,7 @@ export function loginMessage({
     `Sign in to ${APP_NAME}`,
     origin,
     address.toLowerCase(),
-    "KUB Mainnet 96",
+    kub.name + " " + kub.id,
     nonce,
   ].join("\n");
 }

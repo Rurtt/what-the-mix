@@ -1,3 +1,4 @@
+import { kub, explorer } from "@/lib/chain/kub";
 import { Proof } from "./Proof";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
@@ -36,7 +37,7 @@ export function Mint({ id, name }: { id: number; name: string }) {
         <a
           target="_blank"
           rel="noreferrer"
-          href={"https://www.kubscan.com/tx/" + job.txHash}
+          href={explorer + "/tx/" + job.txHash}
         >
           View on KUB Scan <ExternalLink size={13} />
         </a>
@@ -117,7 +118,7 @@ export function WorldFirst({
             )}
           </div>
         ) : (
-          <Mint id={item.id} name="KUB Mainnet" />
+          <Mint id={item.id} name={kub.name} />
         )}
         <button className="primary" onClick={close}>
           Keep playing

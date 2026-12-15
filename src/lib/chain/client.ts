@@ -49,7 +49,7 @@ export async function verifyDiscovery(
 async function contract() {
   const address = process.env.DISCOVERY_CONTRACT_ADDRESS;
   if (!address || !isAddress(address) || (await client.getChainId()) !== kub.id)
-    throw Error("Mainnet unavailable");
+    throw Error(kub.name + " unavailable");
   if (!(await client.getCode({ address })))
     throw Error("Missing discovery code");
   return { address, abi };
@@ -76,7 +76,9 @@ export const holders: HolderReader = async (ids) => {
 async function connect(): Promise<ChainClient> {
   const target = await contract();
   const account = privateKeyToAccount(
-    process.env.MINTER_PRIVATE_KEY as `0x${string}`,
+    (kub.id === 25925
+      ? process.env.TESTNET_MINTER_PRIVATE_KEY
+      : process.env.MINTER_PRIVATE_KEY) as `0x${string}`,
   );
   const role = await client.readContract({
     ...target,
@@ -162,7 +164,13 @@ async function connect(): Promise<ChainClient> {
   };
 }
 export async function advance(db: Db) {
-  if (!selectedMint() || !process.env.MINTER_PRIVATE_KEY) return;
+  if (
+    !selectedMint() ||
+    !(kub.id === 25925
+      ? process.env.TESTNET_MINTER_PRIVATE_KEY
+      : process.env.MINTER_PRIVATE_KEY)
+  )
+    return;
   try {
     await processMintQueue(db, await connect(), new Date());
   } catch {

@@ -1,3 +1,4 @@
+import { kub, solEndpoint, solCluster } from "@/lib/chain/kub";
 import {
   Connection,
   PublicKey,
@@ -11,7 +12,7 @@ type Phantom = {
 };
 export async function exportFoil(element: number) {
   const session = await fetch("/api/me").then((r) => r.json());
-  const key = "wtm-foil-" + session.wallet + ":" + element;
+  const key = "wtm-foil-" + kub.id + ":" + session.wallet + ":" + element;
   const pending = localStorage.getItem(key);
   let proof: { nonce: string; signature: string };
   if (pending) proof = JSON.parse(pending);
@@ -26,10 +27,7 @@ export async function exportFoil(element: number) {
     });
     if (!response.ok) throw Error("Check ownership or Solana availability");
     const { memo, nonce } = await response.json();
-    const connection = new Connection(
-      "https://api.mainnet-beta.solana.com",
-      "confirmed",
-    );
+    const connection = new Connection(solEndpoint, "confirmed");
     const { blockhash } = await connection.getLatestBlockhash();
     const tx = new Transaction({
       feePayer: publicKey,
@@ -45,7 +43,9 @@ export async function exportFoil(element: number) {
     if (
       fee === null ||
       !confirm(
-        "Publish KUB proof on Solana mainnet-beta? Estimated fee " +
+        "Publish KUB proof on Solana " +
+          solCluster +
+          "? Estimated fee " +
           fee +
           " lamports.",
       )

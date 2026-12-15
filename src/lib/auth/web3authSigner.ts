@@ -6,7 +6,7 @@ type Provider = {
 };
 export async function fromProvider(provider: Provider): Promise<Signer> {
   if (Number(await provider.request({ method: "eth_chainId" })) !== kub.id)
-    throw Error("KUB Mainnet required");
+    throw Error(kub.name + " required");
   const accounts = await provider.request({ method: "eth_accounts" });
   if (!Array.isArray(accounts) || !isAddress(accounts[0]))
     throw Error("Missing wallet");
@@ -47,10 +47,10 @@ async function connectWallet() {
         chainNamespace: "eip155",
         chainId: toHex(kub.id),
         rpcTarget: kub.rpcUrls.default.http[0],
-        displayName: "KUB Mainnet",
+        displayName: kub.name,
         blockExplorerUrl: kub.blockExplorers.default.url,
-        ticker: "KUB",
-        tickerName: "KUB",
+        ticker: kub.nativeCurrency.symbol,
+        tickerName: kub.nativeCurrency.name,
         decimals: 18,
         logo: location.origin + "/icon.svg",
       },
@@ -68,7 +68,9 @@ async function connectWallet() {
   return { provider, wallet };
 }
 /** Google signer plus the Web3Auth idToken the server verifies to mark the account google. */
-export async function getWeb3AuthSigner(): Promise<Signer & { idToken: string }> {
+export async function getWeb3AuthSigner(): Promise<
+  Signer & { idToken: string }
+> {
   const { provider, wallet } = await connection();
   const signer = await fromProvider({
     request: (args) => provider.request(args),

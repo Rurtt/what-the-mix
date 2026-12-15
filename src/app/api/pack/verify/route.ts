@@ -1,3 +1,4 @@
+import { kub } from "@/lib/chain/kub";
 import { requirePlayer } from "@/lib/auth/session";
 import { getDb, rows } from "@/lib/db/client";
 import { checkedShop, paymentLog, credit } from "@/lib/chain/pack";
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
       sql`select wallet,proof from players p join orders o on o.player_id=p.id where p.id=${id} and o.id=${order}`,
     );
     if (!buyer) throw Error();
-    if (buyer.proof?.startsWith("96:" + hash + ":"))
+    if (buyer.proof?.startsWith(kub.id + ":" + hash + ":"))
       return Response.json({ credited: true });
     const s = await checkedShop();
     const receipt = await rpc.getTransactionReceipt({ hash });

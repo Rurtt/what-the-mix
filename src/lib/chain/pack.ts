@@ -1,3 +1,4 @@
+import { kub, packUnits, testnet } from "./kub";
 import { sql } from "drizzle-orm";
 import {
   parseEventLogs,
@@ -29,7 +30,7 @@ export function settings() {
     !isAddress(shop) ||
     !isAddress(treasury) ||
     [shop, token, treasury].includes(zeroAddress) ||
-    !amount ||
+    amount !== packUnits ||
     !/^[1-9][0-9]*$/.test(amount)
   )
     throw Error("Checkout disabled");
@@ -38,21 +39,33 @@ export function settings() {
     treasury,
     shop,
     amount,
-    scope: ["96", shop, token, treasury].join(":").toLowerCase(),
+    scope: [String(kub.id), shop, token, treasury].join(":").toLowerCase(),
   };
 }
 export async function checkedShop() {
   const s = settings();
-  if ((await rpc.getChainId()) !== 96) throw Error("Wrong chain");
+  if ((await rpc.getChainId()) !== kub.id) throw Error("Wrong chain");
   const target = { address: s.shop, abi: shopAbi };
-  const [token, price, treasury] = await Promise.all([
+  const [token, price, treasury, decimals, symbol] = await Promise.all([
     rpc.readContract({ ...target, functionName: "token" }),
     rpc.readContract({ ...target, functionName: "price" }),
     rpc.readContract({ ...target, functionName: "treasury" }),
+    rpc.readContract({
+      address: s.token,
+      abi: erc20Abi,
+      functionName: "decimals",
+    }),
+    rpc.readContract({
+      address: s.token,
+      abi: erc20Abi,
+      functionName: "symbol",
+    }),
   ]);
   if (
     token.toLowerCase() !== s.token.toLowerCase() ||
     treasury.toLowerCase() !== s.treasury.toLowerCase() ||
+    decimals !== 6 ||
+    symbol !== (testnet ? "mUSDT" : "USDT") ||
     String(price) !== s.amount
   )
     throw Error("Checkout mismatch");
@@ -106,7 +119,7 @@ export async function credit(
   index: number,
 ) {
   return db.transaction(async (tx) => {
-    const proof = "96:" + hash.toLowerCase() + ":" + index;
+    const proof = kub.id + ":" + hash.toLowerCase() + ":" + index;
     const result = await rows(
       tx,
       sql`update orders set proof=${proof} where id=${order} and scope=${scope} and amount=${amount} and player_id=${id} and proof is null returning id`,

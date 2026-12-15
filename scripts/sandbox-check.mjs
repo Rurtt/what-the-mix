@@ -268,7 +268,12 @@ try {
       assert.equal(await label.innerText(), expected);
       assert.equal(await label.locator("a").count(), 0);
     }
-    await checkMint(".win .mint", "KUB Mainnet · Mint failed");
+    await checkMint(
+      ".win .mint",
+      (process.env.NEXT_PUBLIC_KUB_CHAIN_ID === "96"
+        ? "KUB Mainnet"
+        : "KUB Testnet") + " · Mint failed",
+    );
     const keep = page.getByText("Keep playing");
     const bounds = await keep.boundingBox();
     assert(bounds && bounds.y + bounds.height <= page.viewportSize().height);
