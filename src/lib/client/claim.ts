@@ -41,6 +41,25 @@ export async function claimWithGoogle(d: {
     // 409: the row is already google, e.g. an earlier click finished the swap.
     if (e instanceof Error && e.message === "Link conflict")
       return "already_linked";
+    if (process.env.NODE_ENV === "development") {
+      const stages = new Map([
+        ["Google session restore failed", "restore"],
+        ["Google connector unavailable", "connector"],
+        ["Google connector failed to initialize", "initialization"],
+        ["Missing Google token", "token"],
+        ["Missing wallet", "wallet"],
+        ["No EOA", "provider"],
+        ["KUB Testnet required", "chain"],
+        ["Link failed", "server"],
+        ["Login unavailable", "challenge"],
+      ]);
+      console.warn(
+        "[guest-claim]",
+        e instanceof Error
+          ? (stages.get(e.message) ?? "sdk-or-signature")
+          : "unknown",
+      );
+    }
     return "failed";
   } finally {
     clearTimeout(timer);

@@ -81,3 +81,9 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 - [x] 808478c implements selected World First copy and local Stone icon. Guest prompt and Keep playing verified at 390 and 1440. Edge fixtures passed at 390, 1440 and 1920. No recipe or database edits.
 - [x] Previous guest attempt reached nonce 200 and link 401. Added development-only rejection categories, no credential or wallet values. 25 focused tests, typecheck and scoped lint passed. No verification rules relaxed.
 - [ ] Retry Google from same guest session on localhost:3000. Check server [guest-link] category before choosing any auth fix. Live account link and reload remain unverified.
+
+### 15 Dec 2026 · 14:51 Bangkok · Codex
+
+- [x] Read-only Testnet check confirmed Firework was daily and still in discoverer inventory. Removed client filter hiding owned daily items. Edge sandbox verified borrowed exclusion, owned inclusion and search at 390, 1440 and 1920. No game data changed.
+- [x] Reproduced SDK READY followed by automatic CONNECTING in fixture. Wait for restored wallet before signing. Added local diagnostic categories only. 32 focused tests, typecheck and scoped lint passed.
+- [ ] Live Google link still unverified. Previous retry produced no fresh challenge. After refresh check [guest-claim], [guest-link] and response status before further changes. Original 401 remains unexplained.

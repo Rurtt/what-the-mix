@@ -57,6 +57,7 @@ try {
     let freeLeft = 15;
     let calls = 0,
       fail = false,
+      ownsDaily = false,
       full = false,
       first = false;
     const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
@@ -75,7 +76,7 @@ try {
       freeLeft,
       pack: 0,
       book: full
-        ? items.filter((i) => i.id !== 9)
+        ? items.filter((i) => ownsDaily || i.id !== 9)
         : items.slice(0, calls ? 5 : 4),
       globalIngredient: full ? items[8] : null,
     });
@@ -263,6 +264,15 @@ try {
     await page.waitForSelector(".result");
     assert.equal(await pieces.count(), 4);
     await page.getByText(/Dragon \+ \?/).waitFor();
+    await page.getByText(/Borrowed today/).waitFor();
+    assert.equal(
+      await page
+        .locator("aside .tile")
+        .getByText("Dragon", { exact: true })
+        .count(),
+      0,
+      "borrowed ingredient stays out of book",
+    );
     await shot("playing");
     const x = chip("Stone");
     await x.focus();
@@ -282,6 +292,7 @@ try {
       await page.locator("body").evaluate((node) => node.scrollWidth),
       width,
     );
+    ownsDaily = true;
     first = true;
     mintJob = { status: "failed", enabled: true };
     await press(shelf("Fire"));
@@ -308,6 +319,22 @@ try {
     await shot("world-first");
     await keep.click();
     await checkMint(".tools .mint", "Steam · Mint failed");
+    await page.getByText(/In your book/).waitFor();
+    assert.equal(
+      await page
+        .locator("aside .tile")
+        .getByText("Dragon", { exact: true })
+        .count(),
+      1,
+      "owned daily ingredient stays in book",
+    );
+    await page.getByRole("searchbox").fill("Dragon");
+    assert.equal(
+      await page.locator("aside .tile").count(),
+      2,
+      "Dragon and Ice Dragon searchable",
+    );
+    await page.getByRole("searchbox").fill("");
     if (width === 390) {
       await press(page.locator("button.bookTitle"));
       const library = page.locator(".library");

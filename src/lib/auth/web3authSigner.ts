@@ -92,6 +92,35 @@ async function connectWallet() {
         signal.addEventListener("abort", failed, { once: true });
       });
     }
+    // A cached session starts reconnecting immediately after READY. The wallet
+    // publishes CONNECTED once its primary provider is available.
+    if (
+      !wallet.connected &&
+      (auth.status === CONNECTOR_STATUS.CONNECTING ||
+        auth.status === CONNECTOR_STATUS.CONNECTED)
+    ) {
+      await new Promise<void>((resolve, reject) => {
+        const cleanup = () => {
+          wallet.removeListener(CONNECTOR_EVENTS.CONNECTED, restored);
+          wallet.removeListener(CONNECTOR_EVENTS.ERRORED, failed);
+          wallet.removeListener(CONNECTOR_EVENTS.REHYDRATION_ERROR, failed);
+          signal.removeEventListener("abort", failed);
+        };
+        const restored = () => {
+          cleanup();
+          resolve();
+        };
+        const failed = () => {
+          cleanup();
+          reject(Error("Google session restore failed"));
+        };
+        signal.throwIfAborted();
+        wallet.on(CONNECTOR_EVENTS.CONNECTED, restored);
+        wallet.on(CONNECTOR_EVENTS.ERRORED, failed);
+        wallet.on(CONNECTOR_EVENTS.REHYDRATION_ERROR, failed);
+        signal.addEventListener("abort", failed, { once: true });
+      });
+    }
     if (!wallet.connected && auth.status !== CONNECTOR_STATUS.READY)
       throw Error("Google connector unavailable");
 

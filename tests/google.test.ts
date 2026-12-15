@@ -148,3 +148,67 @@ test("waits for auth connector after init, then opens Google exactly once", asyn
     vi.doUnmock("@web3auth/modal");
   }
 });
+
+test("waits for cached Google session to reconnect after READY without launching another popup", async () => {
+  const { EventEmitter } = await import("node:events");
+  const auth = Object.assign(new EventEmitter(), { status: "not_ready" });
+  const connectTo = vi.fn();
+  class Wallet extends EventEmitter {
+    connected = false;
+    connection = {
+      ethereumProvider: {
+        request: async ({ method }: { method: string }) =>
+          method === "eth_chainId"
+            ? "0x" + kub.id.toString(16)
+            : ["0x0000000000000000000000000000000000000001"],
+      },
+    };
+    getConnector = () => auth;
+    connectTo = connectTo;
+    getAuthTokenInfo = async () => ({ idToken: "restored" });
+    async init() {
+      setTimeout(() => {
+        auth.status = "ready";
+        auth.emit("ready");
+        auth.status = "connecting";
+        setTimeout(() => {
+          auth.status = "connected";
+          this.connected = true;
+          this.emit("connected");
+        }, 20);
+      }, 5);
+    }
+  }
+  vi.doMock("@web3auth/modal", () => ({
+    Web3Auth: Wallet,
+    WALLET_CONNECTORS: { AUTH: "auth" },
+    WEB3AUTH_NETWORK: {
+      SAPPHIRE_DEVNET: "sapphire_devnet",
+      SAPPHIRE_MAINNET: "sapphire_mainnet",
+    },
+    CONNECTOR_STATUS: {
+      NOT_READY: "not_ready",
+      READY: "ready",
+      CONNECTING: "connecting",
+      CONNECTED: "connected",
+    },
+    CONNECTOR_EVENTS: {
+      READY: "ready",
+      CONNECTED: "connected",
+      ERRORED: "errored",
+      REHYDRATION_ERROR: "rehydration_error",
+    },
+  }));
+  vi.stubEnv("NEXT_PUBLIC_WEB3AUTH_CLIENT_ID", "client");
+  vi.stubGlobal("location", { origin: "http://localhost:3000" });
+  vi.resetModules();
+  try {
+    const { getWeb3AuthSigner } = await import("@/lib/auth/web3authSigner");
+    expect((await getWeb3AuthSigner()).idToken).toBe("restored");
+    expect(connectTo).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.doUnmock("@web3auth/modal");
+  }
+});
