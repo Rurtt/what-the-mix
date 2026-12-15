@@ -181,4 +181,4 @@ Pong requested immediate handoff due to usage limits. Time critical. Use ONLY C:
 ### 15 Dec 2026 16:20 · Claude Code · Mainnet signer created, awaiting funding
 
 - [x] Pong approved new local Mainnet signer only. Address 0xCF61F10244B1972FC21ABbEF66bCc6e4C0602609, key in ignored .env.mainnet.local (chain 96, mint flags false). Never export to Vercel. Mainnet gas 30 gwei: Discovery deploy ≈0.045 KUB, one mint ≈0.004 KUB.
-- [ ] Pong funds signer (~0.1 KUB) himself and creates new Neon DB + new Vercel project in dashboards, then shares non-secret names. Then: separate approvals for migration, Vercel deploy, Discovery deploy on 96 with https://<mainnet-host>/api/nft/, one gameplay mint. Entry editable until 17:40.
+- [ ] Pong funds signer (~0.1 KUB) directly and creates new Neon DB + new Vercel project in dashboards, then shares non-secret names. Then: separate approvals for migration, Vercel deploy, Discovery deploy on 96 with https://<mainnet-host>/api/nft/, one gameplay mint. Entry editable until 17:40.
