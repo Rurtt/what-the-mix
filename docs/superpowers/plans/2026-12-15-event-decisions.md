@@ -187,3 +187,9 @@ Pong requested immediate handoff due to usage limits. Time critical. Use ONLY C:
 
 - [x] Pong funded signer 0xCF61F10244B1972FC21ABbEF66bCc6e4C0602609 to 0.06 KUB. Approved ONE Discovery deploy on 96, cap 0.05 KUB, metadata base https://what-the-mix-mainnet.vercel.app/api/nft/. [Discovery](https://www.kubscan.com/address/0x8ad8acb2218de70d011e06b2284f54564347dc9a) [creation](https://www.kubscan.com/tx/0x668c3a69b21f2ce7d509001090fc1c2575ba7da33fb1f18150d6a9919142839d), fee 0.04432131 KUB. Runtime matches artifact; signer has admin and minter roles. Balance 0.01567869 KUB, enough for one mint (~0.0038 max). Address appended to ignored .env.mainnet.local.
 - [ ] Next: Pong creates Vercel project what-the-mix-mainnet and new Neon DB. Separate approvals: migration, Vercel deploy with chain 96 and this Discovery address, then ONE gameplay mint (deployment hash does not count for submission).
+
+### 15 Dec 2026 16:35 · Claude Code · Mainnet gameplay mint + GitHub push
+
+- [x] Pong approved ONE Mainnet mint, cap 0.005 KUB. mintDiscovery Steam (fire + water) to Google discoverer 0xa1E5…892f. [Tx](https://www.kubscan.com/tx/0x4e7762f1c0b911868caf4bf13699423a7d50444a23cebf04487eb2f2c4ae8be5) success block 37896083, fee 0.00301386 KUB. Transfer + Discovered verified, ownerOf(1)=discoverer, tokenURI https://what-the-mix-mainnet.vercel.app/api/nft/1 (needs Mainnet Vercel project to resolve). Sent directly from local signer, not via Mainnet DB queue.
+- [x] Pong approved push. codex/ai-crafting-arcade pushed to Rurtt/what-the-mix up to 1563854 (includes Codex logo commit). Secret scan passed; keys absent from history.
+- [ ] Pong: Developer Center project link, video link, submit form before 17:40.
