@@ -15,5 +15,5 @@ Rules:
 - Obtain separate approval from Pong before each Neon migration, deploy, push or on-chain transaction. Private repository transfer grants no future approval.
 - Keep automated players, fake recipes and rehearsal overrides off shared Neon. Use a clean local environment with no database URLs for rehearsal.
 - Do not change items marked [P] without asking Pong. Items marked [C] can change; log the change in the spec.
-- Never commit secrets. Testnet only, no real funds.
+- Never commit secrets. Rehearse on KUB Testnet (25925) first. KUB Mainnet (96) is the submission target (event rule), allowed only with Pong's separate approval for each deploy and transaction. Never fund guest wallets. See `docs/superpowers/plans/2026-12-15-event-decisions.md`.
 - Reply to Pong in the language they write in. Code and docs for agents in English.

@@ -1,0 +1,49 @@
+# What the Mix · Event-day decisions and Codex handoff (15 Dec 2026, 12:30)
+
+Decided by Pong in a Claude chat. Read this after `docs/superpowers/specs/2026-12-15-kub.md` and `docs/superpowers/plans/2026-12-15-kub.md`. Where this file conflicts with them, this file wins.
+
+Submissions close 17:40 Bangkok. The entry is editable until then: submit a working version early, then improve it.
+
+## 0. Workspace rules (why chat and Codex drifted)
+- Only workspace: `C:\Users\Acer\Desktop\BitKub Hackathon\what-the-mix`, branch `codex/ai-crafting-arcade`. Ignore `D:\BitKub Hackathon\what-the-mix`.
+- Source of truth: git history and the plan checkboxes, not chat summaries. Tick each box with its test result when done.
+- One writer at a time. Codex writes code. The Claude chat only decides and writes docs.
+- At 12:29, `src/lib/chain/mintQueue.ts` and `tests/mintQueue.test.ts` had uncommitted edits, and `docs/superpowers/specs/2026-12-15-kub.md` was untracked. Finish or commit that work first.
+- Every Neon migration, push, deploy and on-chain transaction still needs its own yes from Pong (AGENTS.md).
+
+## 1. Decisions
+| Topic | Decision |
+|---|---|
+| Network | Test on KUB Testnet (25925) first, then deploy to Mainnet (96). One codebase with a network switch, not two versions. Only Mainnet counts for submission. |
+| Pack price | **1 USDT** per pack = `1000000` raw units (6 decimals). Replaces the proposed 590000. Payment stays in USDT, not KUB (the USDT bonus needs it). You may show "≈ x KUB" as a label only. |
+| Testnet USDT | Testnet has no USDT and no KKUB/USDT pool. Deploy a mock USDT on testnet that matches the real one: 6 decimals, `approve`/`transfer`/`transferFrom` return no bool, and `approve` reverts unless the current allowance is 0. Use it for the checkout rehearsal only. |
+| In-game KUB to USDT swap | Not in scope. Fund the demo wallet manually on kublerx.com (Pong does this himself). |
+| Share / referral | Build it. +5 combines per friend. Credit only after the invited friend's first successful combine. Each friend counts once. Max 5 credited friends per inviter per day (+25). Off-chain (DB), so it needs a migration, which needs Pong's approval. |
+| Trading | Stretch goal. Start only if the base game plus both bonuses are live on Mainnet and saved in the submission by **16:00**. Otherwise skip it and pitch it as V2. |
+| Partner booster (+500) | Undefined on the Builder Hub. Do not build anything for it until the organizer says what qualifies. |
+
+## 2. Order of work
+1. Commit or finish the in-progress `mintQueue` work. Rerun `npm test`, `npm run typecheck`, `npm --prefix contracts test`.
+2. Set the pack price to `1000000`. Add a mock USDT contract and a testnet deploy path (Istanbul compile, same as Mainnet).
+3. Testnet rehearsal (ask Pong before each tx): deploy Discovery + PackCheckout + mock USDT on 25925, run one mint, one pack purchase (approve, then buy, then credit spent), and one Solana Memo on devnet. Record the hashes below.
+   - Note: testnet uses EIP-1559 and accepts newer opcodes. Mainnet uses legacy type 0 transactions and Istanbul. A testnet pass does not prove Mainnet works.
+4. Share / referral feature with tests (duplicate friend, self-invite, daily cap, credit only after the friend's first combine).
+5. After Pong approves: deploy to Mainnet (96), deploy the app, make one real game tx, one real USDT purchase, and one Solana proof. Fill in the submission form and save it.
+6. If all of step 5 is saved by 16:00: build trading (section 3). Otherwise stop and polish the demo, video and pitch.
+
+## 3. Trading (stretch, only after the 16:00 check)
+- New contract `Marketplace.sol`: `list(tokenId, priceUsdt)`, `buy(listingId)`, `cancel(listingId)`. Fixed price in USDT. Use SafeERC20 and ReentrancyGuard. Escrow the NFT on list, or check ownership and approval again on buy. Emit events for list, buy and cancel.
+- Tests: buy after a transfer, double buy, cancel by a non-seller, the USDT allowance quirk, reentrancy.
+- UI: a List / Buy panel in the Book. Only wallets holding KUB for gas can trade. Never fund guest wallets.
+- Hard stop: if it is not live on Mainnet by 17:15, revert the UI exposure and keep the submitted version.
+
+## 4. Questions for organizers (ask on site)
+1. The official USDT address (the homepage says "TBA"; the kits list `0x21CdC3706B8C7B1836Df0E533Dd884069521350B`).
+2. What qualifies for the Partner Integration Booster (+500).
+3. Superteam: does a Solana Memo proving ownership of a KUB NFT count as cross-chain?
+
+Still needed from Pong: the treasury wallet address that receives pack payments.
+
+## 5. Evidence (fill in)
+- Testnet: Discovery ___ · PackCheckout ___ · mock USDT ___ · mint tx ___ · purchase tx ___ · Solana devnet memo ___
+- Mainnet: Discovery ___ · PackCheckout ___ · game tx ___ · USDT purchase tx ___ · Solana proof ___ · app URL ___ · Dev Center ___ · video ___
