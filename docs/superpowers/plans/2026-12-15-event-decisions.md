@@ -128,3 +128,8 @@ This supersedes all earlier 1 USDT price and pitch notes. Pong wants decisions p
 - [x] Local Hardhat 31337 simulation of Discovery, MockUSDT, PackCheckout, mint, exact approval and buy used 2,352,420 gas. At Testnet 30 gwei estimated 0.0705726 tKUB, including buyer 0.00377514. Excludes funding transfers, fee changes and retries. No live rehearsal yet.
 - [ ] Next: confirm public Testnet deployer address and network, buyer gas and separate treasury, isolated HTTPS host approval, Devnet allowlist, then approved rehearsal. Validate fresh NFT owner, metadata, paid balance 100 to 99 and Solana Devnet foil after reload. Keep signing disabled until approval. No test hashes in final submission.
 - [ ] Offline listing and proof template at docs/submission/kub-store.md. Organizer requires submitted Developer Center link. Final game contract is Discovery and game hash is mintDiscovery. USDT bonus uses buy hash with PackPurchased and token Transfer. No identifiers available yet.
+
+### 15 Dec 2026 · Codex · Testnet signer ready
+
+- [x] KUB Wallet funding address ending 921D held 5.2 tKUB at block 37440487 on chain 25925. Google buyer is distinct. No Mainnet check. User approved local signer creation only. Generated separate Testnet deployer 0xaA620c3F5F18C38F7Ad01C4E8E5A00c1FE498B38 and verified address from ignored local configuration. Minting remains disabled. Never use this signer on Mainnet.
+- [ ] Next: separately authorize and verify Testnet funding, first deployer then buyer. Confirm treasury and isolated HTTPS hosting. No funds moved, no deployment approval. Preserve approval gates and never disclose signing keys.
