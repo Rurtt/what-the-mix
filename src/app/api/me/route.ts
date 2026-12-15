@@ -1,3 +1,5 @@
+import { owned } from "@/lib/chain/foil";
+import { selectedMint, discoveryScope } from "@/lib/chain/scope";
 import { sql, eq } from "drizzle-orm";
 import { getDb, rows } from "@/lib/db/client";
 import { players, book, elements, splits } from "@/lib/db/schema";
@@ -41,12 +43,25 @@ export async function GET() {
   return Response.json({
     ...daily,
     uses,
+    badge: p.badge_id
+      ? await owned(db, id, p.badge_id)
+          .then((j) => ({ name: j.name, foil: !!j.signature }))
+          .catch(() => null)
+      : null,
+    checkout: process.env.ENABLE_USDT === "true",
+    proofs: discoveryScope()
+      ? await rows(
+          db,
+          sql`select e.id,e.name from elements e join mint_jobs j on j.element_id=e.id join player_elements b on b.element_id=e.id where b.player_id=${id} and j.scope=${discoveryScope()} and j.status='done'`,
+        )
+      : [],
     mint: (
       await rows<{ id: number; name: string }>(
         db,
-        sql`select e.id,e.name from elements e join mint_jobs j on j.element_id=e.id where e.discovered_by=${id} order by (j.status!='done') desc,e.discovered_at desc limit 1`,
+        sql`select e.id,e.name from elements e join mint_jobs j on j.element_id=e.id where e.discovered_by=${id} order by (e.id=${selectedMint()}) desc nulls last,(j.scope=${discoveryScope()}) desc nulls last,(j.status='done') desc,e.discovered_at desc limit 1`,
       )
     )[0],
+    paid: p.paid_balance,
     handle: p.handle,
     showName: p.show_name,
     wallet: p.wallet,

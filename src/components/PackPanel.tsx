@@ -1,3 +1,5 @@
+import { Mint } from "./WorldFirst";
+import { Checkout } from "./Checkout";
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Me } from "@/lib/client/api";
@@ -6,6 +8,9 @@ export function PackPanel({
   me,
   setShowName,
   nameSave,
+  refresh,
+  usePaid,
+  setPaid,
   allowPack,
   optIn,
   close,
@@ -13,6 +18,9 @@ export function PackPanel({
   me: Me;
   setShowName: (show: boolean) => Promise<void>;
   nameSave: "idle" | "saving" | "failed";
+  refresh: () => Promise<unknown>;
+  usePaid: boolean;
+  setPaid: (v: boolean) => void;
   allowPack: boolean;
   optIn: (v: boolean) => void;
   close: () => void;
@@ -44,8 +52,22 @@ export function PackPanel({
         </small>
       </p>
       {nameSave === "failed" && <p role="alert">Couldn’t save. Try again.</p>}
-      <h3>100 combines, 20 THB in KUB.</h3>
-      <button disabled>Coming soon</button>
+      {me.proofs?.map((item) => (
+        <p key={item.id}>
+          <Mint {...item} />
+        </p>
+      ))}
+      <Checkout wallet={me.wallet} enabled={!!me.checkout} refresh={refresh} />
+      {me.paid > 0 && (
+        <label>
+          <input
+            type="checkbox"
+            checked={usePaid}
+            onChange={(e) => setPaid(e.target.checked)}
+          />{" "}
+          Spend 1 paid credit on next new mix · {me.paid} left
+        </label>
+      )}
       {(me.pack > 0 || me.receipt || me.simulatedEarningsSatang > 0) && (
         <section>
           <h3>Simulation · no cash value</h3>Test balance {me.pack} · Earned{" "}

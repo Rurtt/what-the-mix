@@ -1,3 +1,4 @@
+import { discoveryScope } from "../chain/scope";
 import { eq, sql, inArray } from "drizzle-orm";
 import { GAME } from "@/config/game";
 import { type Db, rows, type Tx } from "../db/client";
@@ -159,7 +160,13 @@ class Duplicate extends Error {}
 export async function combine(
   db: Db,
   deps: Deps,
-  input: { playerId: number; aId: number; bId: number; allowPack?: boolean },
+  input: {
+    playerId: number;
+    aId: number;
+    bId: number;
+    allowPack?: boolean;
+    usePaid?: boolean;
+  },
 ): Promise<CombineResult> {
   const { playerId: player_id } = input,
     now = deps.now();
@@ -196,7 +203,13 @@ export async function combine(
     ).length
   )
     return repeat(known.element);
-  const r = await reserveCombine(db, player_id, now, input.allowPack);
+  const r = await reserveCombine(
+    db,
+    player_id,
+    now,
+    input.allowPack,
+    input.usePaid,
+  );
   if (!r) return fail("OUT_OF_COMBINES");
   let staged: CombineResult | undefined;
   try {
@@ -210,6 +223,19 @@ export async function combine(
     const [left, right] = await inputs(db, a, b);
     const unchanged =
       (borrowed_a && element.id === a) || (borrowed_b && element.id === b);
+    const scope = discoveryScope();
+    const inputsForSplit = [left, right, element];
+    if (r.source === "pack" && scope) {
+      const confirmed = await db
+        .select()
+        .from(jobs)
+        .where(
+          sql`scope=${scope} and status='done' and element_id in (${left.id},${right.id},${element.id})`,
+        );
+      for (const item of inputsForSplit)
+        item.token_id =
+          confirmed.find((j) => j.element_id === item.id)?.token_id ?? null;
+    }
     const split =
       r.source === "pack"
         ? await shares(
@@ -266,7 +292,13 @@ export async function combine(
           ...split,
         });
       if (won.length)
-        await tx.insert(jobs).values({ element_id, to_wallet: player.wallet });
+        await tx
+          .insert(jobs)
+          .values({
+            element_id,
+            to_wallet: player.wallet,
+            scope: discoveryScope(),
+          });
       return (staged = {
         ok: true as const,
         charged: true,

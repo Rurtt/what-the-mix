@@ -3,7 +3,11 @@ import { GAME } from "@/config/game";
 import { bangkokDay } from "../time";
 import { rows, type Db, type Tx } from "../db/client";
 import { reservations } from "../db/schema";
-export type Reservation = { id: string; source: "free" | "pack"; day: string };
+export type Reservation = {
+  id: string;
+  source: "free" | "pack" | "paid";
+  day: string;
+};
 export async function checkRate(db: Db, id: number, now: Date) {
   const sec = Math.floor(+now / 1000);
   return !!(
@@ -22,9 +26,11 @@ async function restore(db: Db, id: number, condition: SQL) {
     );
     for (const r of pending)
       await tx.execute(
-        r.source === "pack"
-          ? sql`update players set pack_balance=pack_balance+1 where id=${id}`
-          : sql`update daily_usage set free_used=free_used-1 where player_id=${id} and day=${r.day}`,
+        r.source === "paid"
+          ? sql`update players set paid_balance=paid_balance+1 where id=${id}`
+          : r.source === "pack"
+            ? sql`update players set pack_balance=pack_balance+1 where id=${id}`
+            : sql`update daily_usage set free_used=free_used-1 where player_id=${id} and day=${r.day}`,
       );
   });
 }
@@ -47,28 +53,38 @@ export async function reserveCombine(
   id: number,
   now: Date,
   allowPack = false,
+  usePaid = false,
 ): Promise<Reservation | null> {
   await recoverExpired(db, id, now);
   const day = bangkokDay(now);
   return db.transaction(async (tx) => {
-    const free = await rows(
-      tx,
-      sql`insert into daily_usage(player_id,day,free_used) values(${id},${day},1) on conflict(player_id,day) do update set free_used=daily_usage.free_used+1 where daily_usage.free_used<${GAME.FREE_PER_DAY} returning player_id`,
-    );
+    const free = usePaid
+      ? []
+      : await rows(
+          tx,
+          sql`insert into daily_usage(player_id,day,free_used) values(${id},${day},1) on conflict(player_id,day) do update set free_used=daily_usage.free_used+1 where daily_usage.free_used<${GAME.FREE_PER_DAY} returning player_id`,
+        );
     if (
       !free.length &&
-      (!allowPack ||
-        !(
-          await rows(
-            tx,
-            sql`update players set pack_balance=pack_balance-1 where id=${id} and pack_balance>0 returning id`,
-          )
-        ).length)
+      (usePaid
+        ? !(
+            await rows(
+              tx,
+              sql`update players set paid_balance=paid_balance-1 where id=${id} and paid_balance>0 returning id`,
+            )
+          ).length
+        : !allowPack ||
+          !(
+            await rows(
+              tx,
+              sql`update players set pack_balance=pack_balance-1 where id=${id} and pack_balance>0 returning id`,
+            )
+          ).length)
     )
       return null;
     const r: Reservation = {
       id: crypto.randomUUID(),
-      source: free.length ? "free" : "pack",
+      source: usePaid ? "paid" : free.length ? "free" : "pack",
       day,
     };
     await tx.insert(reservations).values({

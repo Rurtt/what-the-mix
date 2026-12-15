@@ -421,6 +421,7 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
         <Toast message={error} />
       </div>
       <Book
+        badge={me?.badge}
         items={
           me?.book.filter((e) => e.id !== me.globalIngredient?.id) ?? starters
         }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 // Network fixtures keep automated players out of the active world.
 const browser = await chromium.launch({ channel: "msedge" });
-const origin = "http://127.0.0.1:3000";
+const origin = "http://127.0.0.1:" + (process.env.SANDBOX_PORT || "3000");
 const snap = process.env.SANDBOX_SCREENSHOTS;
 const errors = [];
 try {
@@ -77,6 +77,7 @@ try {
     await page.route("**/api/**", async (route) => {
       const endpoint = new URL(route.request().url()).pathname;
       const reply = (json) => route.fulfill({ json });
+      if (endpoint === "/api/network") return route.fulfill({ status: 503 });
       if (endpoint === "/api/auth/nonce")
         return reply({ origin, nonce: "local-fixture" });
       if (endpoint === "/api/auth/verify") return reply({ ok: true });
@@ -138,6 +139,7 @@ try {
     await press(page.getByText("Play now"));
     await page.waitForSelector(".handle");
     await press(page.locator(".handle"));
+    await page.getByText("KUB unavailable · free play open").waitFor();
     const nickname = page.getByRole("checkbox", {
       name: "Show my nickname to other players",
     });
@@ -266,7 +268,7 @@ try {
       assert.equal(await label.innerText(), expected);
       assert.equal(await label.locator("a").count(), 0);
     }
-    await checkMint(".win .mint", "KUB Testnet · Mint failed");
+    await checkMint(".win .mint", "KUB Mainnet · Mint failed");
     const keep = page.getByText("Keep playing");
     const bounds = await keep.boundingBox();
     assert(bounds && bounds.y + bounds.height <= page.viewportSize().height);

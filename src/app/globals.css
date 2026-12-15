@@ -1046,3 +1046,26 @@ input::placeholder {
     transition: none !important;
   }
 }
+
+.equipped > small {
+  display: block;
+  font-weight: 800;
+  padding: 4px 6px;
+}
+.foil,
+.foil .tile {
+  background: linear-gradient(
+    115deg,
+    #fae690,
+    #98f5ea 42%,
+    #efbcff 80%,
+    #fff4be
+  );
+  color: #211a38;
+  border-radius: 8px;
+}
+.mint button {
+  margin: 3px;
+  padding: 6px;
+  border-radius: 6px;
+}

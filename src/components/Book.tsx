@@ -2,10 +2,12 @@ import { BookOpen, Search, ChevronUp, Info } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { ElementView } from "@/lib/combine/combine";
 export function Book({
+  badge,
   items,
   tile,
   discarding,
 }: {
+  badge?: { name: string; foil: boolean };
   items: ElementView[];
   discarding?: boolean;
   tile: (item: ElementView) => ReactNode;
@@ -42,7 +44,19 @@ export function Book({
       </label>
       <div className="library">
         {found.map((item) => (
-          <div key={item.id}>
+          <div
+            key={item.id}
+            className={
+              badge?.name === item.name
+                ? badge.foil
+                  ? "foil equipped"
+                  : "equipped"
+                : ""
+            }
+          >
+            {badge?.name === item.name && (
+              <small>{badge.foil ? "✦ Foil · " : ""}Owner badge</small>
+            )}
             {tile(item)}
             {item.depth > 0 && (
               <a title={"Inspect " + item.name} href={"/item/" + item.slug}>

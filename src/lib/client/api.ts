@@ -5,11 +5,15 @@ export type Me = {
   day: string;
   expiresAt: string;
   globalIngredient: ElementView | null;
+  proofs?: { id: number; name: string }[];
   mint?: { id: number; name: string };
   handle: string;
   showName: boolean;
   wallet: string;
   freeLeft: number;
+  badge?: { name: string; foil: boolean };
+  checkout?: boolean;
+  paid: number;
   pack: number;
   book: ElementView[];
   simulatedEarningsSatang: number;
@@ -33,11 +37,12 @@ export async function fuse(
   aId: number,
   bId: number,
   allowPack: boolean,
+  usePaid = false,
 ): Promise<CombineResult & { freeLeft: number; pack: number }> {
   const r = await fetch("/api/combine", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ aId, bId, allowPack }),
+    body: JSON.stringify({ aId, bId, allowPack, usePaid }),
   });
   if (r.status === 401) throw Error("Session expired");
   if (r.status === 400) throw Error("Invalid pair");

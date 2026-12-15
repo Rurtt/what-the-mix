@@ -10,12 +10,15 @@ export function QuotaBar({ me, open }: { me: Me | null; open: () => void }) {
         <span>/{GAME.FREE_PER_DAY}</span>
       </span>
       <button className="pack" onClick={open} disabled={!me}>
-        <PackageOpen size={17} /> Pack {me?.pack ?? 0}
+        <PackageOpen size={17} /> Pack {me?.paid || me?.pack || 0}
       </button>
       {me && (
         <button className="handle" aria-label={me.handle} onClick={open}>
           <UserRound size={17} />
-          <span>{me.handle}</span>
+          <span>
+            {me.handle}
+            {me.badge && " · " + (me.badge.foil ? "✦ " : "") + me.badge.name}
+          </span>
         </button>
       )}
     </>

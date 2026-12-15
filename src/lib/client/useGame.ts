@@ -22,6 +22,7 @@ export function useGame() {
   const [me, setMe] = useState<Me | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
+    [usePaid, setPaid] = useState(false),
     [allowPack, optIn] = useState(false);
   const lock = useRef(false),
     seq = useRef(0);
@@ -31,6 +32,7 @@ export function useGame() {
       const data = await profile();
       if (key === seq.current) {
         if (newsWallet.current !== data.wallet) {
+          setPaid(false);
           newsWallet.current = data.wallet;
           setNews(newsLine(data.uses, loadSeen(data.wallet)));
           saveSeen(data.wallet, data.uses);
@@ -86,7 +88,7 @@ export function useGame() {
     setError("");
     try {
       const [r] = await Promise.all([
-        fuse(a, b, allowPack),
+        fuse(a, b, allowPack, usePaid),
         new Promise((resolve) => setTimeout(resolve, 425)),
       ]);
       setMe((m) => m && { ...m, freeLeft: r.freeLeft, pack: r.pack });
@@ -94,6 +96,7 @@ export function useGame() {
         setError(copy[r.code]);
         return;
       }
+      if (r.charged) setPaid(false);
       cues.result(crypto.randomUUID(), r.element.sound);
       return r;
     } catch {
@@ -111,6 +114,7 @@ export function useGame() {
     const resume = () => {
       if (!document.hidden) void refresh();
     };
+    const badgeCheck = me.badge ? setInterval(resume, 60000) : undefined;
     const reset = setTimeout(
       resume,
       Math.max(200, Date.parse(me.expiresAt) - Date.now() + 50),
@@ -136,6 +140,7 @@ export function useGame() {
     document.addEventListener("visibilitychange", resume);
     return () => {
       active = false;
+      clearInterval(badgeCheck);
       clearTimeout(reset);
       clearInterval(t);
       document.removeEventListener("visibilitychange", resume);
@@ -146,11 +151,14 @@ export function useGame() {
       ? strip
       : null;
   return {
+    refresh,
     start,
     me,
     busy,
     error,
     combine,
+    usePaid,
+    setPaid,
     allowPack,
     optIn,
     hints,
