@@ -13,8 +13,11 @@ export type MintArgs = {
   parentB: Hex;
 };
 export interface ChainClient {
+  scope?: string;
+  selected?: number;
+  verify?: (hash: Hex, key: Hex, token: bigint, to: Address) => Promise<void>;
   tokenOfItem(key: Hex): Promise<bigint>;
-  signMint(args: MintArgs): Promise<{ rawTx: Hex; hash: Hex }>;
+  signMint(args: MintArgs): Promise<{ rawTx: Hex; hash: Hex; nonce?: number }>;
   broadcast(raw: Hex): Promise<void>;
   sponsorBalanceWei(): Promise<bigint>;
   maximumFeeWei(args: MintArgs): Promise<bigint>;
@@ -24,9 +27,11 @@ type Limits = { daily?: bigint; reserve?: bigint };
 function wei(s?: string) {
   return s && /^\d+$/.test(s) ? BigInt(s) : undefined;
 }
-export async function getMintStatus(db: Db, id: number) {
+export async function getMintStatus(db: Db, id: number, scope?: string | null) {
   const [j] = await db.select().from(jobs).where(eq(jobs.element_id, id));
   if (!j) return null;
+  if (scope !== undefined && (!scope || j.scope !== scope))
+    return { status: "inactive" };
   return {
     status: j.status,
     txHash: j.tx_hash ?? undefined,
@@ -53,10 +58,25 @@ export async function processMintQueue(
     const [job] = await db
       .select()
       .from(jobs)
-      .where(sql`status in ('sent','queued')`)
+      .where(
+        chain.scope
+          ? sql`scope=${chain.scope} and element_id=${chain.selected ?? -1} and status in ('sent','queued')`
+          : sql`scope is null and status in ('sent','queued')`,
+      )
       .orderBy(sql`(status='sent') desc,created_at,element_id`)
       .limit(1);
     if (!job) return;
+    if (
+      chain.scope &&
+      job.status === "queued" &&
+      (
+        await rows(
+          db,
+          sql`select 1 from mint_jobs where scope=${chain.scope} and status='sent' limit 1`,
+        )
+      ).length
+    )
+      return;
     const id = job.element_id;
     const [data] = await rows<{
       slug: string;
@@ -81,8 +101,12 @@ export async function processMintQueue(
           .update(jobs)
           .set({
             attempts,
-            status: attempts >= GAME.MINT_MAX_ATTEMPTS ? "failed" : "queued",
+            status:
+              chain.scope || attempts >= GAME.MINT_MAX_ATTEMPTS
+                ? "failed"
+                : "queued",
             last_error: "Reverted",
+            pending_nonce: null,
             raw_tx: null,
             tx_hash: null,
             sent_at: null,
@@ -97,16 +121,26 @@ export async function processMintQueue(
     }
     const token = await chain.tokenOfItem(key);
     if (token) {
+      if (chain.scope) {
+        if (!chain.verify || !job.tx_hash || job.status !== "sent") return;
+        await chain.verify(
+          job.tx_hash as Hex,
+          key,
+          token,
+          job.to_wallet as Address,
+        );
+      }
       await db.transaction(async (tx) => {
         if (!(await rows(tx, valid)).length) return;
         await tx
           .update(jobs)
           .set({ status: "done", token_id: Number(token), raw_tx: null })
           .where(eq(jobs.element_id, id));
-        await tx
-          .update(elements)
-          .set({ token_id: Number(token) })
-          .where(eq(elements.id, id));
+        if (!chain.scope)
+          await tx
+            .update(elements)
+            .set({ token_id: Number(token) })
+            .where(eq(elements.id, id));
       });
       return;
     }
@@ -133,11 +167,12 @@ export async function processMintQueue(
         sql`insert into mint_usage(day,reserved_wei) values(${day},${cost.toString()}) on conflict(day) do update set reserved_wei=mint_usage.reserved_wei+excluded.reserved_wei where mint_usage.reserved_wei+excluded.reserved_wei<=${daily.toString()}::numeric returning day`,
       );
       if (!debit.length) return;
-      const { hash, rawTx } = await chain.signMint(args);
+      const { hash, rawTx, nonce } = await chain.signMint(args);
       await tx
         .update(jobs)
         .set({
           status: "sent",
+          pending_nonce: nonce ?? null,
           tx_hash: hash,
           raw_tx: rawTx,
           sent_at: now,

@@ -27,6 +27,8 @@ export const players = table(
     handle: text().notNull(),
     show_name: flag(),
     pack_balance: count(),
+    paid_balance: count(),
+    badge_id: int(),
     rate_second: bigint({ mode: "number" }),
     rate_count: count(),
   },
@@ -110,7 +112,7 @@ export const reservations = table(
   (t) => [
     check(
       "valid_spend",
-      sql`source in ('free','pack') and status in ('pending','settled','refunded')`,
+      sql`source in ('free','pack','paid') and status in ('pending','settled','refunded')`,
     ),
     index("pending")
       .on(t.player_id, t.expires_at)
@@ -149,6 +151,8 @@ export const jobs = table(
   {
     element_id: element().primaryKey(),
     to_wallet: text().notNull(),
+    scope: text(),
+    pending_nonce: int(),
     status: text().notNull().default("queued"),
     attempts: count(),
     last_error: text(),
@@ -186,4 +190,22 @@ export const locks = table("locks", {
   name: text().primaryKey(),
   lease_until: time().notNull(),
   owner: text().notNull(),
+});
+
+export const orders = table("orders", {
+  id: text().primaryKey(),
+  player_id: player(),
+  scope: text().notNull(),
+  amount: text().notNull(),
+  proof: text().unique(),
+});
+export const foils = table("foils", {
+  nonce: text().primaryKey(),
+  player_id: player(),
+  element_id: element(),
+  scope: text().notNull(),
+  signer: text().notNull(),
+  memo: text().notNull(),
+  expires_at: time().notNull(),
+  signature: text().unique(),
 });

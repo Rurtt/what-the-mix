@@ -1,3 +1,4 @@
+import { discoveryScope } from "./scope";
 import { sql } from "drizzle-orm";
 import { rows, type Db } from "../db/client";
 type Item = {
@@ -8,10 +9,12 @@ type Item = {
   depth: number;
 };
 export async function minted(db: Db, id: number) {
+  const scope = discoveryScope();
+  if (!scope && process.env.NODE_ENV === "production") return undefined;
   return (
     await rows<Item>(
       db,
-      sql`select e.name,e.emoji,a.name a,b.name b,e.depth from elements e join recipes r on r.id=e.discovery_recipe_id join elements a on a.id=r.a_id join elements b on b.id=r.b_id where e.token_id=${id}`,
+      sql`select e.name,e.emoji,a.name a,b.name b,e.depth from elements e join recipes r on r.id=e.discovery_recipe_id join elements a on a.id=r.a_id join elements b on b.id=r.b_id where ${scope ? sql`exists(select 1 from mint_jobs j where j.element_id=e.id and j.scope=${scope} and j.status='done' and j.token_id=${id})` : sql`e.token_id=${id}`}`,
     )
   )[0];
 }
@@ -29,7 +32,7 @@ export function svg(e: Pick<Item, "name" | "emoji">) {
 export function metadata(e: Item, url: string, id: number) {
   return {
     name: e.name,
-    description: "First discovery on KUB Testnet",
+    description: "First discovery on KUB Mainnet",
     image: new URL("/api/nft/" + id + "/image", url).href,
     attributes: [
       { trait_type: "Recipe", value: e.a + " + " + e.b },

@@ -1,6 +1,7 @@
 import {
-  createPublicClient,
-  http,
+  parseEventLogs,
+  type Address,
+  type Hex,
   encodeFunctionData,
   keccak256,
   isAddress,
@@ -12,14 +13,45 @@ import { discoveryAbi as abi } from "./discoveryAbi";
 import { processMintQueue, type MintArgs, type ChainClient } from "./mintQueue";
 import type { HolderReader } from "../combine/rewards";
 import type { Db } from "../db/client";
-const client = createPublicClient({
-  chain: kub,
-  transport: http(undefined, { timeout: 4000, retryCount: 0 }),
-});
+import { rpc as client } from "./rpc";
+import { discoveryScope, selectedMint } from "./scope";
+export async function verifyDiscovery(
+  hash: Hex,
+  key: Hex,
+  token: bigint,
+  to: Address,
+) {
+  const target = await contract();
+  const [receipt, id, owner] = await Promise.all([
+    client.getTransactionReceipt({ hash }),
+    client.readContract({
+      ...target,
+      functionName: "tokenOfItem",
+      args: [key],
+    }),
+    client.readContract({ ...target, functionName: "ownerOf", args: [token] }),
+  ]);
+  const event = parseEventLogs({
+    abi,
+    eventName: "Discovered",
+    logs: receipt.logs,
+  }).find(
+    (e) =>
+      e.address.toLowerCase() === target.address.toLowerCase() &&
+      e.args.tokenId === token &&
+      e.args.itemKey === key &&
+      e.args.discoverer.toLowerCase() === to.toLowerCase(),
+  );
+  if (!event || receipt.status !== "success" || id !== token)
+    throw Error("Discovery mismatch");
+  return owner.toLowerCase();
+}
 async function contract() {
   const address = process.env.DISCOVERY_CONTRACT_ADDRESS;
   if (!address || !isAddress(address) || (await client.getChainId()) !== kub.id)
-    throw Error("Testnet unavailable");
+    throw Error("Mainnet unavailable");
+  if (!(await client.getCode({ address })))
+    throw Error("Missing discovery code");
   return { address, abi };
 }
 export const holders: HolderReader = async (ids) => {
@@ -46,6 +78,21 @@ async function connect(): Promise<ChainClient> {
   const account = privateKeyToAccount(
     process.env.MINTER_PRIVATE_KEY as `0x${string}`,
   );
+  const role = await client.readContract({
+    ...target,
+    functionName: "MINTER_ROLE",
+  });
+  if (
+    !(await client.readContract({
+      ...target,
+      functionName: "hasRole",
+      args: [role, account.address],
+    }))
+  )
+    throw Error("Not minter");
+  const scope = discoveryScope(),
+    selected = selectedMint();
+  if (!scope || !selected) throw Error("Mint disabled");
   const data = (a: MintArgs) =>
     encodeFunctionData({
       abi,
@@ -56,6 +103,11 @@ async function connect(): Promise<ChainClient> {
     gasPrice = 0n,
     nonce = 0;
   return {
+    scope,
+    selected,
+    async verify(hash, key, token, to) {
+      await verifyDiscovery(hash, key, token, to);
+    },
     tokenOfItem: (key) =>
       client.readContract({
         ...target,
@@ -90,7 +142,7 @@ async function connect(): Promise<ChainClient> {
         to: target.address,
         data: data(args),
       });
-      return { rawTx, hash: keccak256(rawTx) };
+      return { rawTx, nonce, hash: keccak256(rawTx) };
     },
     async broadcast(rawTx) {
       try {
@@ -110,11 +162,7 @@ async function connect(): Promise<ChainClient> {
   };
 }
 export async function advance(db: Db) {
-  if (
-    process.env.ENABLE_TESTNET_MINT !== "true" ||
-    !process.env.MINTER_PRIVATE_KEY
-  )
-    return;
+  if (!selectedMint() || !process.env.MINTER_PRIVATE_KEY) return;
   try {
     await processMintQueue(db, await connect(), new Date());
   } catch {

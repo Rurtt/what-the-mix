@@ -15,6 +15,13 @@
       "when": 1797255075264,
       "tag": "0001_fixed_proteus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797309790147,
+      "tag": "0002_kub_mainnet",
+      "breakpoints": true
     }
   ]
 }

@@ -83,3 +83,11 @@ test("five reverts stop", async () => {
     await processMintQueue(db, chain, now, { daily: 100n, reserve: 0n });
   expect(await job()).toMatchObject({ status: "failed", attempts: 5 });
 });
+
+test("mainnet cannot sign unscoped jobs", async () => {
+  await processMintQueue(db, { ...chain, scope: "96:0xabc" }, now, {
+    daily: 100n,
+    reserve: 0n,
+  });
+  expect(chain.signMint).not.toHaveBeenCalled();
+});
