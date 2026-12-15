@@ -120,3 +120,10 @@ test("sent guest job still recovers", async () => {
   await run(tomorrow);
   expect(await job()).toMatchObject({ status: "done", token_id: 8 });
 });
+test("mint status reports a guest's queued job as held", async () => {
+  await guest();
+  const id = (await job()).element_id;
+  expect(await getMintStatus(db, id)).toMatchObject({ status: "held" });
+  await db.execute(sql`update players set account_kind='google' where id=1`);
+  expect(await getMintStatus(db, id)).toMatchObject({ status: "queued" });
+});

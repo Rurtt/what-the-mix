@@ -3,6 +3,7 @@ import { cues } from "../audio/playback";
 import { loadSeen, newsLine, saveSeen } from "./news";
 import { preference, savePreference } from "./preferences";
 import { profile, fuse, saveShowName, type Me } from "./api";
+import { claimWithGoogle } from "./claim";
 import {
   getGuestSigner,
   login,
@@ -89,41 +90,34 @@ export function useGame() {
     }
   }
   const [claiming, setClaiming] = useState(false);
-  const claimAttempt = useRef(0);
   /** Sign in with Google. A guest session is swapped onto the Google wallet; otherwise a normal Google login. */
   async function claim() {
     if (claiming) return;
-    const id = ++claimAttempt.current;
     setClaiming(true);
     setError("");
-    const timer = setTimeout(() => {
-      if (id !== claimAttempt.current) return;
-      ++claimAttempt.current;
-      setClaiming(false);
-      setError("Google timed out. Guest play continues.");
-    }, 12000);
     try {
-      const { getWeb3AuthSigner } = await import("../auth/web3authSigner");
-      const signer = await getWeb3AuthSigner();
-      if (id !== claimAttempt.current) return;
-      if (me?.accountKind === "guest") {
-        const r = await linkGoogle(signer);
-        // The guest wallet has no row after a swap; the next "Play now" makes a fresh guest.
-        if (r.linked)
-          try {
-            localStorage.removeItem("guest_key");
-          } catch {}
-        else if (r.reason === "google_has_progress")
-          setError(GOOGLE_HAS_PROGRESS);
-      } else await login(signer);
+      const outcome = await claimWithGoogle({
+        getSigner: async () =>
+          (await import("../auth/web3authSigner")).getWeb3AuthSigner(),
+        link: linkGoogle,
+        login,
+        isGuest: () => me?.accountKind === "guest",
+        timeoutMs: 12000,
+      });
+      if (outcome === "timeout")
+        return setError("Google timed out. Guest play continues.");
+      if (outcome === "failed")
+        return setError("Google unavailable. Guest play continues.");
+      // The guest wallet has no row after a swap; the next "Play now" makes a fresh guest.
+      if (outcome === "linked")
+        try {
+          localStorage.removeItem("guest_key");
+        } catch {}
+      if (outcome === "google_has_progress") setError(GOOGLE_HAS_PROGRESS);
       savePreference("playing", "1");
       await refresh();
-    } catch {
-      if (id === claimAttempt.current)
-        setError("Google unavailable. Guest play continues.");
     } finally {
-      clearTimeout(timer);
-      if (id === claimAttempt.current) setClaiming(false);
+      setClaiming(false);
     }
   }
   async function combine(a: number, b: number) {

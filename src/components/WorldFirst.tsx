@@ -22,7 +22,7 @@ export function Mint({ id, name }: { id: number; name: string }) {
         result?.status !== "failed" &&
         result?.enabled !== false
       )
-        t = setTimeout(poll, result ? 12000 : 60000);
+        t = setTimeout(poll, result && result.status !== "held" ? 12000 : 60000);
     }
     void poll();
     return () => {
@@ -51,6 +51,8 @@ export function Mint({ id, name }: { id: number; name: string }) {
         "Mint failed"
       ) : job.status === "inactive" ? (
         "Minting off"
+      ) : job.status === "held" ? (
+        "Sign in with Google to claim"
       ) : (
         "Queued"
       )}

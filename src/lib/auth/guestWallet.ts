@@ -52,6 +52,7 @@ export async function linkGoogle(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...body, idToken: signer.idToken }),
   });
+  if (response.status === 409) throw Error("Link conflict");
   if (!response.ok) throw Error("Link failed");
   return response.json();
 }

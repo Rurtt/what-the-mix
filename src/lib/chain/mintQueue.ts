@@ -32,8 +32,16 @@ export async function getMintStatus(db: Db, id: number, scope?: string | null) {
   if (!j) return null;
   if (scope !== undefined && (!scope || j.scope !== scope))
     return { status: "inactive" };
+  const held =
+    j.status === "queued" &&
+    !(
+      await rows(
+        db,
+        sql`select 1 from players where wallet=${j.to_wallet} and account_kind='google'`,
+      )
+    ).length;
   return {
-    status: j.status,
+    status: held ? "held" : j.status,
     txHash: j.tx_hash ?? undefined,
     tokenId: j.token_id ?? undefined,
   };
