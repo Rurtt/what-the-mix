@@ -24,7 +24,7 @@ test("guest auth, invalid body, balance", async () => {
   expect((await request({ aId: "x" })).status).toBe(400);
   const r = await request({ aId: 1, bId: 2 });
   expect(r.status).toBe(200);
-  expect(await r.json()).toMatchObject({ ok: true, freeLeft: 29, pack: 0 });
+  expect(await r.json()).toMatchObject({ ok: true, freeLeft: 14, pack: 0 });
 });
 test("failures", () =>
   expect(statusFor).toEqual({

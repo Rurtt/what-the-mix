@@ -6,8 +6,8 @@ export function QuotaBar({ me, open }: { me: Me | null; open: () => void }) {
     <>
       <span className="quota" title="Free combines today">
         <Zap fill="currentColor" size={17} />
-        {me?.freeLeft ?? GAME.FREE_PER_DAY}
-        <span>/{GAME.FREE_PER_DAY}</span>
+        {me?.freeLeft ?? GAME.FREE_GUEST}
+        <span>/{GAME.FREE_GUEST}</span>
       </span>
       <button className="pack" onClick={open} disabled={!me}>
         <PackageOpen size={17} /> Pack {me?.paid || me?.pack || 0}

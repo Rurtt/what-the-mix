@@ -18,7 +18,7 @@ export async function demoSpend() {
     sql`insert into player_elements(player_id,element_id) values(1,12)`,
   );
   await db.execute(
-    sql`insert into daily_usage(player_id,day,free_used) values(1,'2026-12-14',${GAME.FREE_PER_DAY})`,
+    sql`insert into daily_usage(player_id,day,free_used) values(1,'2026-12-14',${GAME.FREE_GUEST})`,
   );
   await getDailyIngredient(db, now, () => 0);
   const result = await combine(

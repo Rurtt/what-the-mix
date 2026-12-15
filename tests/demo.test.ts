@@ -12,7 +12,7 @@ test("401 from provider refunds, prepared recipes still work", async () => {
     async () => new Response(null, { status: 401 }),
   );
   expect(await play(1, 2, 1, bad)).toMatchObject({ code: "FIZZLED" });
-  expect((await getBalance(db, 1, now)).freeLeft).toBe(30);
+  expect((await getBalance(db, 1, now)).freeLeft).toBe(15);
   await seedDatabase(db);
   expect(await play(1, 2, 1, bad)).toMatchObject({
     ok: true,

@@ -3,6 +3,9 @@ import { GAME } from "@/config/game";
 import { bangkokDay } from "../time";
 import { rows, type Db, type Tx } from "../db/client";
 import { reservations } from "../db/schema";
+export type AccountKind = "guest" | "google";
+const freeLimit = (player: SQL) =>
+  sql`(select case when account_kind='google' then ${GAME.FREE_GOOGLE}::int else ${GAME.FREE_GUEST}::int end from players where id=${player})`;
 export type Reservation = {
   id: string;
   source: "free" | "pack" | "paid";
@@ -62,7 +65,7 @@ export async function reserveCombine(
       ? []
       : await rows(
           tx,
-          sql`insert into daily_usage(player_id,day,free_used) values(${id},${day},1) on conflict(player_id,day) do update set free_used=daily_usage.free_used+1 where daily_usage.free_used<${GAME.FREE_PER_DAY} returning player_id`,
+          sql`insert into daily_usage(player_id,day,free_used) values(${id},${day},1) on conflict(player_id,day) do update set free_used=daily_usage.free_used+1 where daily_usage.free_used<${freeLimit(sql`${id}`)} returning player_id`,
         );
     if (
       !free.length &&
@@ -98,9 +101,9 @@ export async function reserveCombine(
 export async function getBalance(db: Db, id: number, now: Date) {
   await recoverExpired(db, id, now);
   return (
-    await rows<{ freeLeft: number; pack: number }>(
+    await rows<{ freeLeft: number; pack: number; accountKind: AccountKind }>(
       db,
-      sql`select ${GAME.FREE_PER_DAY}::int-coalesce(d.free_used,0) as "freeLeft",pack_balance as pack from players p left join daily_usage d on d.player_id=p.id and d.day=${bangkokDay(now)} where p.id=${id}`,
+      sql`select greatest(0,${freeLimit(sql`p.id`)}-coalesce(d.free_used,0))::int as "freeLeft",pack_balance as pack,account_kind as "accountKind" from players p left join daily_usage d on d.player_id=p.id and d.day=${bangkokDay(now)} where p.id=${id}`,
     )
   )[0];
 }

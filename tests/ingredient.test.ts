@@ -77,7 +77,7 @@ test("free repeat and expired loan rejection, permanent result survives", async 
     { code: "NOT_OWNED" },
   );
   expect(await owns(93)).toBe(1);
-  expect((await getBalance(db, 1, now)).freeLeft).toBe(29);
+  expect((await getBalance(db, 1, now)).freeLeft).toBe(14);
   expect(await db.select().from(splits)).toHaveLength(0);
 });
 test("midnight does not move pack charges or refunds", async () => {
@@ -110,5 +110,5 @@ test("midnight does not move pack charges or refunds", async () => {
     undefined,
     () => time,
   );
-  expect(await getBalance(db, 1, tomorrow)).toEqual({ freeLeft: 30, pack: 1 });
+  expect(await getBalance(db, 1, tomorrow)).toEqual({ freeLeft: 15, pack: 1, accountKind: "guest" });
 });

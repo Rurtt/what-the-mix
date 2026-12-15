@@ -31,8 +31,12 @@ export const players = table(
     badge_id: int(),
     rate_second: bigint({ mode: "number" }),
     rate_count: count(),
+    account_kind: text().notNull().default("guest"),
   },
-  (t) => [check("pack_balance_ok", sql`${t.pack_balance}>=0`)],
+  (t) => [
+    check("pack_balance_ok", sql`${t.pack_balance}>=0`),
+    check("account_kind_ok", sql`${t.account_kind} in ('guest','google')`),
+  ],
 );
 const player = () =>
   int()

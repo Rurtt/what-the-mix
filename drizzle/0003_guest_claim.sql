@@ -1,0 +1,2 @@
+ALTER TABLE "players" ADD COLUMN "account_kind" text DEFAULT 'guest' NOT NULL;--> statement-breakpoint
+ALTER TABLE "players" ADD CONSTRAINT "account_kind_ok" CHECK ("players"."account_kind" in ('guest','google'));

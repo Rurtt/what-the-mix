@@ -45,17 +45,17 @@
 **Interfaces:**
 - Produces: `players.account_kind: 'guest' | 'google'`; `GAME.FREE_GUEST = 15`, `GAME.FREE_GOOGLE = 25`; `getBalance` returns `{ freeLeft: number; pack: number; accountKind: 'guest' | 'google' }`.
 
-- [ ] **Step 1: Write failing tests** in `tests/quota.test.ts`:
+- [x] **Step 1: Write failing tests** in `tests/quota.test.ts`:
   - `guest stops at 15 free combines`: 15 `reserveCombine` calls succeed, the 16th returns `null`.
   - `google stops at 25 free combines`: set `account_kind='google'`, 25 succeed, the 26th returns `null`.
   - `freeLeft never negative`: insert `daily_usage.free_used = 20` for a guest, `getBalance(...).freeLeft === 0`.
   - `balance reports account kind`: `getBalance(...).accountKind === 'guest'`.
   - In `tests/schema.test.ts`: inserting `account_kind='admin'` throws.
-- [ ] **Step 2: Run** `npx vitest run tests/quota.test.ts tests/schema.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Add `account_kind: text().notNull().default("guest")` with check `account_kind in ('guest','google')`. In quota SQL pick the limit with `case when p.account_kind='google' then 25 else 15 end` from the constants (the free reservation needs a join or subquery on `players`). Clamp with `greatest(0, ...)`. Replace every `GAME.FREE_PER_DAY` use (`grep -rn FREE_PER_DAY src tests`).
-- [ ] **Step 4: Run** `npx vitest run tests/quota.test.ts tests/schema.test.ts` and `npm run typecheck`. Expected: PASS.
-- [ ] **Step 5: Generate migration** with `npm run db:generate` and no Neon URL set. Check that the SQL only adds the column and check.
-- [ ] **Step 6: Commit** `feat: split free quota by account kind` (schema, config, quota, QuotaBar, tests, `drizzle/0002_*` and `drizzle/meta`).
+- [x] **Step 2: Run** `npx vitest run tests/quota.test.ts tests/schema.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** Add `account_kind: text().notNull().default("guest")` with check `account_kind in ('guest','google')`. In quota SQL pick the limit with `case when p.account_kind='google' then 25 else 15 end` from the constants (the free reservation needs a join or subquery on `players`). Clamp with `greatest(0, ...)`. Replace every `GAME.FREE_PER_DAY` use (`grep -rn FREE_PER_DAY src tests`).
+- [x] **Step 4: Run** `npx vitest run tests/quota.test.ts tests/schema.test.ts` and `npm run typecheck`. Expected: PASS.
+- [x] **Step 5: Generate migration** with `npm run db:generate` and no Neon URL set. Check that the SQL only adds the column and check.
+- [x] **Step 6: Commit** `feat: split free quota by account kind` (schema, config, quota, QuotaBar, tests, `drizzle/0002_*` and `drizzle/meta`).
 
 ### Task 2: verify Web3Auth idToken
 

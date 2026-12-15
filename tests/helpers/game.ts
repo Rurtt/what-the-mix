@@ -2,6 +2,7 @@ import { beforeAll, beforeEach } from "vitest";
 import { createTestDb } from "./db";
 import { starters, type Db } from "@/lib/db/client";
 import { sql } from "drizzle-orm";
+import { GAME } from "@/config/game";
 export let db: Db;
 export const now = new Date("2026-12-14T16:59:59Z"),
   tomorrow = new Date(+now + 1000),
@@ -23,7 +24,7 @@ beforeEach(async () => {
 });
 export async function balance(left = 0, pack = 1) {
   await db.execute(
-    sql`insert into daily_usage(player_id,day,free_used) values(1,'2026-12-14',${30 - left})`,
+    sql`insert into daily_usage(player_id,day,free_used) values(1,'2026-12-14',${GAME.FREE_GUEST - left})`,
   );
   await db.execute(sql`update players set pack_balance=${pack} where id=1`);
 }

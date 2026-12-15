@@ -1,6 +1,7 @@
 export const APP_NAME = "WHAT THE MIX?!";
 export const GAME = {
-  FREE_PER_DAY: 30,
+  FREE_GUEST: 15,
+  FREE_GOOGLE: 25,
   PACK_SIZE: 100,
   PACK_PRICE_THB: 20,
   INPUT_SHARE_SATANG: 1,

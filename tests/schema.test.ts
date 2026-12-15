@@ -18,3 +18,16 @@ test("unique ordered pair", async () => {
     sql`select expires_at, source, day from combine_reservations where status='pending'`,
   );
 });
+test("account kind is guest or google", async () => {
+  const db = await createTestDb();
+  await db.execute(sql`insert into players(wallet,handle) values('g','G')`);
+  expect(
+    (await db.execute(sql`select account_kind from players where wallet='g'`))
+      .rows[0],
+  ).toEqual({ account_kind: "guest" });
+  await expect(
+    db.execute(
+      sql`insert into players(wallet,handle,account_kind) values('x','X','admin')`,
+    ),
+  ).rejects.toThrow();
+});

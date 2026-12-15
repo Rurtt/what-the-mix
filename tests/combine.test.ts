@@ -29,7 +29,7 @@ test.each([1, 2])("race against player %i", async (id) => {
   expect(results.filter((r) => r.ok && r.worldFirst)).toHaveLength(1);
   expect(results.filter((r) => r.ok && r.charged)).toHaveLength(id);
   expect(await db.select().from(jobs)).toHaveLength(1);
-  expect((await getBalance(db, 1, now)).freeLeft).toBe(29);
+  expect((await getBalance(db, 1, now)).freeLeft).toBe(14);
 });
 test("failed and inaccessible inputs cost nothing", async () => {
   expect(await play(99)).toMatchObject({ code: "NOT_OWNED" });
@@ -39,7 +39,7 @@ test("failed and inaccessible inputs cost nothing", async () => {
     }),
   ).toMatchObject({ code: "FIZZLED" });
   expect(await db.select().from(recipes)).toHaveLength(0);
-  expect((await getBalance(db, 1, now)).freeLeft).toBe(30);
+  expect((await getBalance(db, 1, now)).freeLeft).toBe(15);
 });
 test("starter alias never wins", async () => {
   expect(
@@ -73,7 +73,7 @@ test("seed remains claimable under AI cap", async () => {
     expect(await play(r.element.id, r.element.id)).toMatchObject({
       code: "AI_BUSY",
     });
-    expect((await getBalance(db, 1, now)).freeLeft).toBe(29);
+    expect((await getBalance(db, 1, now)).freeLeft).toBe(14);
   }
 });
 test("expiry prevents late side effects", async () => {
@@ -104,7 +104,7 @@ test("lost acknowledgement after commit cannot produce a false refund notice", a
       worldFirst: true,
       charged: true,
     });
-    expect((await getBalance(db, 1, now)).freeLeft).toBe(29);
+    expect((await getBalance(db, 1, now)).freeLeft).toBe(14);
     expect(await play()).toMatchObject({ charged: false });
   } finally {
     spy.mockRestore();
