@@ -43,7 +43,13 @@ Four failures before client change (lazy success, double rejection, exhausted re
 
 ## Task 3 · Evaluate for demo
 
-- [ ] Add a local-only comparison script `scripts/review-recipes.ts` with injected `createInventor`, no database imports and no writes to recipes. Default to fixtures. Live mode must be explicit. Store baseline prompt from Task 1 SHA and compare with candidate using identical provider/model settings. Never print credentials. Bound the comparison to 24 primary calls and at most 24 retries total, no automatic warm-up. A local comparison does not debit app DB counters. Record external usage separately.
+- [x] Add a local-only comparison script `scripts/review-recipes.ts` with injected `createInventor`, no database imports and no writes to recipes. Default to fixtures. Live mode must be explicit. Store baseline prompt from Task 1 SHA and compare with candidate using identical provider/model settings. Never print credentials. Bound the comparison to 24 primary calls and at most 24 retries total, no automatic warm-up. A local comparison does not debit app DB counters. Record external usage separately.
 - [ ] Use held-out pairs: Rain + Rain, Mirror + Mirror, Clock + Clock, Cloud + Cloud, Volcano + Volcano, Cat + Keyboard, Ghost + Elevator, Bread + Fire, Fish + Bicycle, Robot + Vacation, Snow + Sun, Moon + Cheese. Replace overlaps if any entered the actual prompt. Record anonymized A/B outputs, errors, elapsed time and reviewer scores. Do not infer human scores from tests.
 - [ ] Apply spec thresholds. If the candidate loses, keep baseline and record why. Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`. Run `node scripts/sandbox-check.mjs` against the local app with mocked traffic. Confirm one free guest mix, one repeat and one refund at 390 and 1440 px.
 - [ ] Record SHA, sample results, failed cases and next blocker in the handoff. No live provider test means quality remains unverified. Commit only reviewed code, tests and safe evidence. Return to event Step 3.
+
+### Task 3 local evidence
+
+- [x] [Blind fixture report](recipe-fixture.json) covers all 12 held-out pairs. 24 primary requests, 12 retries, zero external calls, zero final errors. Deliberately synthetic Mega Rain and Fixture test rejection only. Timing is local. Separate all-invalid test stops at 48 attempts and keeps 12 failed rows. Baseline prompt matches 74fb2b2.
+- [x] 183 app tests, typecheck, lint and production build passed. Edge sandbox passed at 390, 1440 and 1920 px including guest 15 → 14, failed mix 14, repeat 14 and held mint after reload.
+- [ ] Live quality gate remains open. In an isolated shell with approved AI settings only, run `npx tsx scripts/review-recipes.ts --live > review.json 2> key.txt`. Keep key separate until scoring. Count failures against 12. Require ≥10 clear links, ≥4 surprises, more than baseline, zero unsafe and zero size-only results. Retain baseline if candidate loses. No reviewer scores yet.

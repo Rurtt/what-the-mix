@@ -54,6 +54,7 @@ try {
     let mintJob;
     let showName = false;
     let nameSave;
+    let freeLeft = 15;
     let calls = 0,
       fail = false,
       full = false,
@@ -70,7 +71,8 @@ try {
       creditedToday: 2,
       bonus: 10,
       wallet: "0xDemo",
-      freeLeft: 30 - calls,
+      accountKind: mintJob && mintJob.status !== "held" ? "google" : "guest",
+      freeLeft,
       pack: 0,
       book: full
         ? items.filter((i) => i.id !== 9)
@@ -104,13 +106,20 @@ try {
         return reply({ items: [], totals: { players: 0, items: 0, nfts: 0 } });
       if (endpoint === "/api/combine") {
         calls++;
+        if (calls === 1 || calls === 3) {
+          const { aId, bId } = route.request().postDataJSON();
+          assert.deepEqual([aId, bId].sort(), [1, 2]);
+        }
+        const charged = calls === 1 || first;
+        if (!fail && charged) freeLeft--;
         if (fail)
-          return reply({ ok: false, code: "FIZZLED", freeLeft: 28, pack: 0 });
+          return reply({ ok: false, code: "FIZZLED", freeLeft, pack: 0 });
         return reply({
           ok: true,
+          charged,
           element: items[4],
           worldFirst: first,
-          freeLeft: 30 - calls,
+          freeLeft,
           pack: 0,
         });
       }
@@ -227,13 +236,16 @@ try {
     await chip("Steam").waitFor();
     assert.equal(await pieces.count(), 3);
     assert.deepEqual(await chip("Stone").boundingBox(), stone);
+    const quota = () => page.locator(".quota").innerText();
     assert.equal(calls, 1);
+    assert.match(await quota(), /^14\s*\/15/);
     fail = true;
     await press(chip("Spark"));
     await press(chip("Steam"));
     await page.getByRole("alert").waitFor();
     assert.equal(await pieces.count(), 3);
     assert.equal(calls, 2);
+    assert.match(await quota(), /^14\s*\/15/, "refund");
     fail = false;
     full = true;
     await board.click({ position: { x: 8, y: 10 } });
@@ -254,6 +266,7 @@ try {
       .click();
     assert.equal(await pieces.count(), 0);
     assert.equal(calls, 3);
+    assert.match(await quota(), /^14\s*\/15/, "free repeat");
     await page.getByRole("searchbox").fill("lava");
     assert.equal(await page.locator("aside .tile").count(), 2);
     await page.getByRole("searchbox").fill("");
@@ -331,6 +344,9 @@ try {
       assert.equal(await pieces.count(), 1);
       assert.equal(calls, before + 1);
     }
+    mintJob = { status: "held", enabled: false };
+    await page.reload();
+    await checkMint(".tools .mint", "Steam · Sign in with Google to claim");
     uses = [{ id: 16, name: "Lava Cat", emoji: "😼", count: 14 }];
     mintJob = { status: "queued", enabled: false };
     await page.reload();

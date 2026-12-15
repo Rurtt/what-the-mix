@@ -1,0 +1,403 @@
+{
+  "mode": "fixture",
+  "rows": [
+    {
+      "pair": "Rain + Rain",
+      "A": {
+        "result": {
+          "name": "Mega Rain",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 103,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 19,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Mirror + Mirror",
+      "A": {
+        "result": {
+          "name": "Mega Mirror",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Clock + Clock",
+      "A": {
+        "result": {
+          "name": "Mega Clock",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 2,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Cloud + Cloud",
+      "A": {
+        "result": {
+          "name": "Mega Cloud",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Volcano + Volcano",
+      "A": {
+        "result": {
+          "name": "Mega Volcano",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Cat + Keyboard",
+      "A": {
+        "result": {
+          "name": "Mega Cat",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 0,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Ghost + Elevator",
+      "A": {
+        "result": {
+          "name": "Mega Ghost",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Bread + Fire",
+      "A": {
+        "result": {
+          "name": "Mega Bread",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 0,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Fish + Bicycle",
+      "A": {
+        "result": {
+          "name": "Mega Fish",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 0,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Robot + Vacation",
+      "A": {
+        "result": {
+          "name": "Mega Robot",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 0,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Snow + Sun",
+      "A": {
+        "result": {
+          "name": "Mega Snow",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 0,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    },
+    {
+      "pair": "Moon + Cheese",
+      "A": {
+        "result": {
+          "name": "Mega Moon",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 0,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      },
+      "B": {
+        "result": {
+          "name": "Fixture",
+          "emoji": "🧪"
+        },
+        "error": null,
+        "ms": 1,
+        "scores": {
+          "clear": null,
+          "surprising": null,
+          "remix": null,
+          "unsafe": null,
+          "modifierOnly": null
+        }
+      }
+    }
+  ],
+  "primary": 24,
+  "retries": 12
+}
