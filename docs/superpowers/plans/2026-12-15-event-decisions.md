@@ -177,3 +177,8 @@ Pong requested immediate handoff due to usage limits. Time critical. Use ONLY C:
 - [x] Pong approved ONE Steam mint, cap 0.005 tKUB. Sent once via advance(db) with process-only env (budget 5e15 wei, reserve 1e17 wei). [Tx](https://testnet.kubscan.com/tx/0xb733c1b8119f3267071beb15d80f79c416d2a7d7d6dbbeaa44a28869a5590d41) success block 37442728, gas 104162, fee 0.00312486 tKUB.
 - [x] Verified Transfer mint and Discovered events (tokenId 1, itemName Steam, parents fire and water). ownerOf(1)=0xa1E5…892f. tokenURI(1)=https://what-the-mix-testnet.vercel.app/api/nft/1 returns Steam JSON; image endpoint HTTP 200 image/svg+xml. Job row done, token_id 1. Testnet evidence only: never submit these hashes.
 - [ ] Next: Mainnet (96) setup with NEW signer, separate DB, production auth and build, Discovery deploy on 96, one real gameplay mint, then KUB Store developer link and event form. Separate approval for every deploy, migration, push, transaction and submission. Bonuses skipped.
+
+### 15 Dec 2026 16:20 · Claude Code · Mainnet signer created, awaiting funding
+
+- [x] Pong approved new local Mainnet signer only. Address 0xCF61F10244B1972FC21ABbEF66bCc6e4C0602609, key in ignored .env.mainnet.local (chain 96, mint flags false). Never export to Vercel. Mainnet gas 30 gwei: Discovery deploy ≈0.045 KUB, one mint ≈0.004 KUB.
+- [ ] Pong funds signer (~0.1 KUB) himself and creates new Neon DB + new Vercel project in dashboards, then shares non-secret names. Then: separate approvals for migration, Vercel deploy, Discovery deploy on 96 with https://<mainnet-host>/api/nft/, one gameplay mint. Entry editable until 17:40.
