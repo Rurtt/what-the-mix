@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import Image from "next/image";
 import { Feed } from "@/components/Feed";
 import { APP_NAME } from "@/config/game";
 import { origin } from "@/lib/auth/origin";
@@ -10,7 +11,9 @@ export default async function Live() {
     <main className="projector">
       <Feed live />
       <section>
-        <strong className="brand">{APP_NAME}</strong>
+        <strong className="brand">
+          <Image src="/logo.svg" alt={APP_NAME} width={260} height={120} />
+        </strong>
         <div
           aria-label="Game QR code"
           role="img"

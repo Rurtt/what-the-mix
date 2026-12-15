@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { Feed } from "@/components/Feed";
 import { Sound } from "@/components/Sound";
 import { APP_NAME } from "@/config/game";
@@ -14,10 +15,7 @@ export default function Page() {
     <main className="cabinet">
       <header>
         <strong className="brand">
-          <svg width="34" height="34" viewBox="0 0 32 32" fill="currentColor">
-            <path d="M4 4h9v4H8v5H4zm15 0h9v9h-4V8h-5zM4 19h4v5h5v4H4zm20 0h4v9h-9v-4h5zM14 9h4v4h4v6h-4v4h-4v-4h-4v-6h4z" />
-          </svg>
-          {APP_NAME}
+          <Image src="/logo.svg" alt={APP_NAME} width={87} height={40} priority />
         </strong>
         <QuotaBar
           me={game.me}

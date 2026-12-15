@@ -467,8 +467,9 @@ header .quota {
   }
 }
 @media (max-width: 360px) {
-  header:has(.googleSign) .brand svg {
-    display: none;
+  header:has(.googleSign) .brand img {
+    width: 61px;
+    height: 28px;
   }
 }
 .claimNft {
