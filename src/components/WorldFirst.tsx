@@ -1,3 +1,4 @@
+import { ItemIcon } from "@/components/ItemIcon";
 import { GoogleButton } from "./GoogleButton";
 import { kub, explorer } from "@/lib/chain/kub";
 import { Proof } from "./Proof";
@@ -102,20 +103,15 @@ export function WorldFirst({
               <b style={{ animationDelay: (i % 4) * 45 + "ms" }} />
             </i>
           ))}
-          <span>{item.emoji}</span>
+          <span>
+            <ItemIcon item={item} />
+          </span>
         </div>
         <h1>{item.name}</h1>
-        <p>
-          You are the first in the world to make this.
-          <br />
-          <strong>It’s yours.</strong>
-        </p>
-        <small>We’ll show you when other players mix with it.</small>
         {guest ? (
           <div className="claimNft">
             <small>
-              {google && "Sign in with Google to claim it. "}
-              Guest items can be lost if you clear this browser.
+              {google ? "Sign in to claim it." : "Saved on this device."}
             </small>
             {google && <GoogleButton onClick={claim} connecting={claiming} />}
           </div>

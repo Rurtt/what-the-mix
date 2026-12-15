@@ -224,6 +224,12 @@ try {
     await drag("Spark", 0.74, 0.78);
     assert.equal(await pieces.count(), 4, "four free placements");
     assert.equal(calls, 0);
+    for (const tile of [shelf("Stone"), chip("Stone")]) {
+      assert(
+        await tile.locator("svg[data-stone]").isVisible(),
+        "Stone icon visible",
+      );
+    }
     await shot("placing");
     const stone = await chip("Stone").boundingBox();
     await drag("Fire", 0.5, 0.9);
@@ -281,7 +287,9 @@ try {
     await press(shelf("Fire"));
     await press(shelf("Water"));
     await page.waitForSelector(".win");
-    await page.getByText("It’s yours.", { exact: true }).waitFor();
+    await page.locator(".win h2").filter({ hasText: "WORLD FIRST" }).waitFor();
+    assert.equal(await page.locator(".win p").count(), 0);
+    assert.equal(await page.locator(".win .claimNft").count(), 0);
     async function checkMint(selector, expected) {
       const label = page.locator(selector);
       await label.filter({ hasNotText: "Checking mint" }).waitFor();

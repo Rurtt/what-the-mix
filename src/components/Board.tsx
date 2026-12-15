@@ -1,3 +1,4 @@
+import { ItemIcon } from "@/components/ItemIcon";
 import {
   useEffect,
   useRef,
@@ -40,7 +41,9 @@ function position(p: Point) {
 function face(item: Item) {
   return (
     <>
-      <span aria-hidden>{item.emoji}</span>
+      <span aria-hidden>
+        <ItemIcon item={item} />
+      </span>
       <strong>{item.name}</strong>
     </>
   );
@@ -378,9 +381,13 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
           ))}
           {pending && (
             <div className="fusing" style={position(pending)} role="status">
-              <span>{pending.items[0].emoji}</span>
+              <span>
+                <ItemIcon item={pending.items[0]} />
+              </span>
               <Plus size={14} />
-              <span>{pending.items[1].emoji}</span>
+              <span>
+                <ItemIcon item={pending.items[1]} />
+              </span>
               <strong>Fusing…</strong>
             </div>
           )}

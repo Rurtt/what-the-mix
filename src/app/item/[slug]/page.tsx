@@ -1,3 +1,4 @@
+import { ItemIcon } from "@/components/ItemIcon";
 import { itemDetail } from "@/lib/item";
 import { itemUses } from "@/lib/uses";
 import Link from "next/link";
@@ -22,7 +23,9 @@ export default async function Item({
   const uses = await itemUses(db, item.id);
   return (
     <main className="detail">
-      <span>{item.emoji}</span>
+      <span>
+        <ItemIcon item={{ slug, emoji: item.emoji }} />
+      </span>
       <h1>{item.name}</h1>
       <p>
         {item.claim
