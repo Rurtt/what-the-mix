@@ -25,9 +25,11 @@ export default async function Item({
       <span>{item.emoji}</span>
       <h1>{item.name}</h1>
       <p>
-        {item.mine
-          ? "You discovered this"
-          : `Discovered by ${item.handle ?? "another player"}`}
+        {item.claim
+          ? "You discovered this. Sign in to claim the NFT."
+          : item.mine
+            ? "You discovered this"
+            : `Discovered by ${item.handle ?? "another player"}`}
       </p>
       <h2>{item.hidden ? daily?.name + " + ?" : item.a + " + " + item.b}</h2>
       <p>Crafted {item.craft_count} times</p>

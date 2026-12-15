@@ -15,7 +15,7 @@ export function getGuestSigner(): Signer {
     signMessage: (message) => user.signMessage({ message }),
   };
 }
-export async function login(signer: Signer) {
+async function signedNonce(signer: Signer) {
   const res = await fetch("/api/auth/nonce", { method: "POST" });
   if (!res.ok) throw Error("Login unavailable");
   const { nonce, origin } = await res.json();
@@ -23,10 +23,29 @@ export async function login(signer: Signer) {
   const signature = await signer.signMessage(
     loginMessage({ address, origin, nonce }),
   );
+  return { address, nonce, signature };
+}
+export async function login(signer: Signer & { idToken?: string }) {
+  const body = await signedNonce(signer);
   const response = await fetch("/api/auth/verify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ address, nonce, signature }),
+    body: JSON.stringify(
+      signer.idToken ? { ...body, idToken: signer.idToken } : body,
+    ),
   });
   if (!response.ok) throw Error("Signature rejected");
+}
+/** Moves the current guest's progress onto the Google wallet (swap only). */
+export async function linkGoogle(
+  signer: Signer & { idToken: string },
+): Promise<{ linked: boolean; reason?: "google_has_progress" }> {
+  const body = await signedNonce(signer);
+  const response = await fetch("/api/auth/link", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, idToken: signer.idToken }),
+  });
+  if (!response.ok) throw Error("Link failed");
+  return response.json();
 }

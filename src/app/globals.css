@@ -428,6 +428,21 @@ footer span,
 .google button {
   min-height: 44px;
 }
+.claim {
+  color: var(--neon);
+  white-space: nowrap;
+}
+.claimNft {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  text-align: center;
+}
+.claimNft button {
+  min-height: 44px;
+}
 .prize i {
   position: absolute;
   width: 1px;

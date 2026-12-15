@@ -6,7 +6,7 @@ import {
   type PointerEvent as PE,
 } from "react";
 import { Eraser, Trash2, Move, MousePointer2, Plus } from "lucide-react";
-import { START_ITEMS } from "@/config/game";
+import { GAME, START_ITEMS } from "@/config/game";
 import { makeSoundRecipe } from "@/lib/audio/recipe";
 import type { ElementView as Item } from "@/lib/combine/combine";
 import type { useGame } from "@/lib/client/useGame";
@@ -391,6 +391,18 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
         {me && (
           <div className="tools">
             {me.mint && <Mint key={me.mint.id} {...me.mint} />}
+            {me.accountKind === "guest" &&
+              me.freeLeft === 0 &&
+              process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID && (
+                <button
+                  className="claim"
+                  onClick={game.claim}
+                  disabled={game.claiming}
+                >
+                  Sign in with Google for {GAME.FREE_GOOGLE - GAME.FREE_GUEST}{" "}
+                  more today.
+                </button>
+              )}
             {selected && (
               <button
                 className="discard"
@@ -417,7 +429,15 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
             )}
           </div>
         )}
-        {win && <WorldFirst item={win} close={() => celebrate(undefined)} />}
+        {win && (
+          <WorldFirst
+            item={win}
+            close={() => celebrate(undefined)}
+            guest={me?.accountKind === "guest"}
+            claim={game.claim}
+            claiming={game.claiming}
+          />
+        )}
         <Toast message={error} />
       </div>
       <Book

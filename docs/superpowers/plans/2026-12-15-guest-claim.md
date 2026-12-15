@@ -147,10 +147,10 @@
 - Consumes: `/api/auth/verify` with optional `idToken`, `/api/auth/link` (Tasks 3, 4).
 - Produces: `getWeb3AuthSigner(): Promise<Signer & { idToken: string }>`. `login(signer: Signer & { idToken?: string })`. `linkGoogle(signer: Signer & { idToken: string }): Promise<{ linked: boolean; reason?: "google_has_progress" }>`. `useGame` exposes `claim(): Promise<void>`. It links when the current `me.accountKind === 'guest'`, else logs in. On `linked: true` it removes `localStorage.guest_key`. It then refreshes.
 
-- [ ] **Step 1: Write failing test** in `tests/google.test.ts`: `getWeb3AuthSigner result carries idToken from getAuthTokenInfo` (mock as the existing tests there do).
-- [ ] **Step 2: Run** `npx vitest run tests/google.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement signer and API.** After connect, `await wallet.getAuthTokenInfo()`. Throw if `idToken` is missing.
-- [ ] **Step 4: Implement copy** (exact strings):
+- [x] **Step 1: Write failing test** in `tests/google.test.ts`: `getWeb3AuthSigner result carries idToken from getAuthTokenInfo` (mock as the existing tests there do).
+- [x] **Step 2: Run** `npx vitest run tests/google.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement signer and API.** After connect, `await wallet.getAuthTokenInfo()`. Throw if `idToken` is missing.
+- [x] **Step 4: Implement copy** (exact strings):
   - LoginPanel Google hint: `Keep your items safe and get 25 free mixes a day.`
   - QuotaBar guest: `{freeLeft}/15` plus `Sign in with Google for 25`. Google: `{freeLeft}/25`.
   - Board, guest with `freeLeft === 0`: `Sign in with Google for 10 more today.`
@@ -158,8 +158,8 @@
   - Item page, guest discoverer: `You discovered this. Sign in to claim the NFT.`
   - On `google_has_progress`: `This Google account already has items. Your guest items stay with the guest on this browser.`
   - Delete `Separate wallet. Guest NFTs stay in your guest wallet.`
-- [ ] **Step 5: Run** `npm test`, `npm run typecheck`, `npm run lint`. Expected: all PASS.
-- [ ] **Step 6: Commit** `feat: nudge guests to claim with Google`.
+- [x] **Step 5: Run** `npm test`, `npm run typecheck`, `npm run lint`. Expected: all PASS.
+- [x] **Step 6: Commit** `feat: nudge guests to claim with Google`.
 
 ### Task 7: verify and hand off
 

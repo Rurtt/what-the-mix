@@ -24,11 +24,14 @@ export async function fromProvider(provider: Provider): Promise<Signer> {
   };
 }
 let connectionPromise: ReturnType<typeof connectWallet> | undefined;
-export function paymentProvider() {
+function connection() {
   return (connectionPromise ??= connectWallet().catch((error) => {
     connectionPromise = undefined;
     throw error;
   }));
+}
+export async function paymentProvider() {
+  return (await connection()).provider;
 }
 async function connectWallet() {
   const clientId = process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID;
@@ -62,9 +65,15 @@ async function connectWallet() {
       });
   const provider = connection?.ethereumProvider;
   if (!provider) throw Error("No EOA");
-  return provider;
+  return { provider, wallet };
 }
-export async function getWeb3AuthSigner(): Promise<Signer> {
-  const provider = await paymentProvider();
-  return fromProvider({ request: (args) => provider.request(args) });
+/** Google signer plus the Web3Auth idToken the server verifies to mark the account google. */
+export async function getWeb3AuthSigner(): Promise<Signer & { idToken: string }> {
+  const { provider, wallet } = await connection();
+  const signer = await fromProvider({
+    request: (args) => provider.request(args),
+  });
+  const { idToken } = await wallet.getAuthTokenInfo();
+  if (!idToken) throw Error("Missing Google token");
+  return { ...signer, idToken };
 }

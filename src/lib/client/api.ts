@@ -11,6 +11,7 @@ export type Me = {
   showName: boolean;
   wallet: string;
   freeLeft: number;
+  accountKind: "guest" | "google";
   badge?: { name: string; foil: boolean };
   checkout?: boolean;
   paid: number;

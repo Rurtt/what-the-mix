@@ -19,7 +19,12 @@ export default function Page() {
           </svg>
           {APP_NAME}
         </strong>
-        <QuotaBar me={game.me} open={() => show(true)} />
+        <QuotaBar
+          me={game.me}
+          open={() => show(true)}
+          claim={game.claim}
+          claiming={game.claiming}
+        />
         <Sound me={game.me} />
       </header>
       <div className="workspace">

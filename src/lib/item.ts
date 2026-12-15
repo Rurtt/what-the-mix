@@ -8,6 +8,8 @@ export type ItemDetail = {
   name: string;
   handle: string | null;
   mine: boolean;
+  /** The viewer discovered it as a guest: the NFT waits until they sign in with Google. */
+  claim: boolean;
   craft_count: number;
   a: string;
   b: string;
@@ -26,7 +28,8 @@ export async function itemDetail(
     db,
     sql`
     select e.id,e.emoji,e.name,${publicHandle} as handle,
-      e.discovered_by=${playerId} as mine,e.craft_count,a.name a,b.name b,
+      e.discovered_by=${playerId} as mine,
+      (e.discovered_by=${playerId} and players.account_kind='guest') as claim,e.craft_count,a.name a,b.name b,
       (e.discovery_day=${day} and ${dailyId} in (r.a_id,r.b_id) and s.recipe_id is null) hidden,
       j.tx_hash
     from elements e join players on players.id=e.discovered_by

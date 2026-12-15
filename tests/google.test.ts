@@ -31,3 +31,35 @@ test("reject different chain, verify EOA personal sign", async () => {
     fromProvider({ request: async () => "0x6545" }),
   ).rejects.toThrow();
 });
+test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () => {
+  const account = privateKeyToAccount(generatePrivateKey());
+  const getAuthTokenInfo = vi.fn(async () => ({ idToken: "id.token.jwt" }));
+  vi.doMock("@web3auth/modal", () => ({
+    WALLET_CONNECTORS: { AUTH: "auth" },
+    WEB3AUTH_NETWORK: { SAPPHIRE_MAINNET: "sapphire_mainnet" },
+    Web3Auth: class {
+      connected = true;
+      connection = {
+        ethereumProvider: {
+          request: async ({ method }: { method: string }) =>
+            method === "eth_chainId" ? "0x60" : [account.address],
+        },
+      };
+      init = async () => {};
+      getAuthTokenInfo = getAuthTokenInfo;
+    },
+  }));
+  vi.stubEnv("NEXT_PUBLIC_WEB3AUTH_CLIENT_ID", "client");
+  vi.stubGlobal("location", { origin: "http://127.0.0.1:3000" });
+  vi.resetModules();
+  const { getWeb3AuthSigner: fresh } = await import(
+    "@/lib/auth/web3authSigner"
+  );
+  const signer = await fresh();
+  expect(signer.address).toBe(account.address);
+  expect(signer.idToken).toBe("id.token.jwt");
+  expect(getAuthTokenInfo).toHaveBeenCalled();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.doUnmock("@web3auth/modal");
+});

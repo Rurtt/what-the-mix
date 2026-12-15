@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { test, expect, vi } from "vitest";
 import { db, now } from "./helpers/game";
 import { play, eligible } from "./helpers/play";
@@ -36,6 +37,14 @@ test("item page knows its discoverer", async () => {
   expect((await itemDetail(db, "steam", 2, "2026-12-14", 0))!.mine).toBe(false);
   expect((await itemDetail(db, "steam", 0, "2026-12-14", 0))!.mine).toBe(false);
   expect(await itemDetail(db, "nope", 1, "2026-12-14", 0)).toBeUndefined();
+});
+test("item page asks a guest discoverer to claim", async () => {
+  await play(1, 2, 1);
+  const detail = (id: number) => itemDetail(db, "steam", id, "2026-12-14", 0);
+  expect((await detail(1))!.claim).toBe(true);
+  expect((await detail(2))!.claim).toBe(false);
+  await db.execute(sql`update players set account_kind='google' where id=1`);
+  expect((await detail(1))!.claim).toBe(false);
 });
 test("daily discoveries follow the switch", async () => {
   await eligible();

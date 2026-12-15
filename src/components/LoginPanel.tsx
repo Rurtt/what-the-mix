@@ -54,7 +54,8 @@ export function LoginPanel({
             Continue with Google
           </button>
           <small>
-            {status || "Separate wallet. Guest NFTs stay in your guest wallet."}
+            {status ||
+              "Keep your items safe and get 25 free mixes a day."}
           </small>
         </div>
       )}

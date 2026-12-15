@@ -60,10 +60,17 @@ export function Mint({ id, name }: { id: number; name: string }) {
 export function WorldFirst({
   item,
   close,
+  guest,
+  claim,
+  claiming,
 }: {
   item: ElementView;
   close: () => void;
+  guest: boolean;
+  claim: () => void;
+  claiming: boolean;
 }) {
+  const google = !!process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID;
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -97,7 +104,21 @@ export function WorldFirst({
           <strong>It’s yours.</strong>
         </p>
         <small>We’ll show you when other players mix with it.</small>
-        <Mint id={item.id} name="KUB Mainnet" />
+        {guest ? (
+          <div className="claimNft">
+            <small>
+              {google && "Sign in with Google to claim it. "}
+              Guest items can be lost if you clear this browser.
+            </small>
+            {google && (
+              <button onClick={claim} disabled={claiming}>
+                {claiming ? "Connecting…" : "Continue with Google"}
+              </button>
+            )}
+          </div>
+        ) : (
+          <Mint id={item.id} name="KUB Mainnet" />
+        )}
         <button className="primary" onClick={close}>
           Keep playing
         </button>
