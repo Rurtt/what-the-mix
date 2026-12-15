@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import {
   SignJWT,
   createLocalJWKSet,
@@ -46,10 +46,7 @@ test("accepts matching wallet", async () => {
 });
 test("accepts matching wallet with lowercase address", async () => {
   expect(
-    await check(
-      await token(),
-      account.address.toLowerCase() as `0x${string}`,
-    ),
+    await check(await token(), account.address.toLowerCase() as `0x${string}`),
   ).toBe(true);
 });
 test("rejects wrong audience", async () => {
@@ -71,9 +68,9 @@ test("rejects missing wallets claim", async () => {
 });
 test("rejects token signed by another key", async () => {
   const stranger = await generateKeyPair("ES256");
-  expect(await check(await token(undefined, { key: stranger.privateKey }))).toBe(
-    false,
-  );
+  expect(
+    await check(await token(undefined, { key: stranger.privateKey })),
+  ).toBe(false);
 });
 test("rejects garbage string", async () => {
   expect(await check("not-a-jwt")).toBe(false);
@@ -85,4 +82,23 @@ test("rejects when no audience is configured", async () => {
       audience: "",
     }),
   ).toBe(false);
+});
+
+test("reports only safe failure categories for guest linking", async () => {
+  const report = vi.fn();
+  const verify = (jwt: string) =>
+    verifyGoogleToken(jwt, account.address, { jwks, audience: AUD, report });
+  expect(await verify(await token(undefined, { aud: "other-project" }))).toBe(
+    false,
+  );
+  expect(
+    await verify(await token({ wallets: [wallet(other.publicKey)] })),
+  ).toBe(false);
+  expect(await verify(await token({}))).toBe(false);
+  expect(await verify(await token())).toBe(true);
+  expect(report.mock.calls).toEqual([
+    ["audience"],
+    ["wallet-mismatch"],
+    ["wallets-missing"],
+  ]);
 });

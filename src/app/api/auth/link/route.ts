@@ -23,10 +23,16 @@ export async function POST(req: Request) {
   if (!parsed.success) return new Response(null, { status: 400 });
   const { idToken, ...login } = parsed.data;
   const address = login.address as `0x${string}`;
+  const report = (stage: string) => {
+    if (process.env.NODE_ENV === "development")
+      console.warn("[guest-link]", stage);
+  };
+  let stage = "guest-session";
   try {
     const guestId = await requirePlayer();
-    if (!(await verifyGoogleToken(idToken, address)))
+    if (!(await verifyGoogleToken(idToken, address, { report })))
       return new Response(null, { status: 401 });
+    stage = "wallet-signature-or-nonce";
     const result = await linkGuest(await getDb(), {
       ...login,
       address,
@@ -38,7 +44,10 @@ export async function POST(req: Request) {
     await setSession(result.playerId);
     return Response.json(result);
   } catch (e) {
-    if (e instanceof AuthError) return new Response(null, { status: 401 });
+    if (e instanceof AuthError) {
+      report(stage);
+      return new Response(null, { status: 401 });
+    }
     if (e instanceof LinkConflict) return new Response(null, { status: 409 });
     throw e;
   }

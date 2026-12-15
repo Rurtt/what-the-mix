@@ -75,3 +75,9 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 - [x] Reproduced early connectTo in Edge and delayed connector test. Wait for AUTH readiness, handle duplicate SDK promise rejection on popup close. Allow 90s for account selection. With localhost-only game fixtures, guest sign-in reached accounts.google.com, stayed open beyond 12s and reopened on retry. SDK still logs cancellation but no uncaught page error.
 - [x] 19 focused tests, typecheck, scoped lint. Edge sandbox passed at 390, 1440 and 1920. Header fits at 390. Tested Profile wallet and invite copy at 390 and 1440 with fixtures. White Google button and compact mobile header.
 - [ ] Pong to complete personal Google sign-in at http://localhost:3000 and reload. Confirm Google account, retained items and buyer address. No on-chain action, push or deployment.
+
+### 15 Dec 2026 · 14:43 Bangkok · Codex
+
+- [x] 808478c implements selected World First copy and local Stone icon. Guest prompt and Keep playing verified at 390 and 1440. Edge fixtures passed at 390, 1440 and 1920. No recipe or database edits.
+- [x] Previous guest attempt reached nonce 200 and link 401. Added development-only rejection categories, no credential or wallet values. 25 focused tests, typecheck and scoped lint passed. No verification rules relaxed.
+- [ ] Retry Google from same guest session on localhost:3000. Check server [guest-link] category before choosing any auth fix. Live account link and reload remain unverified.
