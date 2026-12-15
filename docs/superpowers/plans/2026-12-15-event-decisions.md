@@ -64,4 +64,6 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 ### Testnet database · 15 Dec 2026, 14:04 Bangkok · Codex
 
 - [x] Pong approved 0000 only. Verified what-the-mix-testnet (fancy-voice-90641376), default branch production (br-ancient-frog-biuptmm3), initially empty. Applied 0000 via direct endpoint. Pooled readback matched one Drizzle entry, timestamp and SHA-256 prefix 49d26c307035, 14 public tables, 15 foreign keys, 3 named indexes. Zero players, recipes and mint jobs. Legacy database untouched.
-- [ ] Next approval needed for 0001 only (players.show_name defaults false). 0002–0004 and seed still pending. No public deployment or chain action.
+- [x] 14:06 Bangkok. Pong authorized 0001 through 0004 on same Testnet project. Rechecked branch and 0000 first. Applied in order, verified each through pooled connection before proceeding.
+- [x] 0001 nickname privacy default false. 0002 orders, foils, mint scope, paid balance and badge. 0003 guest default and account constraint. 0004 referral tracking, unique invites, no self-invites and bonus spend. All five hashes and timestamps match local Drizzle files. 17 public tables. Zero players, recipes or mint jobs.
+- [ ] Starter seed pending. Old Neon untouched. No deployment, push or on-chain action.
