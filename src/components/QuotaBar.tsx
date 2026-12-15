@@ -19,6 +19,7 @@ export function QuotaBar({
         <Zap fill="currentColor" size={17} />
         {me?.freeLeft ?? GAME.FREE_GUEST}
         <span>/{google ? GAME.FREE_GOOGLE : GAME.FREE_GUEST}</span>
+        {!!me?.bonus && <small title="Referral combines">+{me.bonus}</small>}
       </span>
       {me && !google && process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID && (
         <button className="claim" onClick={claim} disabled={claiming}>

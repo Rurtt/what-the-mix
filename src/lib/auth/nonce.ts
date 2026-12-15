@@ -45,7 +45,7 @@ export async function withSignedNonce<T>(
 }
 export async function verifyLogin(
   db: Db,
-  p: SignedLogin & { google?: boolean },
+  p: SignedLogin & { google?: boolean; invite?: string },
 ) {
   return withSignedNonce(db, p, async (tx) => {
     const wallet = p.address.toLowerCase();
@@ -54,6 +54,9 @@ export async function verifyLogin(
       .values({
         wallet,
         handle: randomHandle(),
+        invited_by: p.invite
+          ? sql`(select id from players where invite_code=${p.invite}::uuid and wallet<>${wallet})`
+          : null,
         account_kind: p.google ? "google" : "guest",
       })
       // Upgrade to google on a verified Google login; never downgrade.

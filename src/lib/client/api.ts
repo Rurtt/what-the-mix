@@ -14,6 +14,9 @@ export type Me = {
   accountKind: "guest" | "google";
   badge?: { name: string; foil: boolean };
   checkout?: boolean;
+  inviteCode?: string;
+  bonus?: number;
+  creditedToday?: number;
   paid: number;
   pack: number;
   book: ElementView[];

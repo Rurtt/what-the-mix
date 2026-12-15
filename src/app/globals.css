@@ -1084,3 +1084,25 @@ input::placeholder {
   padding: 6px;
   border-radius: 6px;
 }
+
+.invite,
+.payment-info {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.invite small {
+  display: block;
+  margin: 6px 0;
+}
+.invite p,
+.payment-info p {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.payment-info summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.invite button {
+  min-height: 42px;
+}

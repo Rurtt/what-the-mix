@@ -1,3 +1,4 @@
+import { bangkokDay } from "@/lib/time";
 import { owned } from "@/lib/chain/foil";
 import { selectedMint, discoveryScope } from "@/lib/chain/scope";
 import { sql, eq } from "drizzle-orm";
@@ -61,6 +62,15 @@ export async function GET() {
         sql`select e.id,e.name from elements e join mint_jobs j on j.element_id=e.id where e.discovered_by=${id} order by (e.id=${selectedMint()}) desc nulls last,(j.scope=${discoveryScope()}) desc nulls last,(j.status='done') desc,e.discovered_at desc limit 1`,
       )
     )[0],
+    inviteCode: p.invite_code,
+    bonus: p.bonus_balance,
+    creditedToday:
+      (
+        await rows<{ credited: number }>(
+          db,
+          sql`select credited from referral_days where player_id=${id} and day=${bangkokDay(now)}`,
+        )
+      )[0]?.credited ?? 0,
     paid: p.paid_balance,
     handle: p.handle,
     showName: p.show_name,

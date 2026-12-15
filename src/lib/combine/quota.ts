@@ -8,7 +8,7 @@ const freeLimit = (player: SQL) =>
   sql`(select case when account_kind='google' then ${GAME.FREE_GOOGLE}::int else ${GAME.FREE_GUEST}::int end from players where id=${player})`;
 export type Reservation = {
   id: string;
-  source: "free" | "pack" | "paid";
+  source: "free" | "pack" | "paid" | "bonus";
   day: string;
 };
 export async function checkRate(db: Db, id: number, now: Date) {
@@ -29,11 +29,13 @@ async function restore(db: Db, id: number, condition: SQL) {
     );
     for (const r of pending)
       await tx.execute(
-        r.source === "paid"
-          ? sql`update players set paid_balance=paid_balance+1 where id=${id}`
-          : r.source === "pack"
-            ? sql`update players set pack_balance=pack_balance+1 where id=${id}`
-            : sql`update daily_usage set free_used=free_used-1 where player_id=${id} and day=${r.day}`,
+        r.source === "bonus"
+          ? sql`update players set bonus_balance=bonus_balance+1 where id=${id}`
+          : r.source === "paid"
+            ? sql`update players set paid_balance=paid_balance+1 where id=${id}`
+            : r.source === "pack"
+              ? sql`update players set pack_balance=pack_balance+1 where id=${id}`
+              : sql`update daily_usage set free_used=free_used-1 where player_id=${id} and day=${r.day}`,
       );
   });
 }
@@ -67,8 +69,18 @@ export async function reserveCombine(
           tx,
           sql`insert into daily_usage(player_id,day,free_used) values(${id},${day},1) on conflict(player_id,day) do update set free_used=daily_usage.free_used+1 where daily_usage.free_used<${freeLimit(sql`${id}`)} returning player_id`,
         );
+    const bonus =
+      !usePaid &&
+      !free.length &&
+      (
+        await rows(
+          tx,
+          sql`update players set bonus_balance=bonus_balance-1 where id=${id} and bonus_balance>0 returning id`,
+        )
+      ).length > 0;
     if (
       !free.length &&
+      !bonus &&
       (usePaid
         ? !(
             await rows(
@@ -87,7 +99,13 @@ export async function reserveCombine(
       return null;
     const r: Reservation = {
       id: crypto.randomUUID(),
-      source: usePaid ? "paid" : free.length ? "free" : "pack",
+      source: bonus
+        ? "bonus"
+        : usePaid
+          ? "paid"
+          : free.length
+            ? "free"
+            : "pack",
       day,
     };
     await tx.insert(reservations).values({

@@ -12,6 +12,7 @@ export async function POST(req: Request) {
     .strictObject({
       address: z.string().refine((v) => isAddress(v)),
       nonce: z.uuid(),
+      invite: z.uuid().optional(),
       signature: z
         .string()
         .length(132)

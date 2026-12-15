@@ -66,6 +66,9 @@ try {
       showName,
       mint: mintJob && { id: 5, name: "Steam" },
       uses,
+      inviteCode: "00000000-0000-4000-8000-000000000123",
+      creditedToday: 2,
+      bonus: 10,
       wallet: "0xDemo",
       freeLeft: 30 - calls,
       pack: 0,
@@ -140,6 +143,8 @@ try {
     await page.waitForSelector(".handle");
     await press(page.locator(".handle"));
     await page.getByText("KUB unavailable · free play open").waitFor();
+    await page.getByText("2/5 today · 10 bonus combines left").waitFor();
+    await page.getByRole("button", { name: "Share invite link" }).waitFor();
     const nickname = page.getByRole("checkbox", {
       name: "Show my nickname to other players",
     });

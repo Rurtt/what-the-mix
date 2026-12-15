@@ -1,3 +1,4 @@
+import { Invite } from "./Invite";
 import { Mint } from "./WorldFirst";
 import { Checkout } from "./Checkout";
 import { X } from "lucide-react";
@@ -57,6 +58,7 @@ export function PackPanel({
           <Mint {...item} />
         </p>
       ))}
+      <Invite me={me} />
       <Checkout wallet={me.wallet} enabled={!!me.checkout} refresh={refresh} />
       {me.paid > 0 && (
         <label>

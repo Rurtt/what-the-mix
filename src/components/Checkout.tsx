@@ -24,6 +24,18 @@ export function Checkout({
     <section>
       <small>{network}</small>
       <h3>100 combines · 1 {currency}</h3>
+      <details className="payment-info">
+        <summary>Who gets what?</summary>
+        <p>
+          You get 100 combines. The game treasury receives 1 {currency}. Your
+          wallet also pays network fees in {kub.nativeCurrency.symbol} for
+          approval, if needed, and purchase.
+        </p>
+        <p>
+          The game sponsors discovery minting. NFT holders can equip a badge and
+          unlock foil. Pack sales do not pay royalties.
+        </p>
+      </details>
       <button
         disabled={!enabled || busy}
         onClick={async () => {

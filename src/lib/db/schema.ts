@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   pgTable as table,
   type AnyPgColumn,
+  uuid,
   serial,
   integer as int,
   text,
@@ -28,12 +29,18 @@ export const players = table(
     show_name: flag(),
     pack_balance: count(),
     paid_balance: count(),
+    invite_code: uuid().defaultRandom().unique().notNull(),
+    invited_by: int().references((): AnyPgColumn => players.id),
+    invite_processed: flag(),
+    bonus_balance: count(),
     badge_id: int(),
     rate_second: bigint({ mode: "number" }),
     rate_count: count(),
     account_kind: text().notNull().default("guest"),
   },
   (t) => [
+    check("no_self_invite", sql`invited_by is null or invited_by<>id`),
+    check("bonus_balance_ok", sql`bonus_balance>=0`),
     check("pack_balance_ok", sql`${t.pack_balance}>=0`),
     check("account_kind_ok", sql`${t.account_kind} in ('guest','google')`),
   ],
@@ -116,7 +123,7 @@ export const reservations = table(
   (t) => [
     check(
       "valid_spend",
-      sql`source in ('free','pack','paid') and status in ('pending','settled','refunded')`,
+      sql`source in ('free','pack','paid','bonus') and status in ('pending','settled','refunded')`,
     ),
     index("pending")
       .on(t.player_id, t.expires_at)
@@ -213,3 +220,9 @@ export const foils = table("foils", {
   expires_at: time().notNull(),
   signature: text().unique(),
 });
+
+export const referralDays = table(
+  "referral_days",
+  { player_id: player(), day: date().notNull(), credited: count() },
+  (t) => [primaryKey({ columns: [t.player_id, t.day] })],
+);

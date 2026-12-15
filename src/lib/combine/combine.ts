@@ -1,3 +1,4 @@
+import { rewardInvite } from "./referrals";
 import { discoveryScope } from "../chain/scope";
 import { eq, sql, inArray } from "drizzle-orm";
 import { GAME } from "@/config/game";
@@ -260,6 +261,7 @@ export async function combine(
         ).length
       )
         throw new Duplicate();
+      await rewardInvite(tx, player_id, deps.now());
       const won = await tx
         .update(elements)
         .set({
@@ -292,13 +294,11 @@ export async function combine(
           ...split,
         });
       if (won.length)
-        await tx
-          .insert(jobs)
-          .values({
-            element_id,
-            to_wallet: player.wallet,
-            scope: discoveryScope(),
-          });
+        await tx.insert(jobs).values({
+          element_id,
+          to_wallet: player.wallet,
+          scope: discoveryScope(),
+        });
       return (staged = {
         ok: true as const,
         charged: true,

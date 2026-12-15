@@ -27,12 +27,18 @@ async function signedNonce(signer: Signer) {
 }
 export async function login(signer: Signer & { idToken?: string }) {
   const body = await signedNonce(signer);
+  const code = new URLSearchParams(window.location.search).get("invite");
+  const invite =
+    code &&
+    /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(
+      code,
+    )
+      ? code
+      : undefined;
   const response = await fetch("/api/auth/verify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(
-      signer.idToken ? { ...body, idToken: signer.idToken } : body,
-    ),
+    body: JSON.stringify({ ...body, idToken: signer.idToken, invite }),
   });
   if (!response.ok) throw Error("Signature rejected");
 }
