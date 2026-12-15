@@ -12,7 +12,7 @@ test("reject different chain, verify EOA personal sign", async () => {
   const signer = await fromProvider({
     request: async ({ method, params }) =>
       method === "eth_chainId"
-        ? "0x6545"
+        ? "0x60"
         : method === "eth_accounts"
           ? [account.address]
           : account.signMessage({
@@ -27,5 +27,7 @@ test("reject different chain, verify EOA personal sign", async () => {
       message: "guest is separate",
     }),
   ).toBe(true);
-  await expect(fromProvider({ request: async () => "0x0" })).rejects.toThrow();
+  await expect(
+    fromProvider({ request: async () => "0x6545" }),
+  ).rejects.toThrow();
 });

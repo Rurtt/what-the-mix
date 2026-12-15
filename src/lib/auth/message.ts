@@ -13,7 +13,7 @@ export function loginMessage({
     `Sign in to ${APP_NAME}`,
     origin,
     address.toLowerCase(),
-    "KUB Testnet 25925",
+    "KUB Mainnet 96",
     nonce,
   ].join("\n");
 }

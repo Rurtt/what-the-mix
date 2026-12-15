@@ -15,13 +15,20 @@ for (const [key, feature] of Object.entries({
   ELEVENLABS_API_KEY: "offline effects",
   MINT_DAILY_BUDGET_WEI: "mint signing",
   MINT_MIN_RESERVE_WEI: "mint signing",
-  ENABLE_TESTNET_MINT: "sponsored transactions",
+  ENABLE_SOLANA: "Solana mainnet-beta",
+  ENABLE_USDT: "USDT checkout",
+  PACK_TREASURY: "USDT checkout",
+  PACK_PRICE_UNITS: "USDT checkout",
+  PACK_CHECKOUT: "USDT checkout",
+  USDT_ADDRESS: "USDT checkout",
+  APPROVED_MINT_ELEMENT_ID: "single selected discovery",
+  ENABLE_MAINNET_MINT: "sponsored transactions",
 })) {
   const value = process.env[key];
   if (
     !value ||
     (key.endsWith("_WEI") && !/^\d+$/.test(value)) ||
-    (key === "ENABLE_TESTNET_MINT" && value !== "true")
+    (key.startsWith("ENABLE_") && value !== "true")
   )
     console.log(key, "missing or disabled —", feature, "off");
 }
