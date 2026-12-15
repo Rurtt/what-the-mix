@@ -24,6 +24,7 @@ Current team brief and numbers in [Thai](team-th.md) and [English for Claude Cod
 3. **Stop and ask Pong before:** migrating Neon, pushing, deploying, or any on-chain transaction. Each needs its own yes.
 4. **Do not reopen the game idea.** Pong went through it on 14 Dec. See the 2026-12-14 entries in the decisions log.
 5. Local checks on 14 Dec passed 102 tests, typecheck, lint, production build and Edge sandbox checks. See [ownership design](superpowers/specs/2026-12-14-ownership-visible-design.md) and [demo runbook](demo-runbook.md).
+6. **Guest claim with Google (Claude, 2026-12-15)** is built locally per `docs/superpowers/plans/2026-12-15-guest-claim.md`: guests 15 free mixes a day, Google 25; guest world-first mints are held until the guest links Google; linking is swap only (`google_has_progress` if the Google wallet already has a row). Migration `0003_guest_claim` adds `players.account_kind` and is **not run on Neon**. After it runs, existing players start as guest (15 today) and the 15 queued jobs are held until their owner links Google. Needs Pong's yes before migrating, pushing or deploying.
 
 ---
 

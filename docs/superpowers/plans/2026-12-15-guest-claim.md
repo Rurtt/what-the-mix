@@ -163,7 +163,7 @@
 
 ### Task 7: verify and hand off
 
-- [ ] **Step 1: Run** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` with no DB URLs. Expected: all PASS.
+- [x] **Step 1: Run** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` with no DB URLs. Expected: all PASS.
 - [ ] **Step 2: Local browser check** on isolated PGlite at 390 px and 1440 px: guest combines to 15 and sees the nudge. A world-first shows the claim copy. Run Review Focus 4 and 5 by hand. If a Web3Auth client ID for localhost is available, run the real Google link and reload. Otherwise say it is untested.
-- [ ] **Step 3: Docs.** Add a dated entry to `docs/handoff.md` and both team briefs (`team-en.md`, `team-th.md`): 15/25 quota, guest mints held, swap only. Commit `docs: record guest claim flow`.
+- [x] **Step 3: Docs.** Add a dated entry to `docs/handoff.md` and both team briefs (`team-en.md`, `team-th.md`): 15/25 quota, guest mints held, swap only. Commit `docs: record guest claim flow`.
 - [ ] **Step 4: Stop and ask Pong** before running migration `0002` on Neon. Say that it adds one column with default `'guest'`, that existing players drop to 15 today, and that the 15 queued jobs become held. No push or deploy without a separate yes.

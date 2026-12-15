@@ -18,16 +18,16 @@ Listen for each item's sound. A known pair gives everyone the same result. When 
 
 | Try it | What you see | Free mixes left |
 |---|---|---|
-| Start a fresh game | 4 items | 30 |
-| Fire + Water | Steam becomes your fifth item | 29 |
-| Water + Fire | Reversing the pair is free | 29 |
-| Steam + Water | Cloud becomes your sixth item | 28 |
+| Start a fresh game | 4 items | 15 |
+| Fire + Water | Steam becomes your fifth item | 14 |
+| Water + Fire | Reversing the pair is free | 14 |
+| Steam + Water | Cloud becomes your sixth item | 13 |
 
 **Why does my friend still spend a mix on the same pair?** The game checks each player's book separately. The first time a player solves a pair costs one mix even if the result already exists. Repeats stay free whenever that player has both ingredients again.
 
 **Why come back tomorrow?** Everyone gets to borrow the same discovery for the day. Suppose today's ingredient is Steam and a hint reads “Steam + ? = Cloud”. Try Water. Solve the original winning pair to reveal the hidden ingredient.
 
-At midnight in Bangkok, everyone gets 30 fresh mixes. The loan expires. You keep Cloud, the recipe and any Steam you earned independently.
+At midnight in Bangkok, guests get 15 fresh mixes and Google players get 25. The loan expires. You keep Cloud, the recipe and any Steam you earned independently.
 
 ## 2. Owner — What do I get when a friend uses my item?
 
@@ -61,7 +61,7 @@ If all 100 spends qualify in full, the team gets **16 THB** and holders share **
 
 | Goal | Rule | What to watch in a playtest |
 |---|---|---|
-| Let people experiment | 30 free mixes daily. Repeating a solved pair is free. | Do they understand why reversing the pair costs nothing? |
+| Let people experiment | 15 free mixes daily for guests, 25 with Google. Repeating a solved pair is free. | Do they understand why reversing the pair costs nothing? |
 | Let newcomers try other people's discoveries | One shared loan per day and up to 5 recent clues. | Do they try to solve the clue without coaching? |
 | Make discoveries matter to their creators | Count each new pair another player solves. Exclude repeats and self-use. | Can they explain why two uses could come from one friend? |
 | Make the economics understandable | Only successful new pairs paid from packs generate simulated shares. | Can players distinguish activity from money? |
@@ -92,9 +92,11 @@ May's Steam is too early in the chain to earn a share even if Ton spends a pack 
 
 ## 4. Dev — Where do I pick up today?
 
-**Start locally without keys.** Follow the player table and check for 30, 29, 29, 28. Use a second player to check the discovery count in a separate rehearsal database.
+**Start locally without keys.** Follow the player table and check for 15, 14, 14, 13. Use a second player to check the discovery count in a separate rehearsal database.
 
 ### What already works?
+
+- **Guest claim with Google (15 Dec).** Guests get 15 free mixes a day, Google players 25. The server proves Google by verifying the Web3Auth `idToken`. A guest world-first is recorded but its NFT is held: the mint queue only picks jobs for google accounts. "Continue with Google" during a guest session swaps the guest row onto the Google wallet (same player id, so book, discoveries, usage, queued mints and pack splits follow). If that Google account already has a row, nothing merges: the player moves to the Google account and the guest items stay on the guest. Migration 0003 adds `players.account_kind`; not yet run on Neon. See [spec](superpowers/specs/2026-12-15-guest-claim-design.md).
 
 - The game remembers each pair. It starts with 64 prepared recipes and asks AI only for missing pairs. Local play without a key uses a deterministic stand-in. Preparing a recipe leaves the first discovery open.
 - The server records the first valid discovery. Issuing the single transferable ERC-721 on KUB is a separate step called minting. “Queued” means pending. “Mint failed” means retries stopped. The item stays in the book in either case.
