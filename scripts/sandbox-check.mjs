@@ -152,10 +152,12 @@ try {
     await page.waitForSelector(".handle");
     await press(page.locator(".handle"));
     await page.getByText("KUB unavailable · free play open").waitFor();
-    await page.getByText("2/5 today · 10 bonus combines left").waitFor();
-    await page.getByRole("button", { name: "Share invite link" }).waitFor();
+    await page.getByText("2/5 today · 10 bonus left").waitFor();
+    await page.getByRole("button", { name: "Copy invite link" }).waitFor();
+    await page.getByRole("heading", { name: "Profile", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Copy wallet address" }).waitFor();
     const nickname = page.getByRole("checkbox", {
-      name: "Show my nickname to other players",
+      name: "Public nickname",
     });
     assert.equal(await nickname.isChecked(), false);
     const close = page.getByRole("button", { name: "Close", exact: true });

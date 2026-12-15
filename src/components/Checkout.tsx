@@ -21,11 +21,12 @@ export function Checkout({
       .catch(() => setNetwork("KUB unavailable · free play open"));
   }, []);
   return (
-    <section>
+    <section className="packOffer">
+      <h3>Mix pack</h3>
+      <p>100 mixes · 1 {currency}</p>
       <small>{network}</small>
-      <h3>100 combines · 1 {currency}</h3>
       <details className="payment-info">
-        <summary>Who gets what?</summary>
+        <summary>Fees & rewards</summary>
         <p>
           You get 100 combines. The game treasury receives 1 {currency}. Your
           wallet also pays network fees in {kub.nativeCurrency.symbol} for
@@ -52,9 +53,9 @@ export function Checkout({
           }
         }}
       >
-        {enabled ? "Buy or verify pack" : "Checkout unavailable"}
+        {enabled ? "Buy or verify pack" : "Checkout off"}
       </button>
-      <p role="status">{message}</p>
+      {message && <p role="status">{message}</p>}
       {hash && (
         <a href={explorer + "/tx/" + hash} target="_blank" rel="noreferrer">
           Payment on KUB Scan

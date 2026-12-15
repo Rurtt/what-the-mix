@@ -151,28 +151,6 @@ dialog h3 {
   font-weight: bold;
   margin: 12px 0;
 }
-.nickname {
-  margin: 16px 0 20px;
-  border-block: 1px solid var(--line);
-  padding: 8px 0 12px;
-}
-.nickname label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
-}
-.nickname input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--neon);
-}
-.nickname small {
-  display: block;
-  margin: 4px 0 0 30px;
-}
 dialog button:disabled {
   color: var(--dim);
 }
@@ -422,15 +400,76 @@ footer span,
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--panel);
-  padding: 3px 12px;
+  gap: 7px;
 }
-.google button {
+button.googleSign {
+  display: inline-flex;
+  gap: 10px;
   min-height: 44px;
-}
-.claim {
-  color: var(--neon);
+  padding: 0 16px;
+  border: 1px solid #747775;
+  background: white;
+  color: #1f1f1f;
+  font:
+    500 14px/1.1 var(--space),
+    sans-serif;
+  border-radius: 9px;
   white-space: nowrap;
+}
+.googleSign svg {
+  flex: none;
+}
+button.googleSign:enabled:hover {
+  background: #edf3fe;
+  color: #17191d;
+}
+button.googleSign:disabled {
+  color: #51545b;
+  background: #e5e6ea;
+}
+.googleSign[aria-busy="true"] svg {
+  animation: turn 1.4s linear infinite;
+}
+.entry .googleSign,
+.entry .primary {
+  width: 224px;
+  min-height: 46px;
+}
+header .quota {
+  white-space: nowrap;
+}
+@media (max-width: 1060px) {
+  header .googleSign {
+    width: 44px;
+    flex: none;
+    padding: 0;
+    border-radius: 50%;
+  }
+  header .googleSign span {
+    display: none;
+  }
+  header .handle span {
+    display: none;
+  }
+  header {
+    gap: 8px;
+  }
+}
+@media (max-width: 480px) {
+  header:has(.googleSign) .pack {
+    display: none;
+  }
+  header .quota small {
+    display: none;
+  }
+  header:has(.googleSign) .brand {
+    font-size: clamp(8px, 2.35vw, 11px);
+  }
+}
+@media (max-width: 360px) {
+  header:has(.googleSign) .brand svg {
+    display: none;
+  }
 }
 .claimNft {
   display: flex;
@@ -1085,24 +1124,177 @@ input::placeholder {
   border-radius: 6px;
 }
 
-.invite,
-.payment-info {
-  margin: 12px 0;
+.profile {
+  width: min(420px, 94vw);
+  max-width: 94vw;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 22px 24px 14px;
+  background: var(--panel);
+  color: #faf9ff;
+  box-shadow: 0 22px 64px #0009;
+  font-size: 15px;
+}
+.profile h2 {
+  font: 700 28px/1.2 var(--space);
+  letter-spacing: -0.035em;
+  margin: 0 0 17px;
+}
+.profile h3 {
+  font: 700 19px/1.25 var(--space);
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+.profile .close {
+  top: 14px;
+  right: 14px;
+}
+.profile .identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.identity strong {
+  font-size: 17px;
   overflow-wrap: anywhere;
 }
-.invite small {
-  display: block;
-  margin: 6px 0;
+.identity span,
+.profile small,
+.profile .logout {
+  color: var(--dim);
+  font-size: 13px;
 }
-.invite p,
-.payment-info p {
+.profile .walletCopy {
+  font:
+    14px ui-monospace,
+    monospace;
+  min-height: 40px;
+  color: var(--neon);
+}
+.profile .googleSign {
+  width: 100%;
+  margin: 5px 0 4px;
+}
+.profile input[readonly] {
+  width: 100%;
+}
+.profile .nickname {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.nickname input {
+  appearance: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 20px;
+  background: #524e69;
+  cursor: pointer;
+  padding: 3px;
+}
+.nickname input:before {
+  content: "";
+  display: block;
+  background: white;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+.nickname input:checked {
+  background: var(--neon);
+}
+.nickname input:checked:before {
+  transform: translateX(16px);
+  background: var(--bg);
+}
+.nickname input:disabled {
+  opacity: 0.6;
+}
+.profile section {
+  border-top: 1px solid var(--line);
+  padding: 17px 0;
+}
+.profile section p {
+  color: #d5d3e4;
   font-size: 14px;
-  line-height: 1.45;
+}
+.profile small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.inviteActions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.inviteActions button,
+.packOffer button:enabled {
+  background: var(--neon);
+  color: #07121b;
+  min-height: 46px;
+  font-weight: 700;
+  border-radius: 9px;
+  padding: 0 14px;
+}
+.inviteActions button:first-child {
+  flex: 1;
+}
+.inviteActions button:enabled:hover,
+.packOffer button:enabled:hover {
+  background: #96f5ff;
+  color: #07121b;
+}
+.invite [role="status"] {
+  color: var(--neon);
+  user-select: all;
+}
+.profile .packOffer {
+  position: relative;
+}
+.packOffer small {
+  margin-top: 4px;
+}
+.packOffer button:disabled {
+  position: absolute;
+  right: 0;
+  top: 19px;
+  font-size: 13px;
 }
 .payment-info summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 0;
+  color: var(--dim);
 }
-.invite button {
-  min-height: 42px;
+.payment-info p {
+  margin: 0 0 9px;
+  overflow-wrap: anywhere;
+}
+.profile .logout {
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.profile .logout:hover {
+  color: var(--neon);
+}
+.profile > p:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+@media (max-width: 480px) {
+  .profile {
+    padding: 18px 19px 10px;
+  }
+  .profile section {
+    padding: 14px 0;
+  }
+  .profile h2 {
+    margin-bottom: 12px;
+  }
 }

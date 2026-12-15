@@ -36,8 +36,13 @@ export async function paymentProvider() {
 async function connectWallet() {
   const clientId = process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID;
   if (!clientId) throw Error("Google disabled");
-  const { Web3Auth, WALLET_CONNECTORS, WEB3AUTH_NETWORK } =
-    await import("@web3auth/modal");
+  const {
+    Web3Auth,
+    WALLET_CONNECTORS,
+    WEB3AUTH_NETWORK,
+    CONNECTOR_STATUS,
+    CONNECTOR_EVENTS,
+  } = await import("@web3auth/modal");
   const wallet = new Web3Auth({
     clientId,
     web3AuthNetwork: testnet
@@ -59,12 +64,60 @@ async function connectWallet() {
     ],
     multiInjectedProviderDiscovery: false,
   });
-  await wallet.init({ signal: AbortSignal.timeout(10000) });
-  const connection = wallet.connected
-    ? wallet.connection
-    : await wallet.connectTo(WALLET_CONNECTORS.AUTH, {
-        authConnection: "google",
+  const signal = AbortSignal.timeout(15000);
+  await wallet.init({ signal });
+  signal.throwIfAborted();
+  // Modal init returns while the in-app connector is still loading its iframe.
+  let connection = wallet.connection;
+  if (!wallet.connected) {
+    const auth = wallet.getConnector(WALLET_CONNECTORS.AUTH);
+    if (!auth) throw Error("Google connector unavailable");
+    if (auth.status === CONNECTOR_STATUS.NOT_READY) {
+      await new Promise<void>((resolve, reject) => {
+        const cleanup = () => {
+          auth.removeListener(CONNECTOR_EVENTS.READY, ready);
+          auth.removeListener(CONNECTOR_EVENTS.ERRORED, failed);
+          signal.removeEventListener("abort", failed);
+        };
+        const ready = () => {
+          cleanup();
+          resolve();
+        };
+        const failed = () => {
+          cleanup();
+          reject(Error("Google connector failed to initialize"));
+        };
+        auth.on(CONNECTOR_EVENTS.READY, ready);
+        auth.on(CONNECTOR_EVENTS.ERRORED, failed);
+        signal.addEventListener("abort", failed, { once: true });
       });
+    }
+    if (!wallet.connected && auth.status !== CONNECTOR_STATUS.READY)
+      throw Error("Google connector unavailable");
+
+    if (wallet.connected) connection = wallet.connection;
+    else {
+      // SDK 11.5 connectTo listens for ERRORED but drops the connector promise.
+      // Observe both failure paths on this instance only, including popup cancellation.
+      const original = auth.connect;
+      try {
+        connection = await new Promise<
+          Awaited<ReturnType<typeof wallet.connectTo>>
+        >((resolve, reject) => {
+          auth.connect = (params) => {
+            const pending = original.call(auth, params);
+            void pending.catch(reject);
+            return pending;
+          };
+          wallet
+            .connectTo(WALLET_CONNECTORS.AUTH, { authConnection: "google" })
+            .then(resolve, reject);
+        });
+      } finally {
+        auth.connect = original;
+      }
+    }
+  }
   const provider = connection?.ethereumProvider;
   if (!provider) throw Error("No EOA");
   return { provider, wallet };

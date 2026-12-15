@@ -1,3 +1,4 @@
+import { GoogleButton } from "./GoogleButton";
 import { Play } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Signer } from "@/lib/auth/guestWallet";
@@ -16,7 +17,7 @@ export function LoginPanel({
     const timer = setTimeout(() => {
       ++attempt.current;
       set("Google timed out. Play as guest or retry.");
-    }, 12000);
+    }, 90000);
     try {
       const { getWeb3AuthSigner } = await import("@/lib/auth/web3authSigner");
       if (id !== attempt.current) return;
@@ -47,15 +48,18 @@ export function LoginPanel({
         <Play size={18} fill="currentColor" />
         {busy ? "Starting…" : "Play now"}
       </button>
-      <small>Guest wallet access is lost if you clear site data.</small>
+      <small>Guest progress stays in this browser.</small>
       {process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID && (
         <div className="google">
-          <button onClick={google} disabled={busy || status === "Connecting…"}>
-            Continue with Google
-          </button>
-          <small>
-            {status ||
-              "Keep your items safe and get 25 free mixes a day."}
+          <GoogleButton
+            onClick={google}
+            disabled={busy}
+            connecting={status === "Connecting…"}
+          />
+          <small role="status">
+            {status === "Connecting…"
+              ? "Finish in the Google window."
+              : status || "Save progress · 25 free mixes daily"}
           </small>
         </div>
       )}

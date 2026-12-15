@@ -42,6 +42,8 @@ test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () 
       SAPPHIRE_MAINNET: "sapphire_mainnet",
       SAPPHIRE_DEVNET: "sapphire_devnet",
     },
+    CONNECTOR_STATUS: {},
+    CONNECTOR_EVENTS: {},
     Web3Auth: class {
       constructor(options: unknown) {
         configured(options);
@@ -79,4 +81,70 @@ test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () 
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.doUnmock("@web3auth/modal");
+});
+
+test("waits for auth connector after init, then opens Google exactly once", async () => {
+  const { EventEmitter } = await import("node:events");
+  const original = vi.fn(async () => {
+    throw Error("popup closed");
+  });
+  const connector = Object.assign(new EventEmitter(), {
+    status: "not_ready",
+    connect: original,
+  });
+  const init = vi.fn(async () => {});
+  const connectTo = vi.fn(async () => ({
+    ethereumProvider: {
+      request: async ({ method }: { method: string }) =>
+        method === "eth_chainId"
+          ? "0x" + kub.id.toString(16)
+          : ["0x0000000000000000000000000000000000000001"],
+    },
+  }));
+  vi.doMock("@web3auth/modal", () => ({
+    WALLET_CONNECTORS: { AUTH: "auth" },
+    WEB3AUTH_NETWORK: {
+      SAPPHIRE_DEVNET: "sapphire_devnet",
+      SAPPHIRE_MAINNET: "sapphire_mainnet",
+    },
+    CONNECTOR_STATUS: { NOT_READY: "not_ready", READY: "ready" },
+    CONNECTOR_EVENTS: { READY: "ready", ERRORED: "errored" },
+    Web3Auth: class {
+      init = init;
+      getConnector = () => connector;
+      connectTo = connectTo;
+      getAuthTokenInfo = async () => ({ idToken: "fixture" });
+    },
+  }));
+  vi.stubEnv("NEXT_PUBLIC_WEB3AUTH_CLIENT_ID", "client");
+  vi.stubGlobal("location", { origin: "http://localhost:3000" });
+  vi.resetModules();
+  try {
+    const { getWeb3AuthSigner } = await import("@/lib/auth/web3authSigner");
+    const login = getWeb3AuthSigner();
+    await vi.waitFor(() => expect(init).toHaveBeenCalledOnce());
+    expect(connectTo).not.toHaveBeenCalled();
+    connector.status = "ready";
+    connector.emit("ready");
+    expect((await login).idToken).toBe("fixture");
+    expect(connector.connect).toBe(original);
+    expect(connectTo).toHaveBeenCalledExactlyOnceWith("auth", {
+      authConnection: "google",
+    });
+    expect(
+      connector.listenerCount("ready") + connector.listenerCount("errored"),
+    ).toBe(0);
+    vi.resetModules();
+    const retry = await import("@/lib/auth/web3authSigner");
+    connectTo.mockImplementationOnce(() => {
+      void connector.connect();
+      return new Promise(() => {});
+    });
+    await expect(retry.getWeb3AuthSigner()).rejects.toThrow("popup closed");
+    expect(connector.connect).toBe(original);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.doUnmock("@web3auth/modal");
+  }
 });

@@ -1,3 +1,4 @@
+import { GoogleButton } from "./GoogleButton";
 import { kub, explorer } from "@/lib/chain/kub";
 import { Proof } from "./Proof";
 import { useEffect, useRef, useState } from "react";
@@ -22,7 +23,10 @@ export function Mint({ id, name }: { id: number; name: string }) {
         result?.status !== "failed" &&
         result?.enabled !== false
       )
-        t = setTimeout(poll, result && result.status !== "held" ? 12000 : 60000);
+        t = setTimeout(
+          poll,
+          result && result.status !== "held" ? 12000 : 60000,
+        );
     }
     void poll();
     return () => {
@@ -113,11 +117,7 @@ export function WorldFirst({
               {google && "Sign in with Google to claim it. "}
               Guest items can be lost if you clear this browser.
             </small>
-            {google && (
-              <button onClick={claim} disabled={claiming}>
-                {claiming ? "Connecting…" : "Continue with Google"}
-              </button>
-            )}
+            {google && <GoogleButton onClick={claim} connecting={claiming} />}
           </div>
         ) : (
           <Mint id={item.id} name={kub.name} />

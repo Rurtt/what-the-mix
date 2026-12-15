@@ -1,13 +1,15 @@
+import { Link2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import type { Me } from "@/lib/client/api";
 export function Invite({ me }: { me: Me }) {
   const [feedback, setFeedback] = useState("");
   if (!me.inviteCode) return null;
-  async function share() {
+  async function share(copyOnly = false) {
     const url = new URL("/", location.origin);
     url.searchParams.set("invite", me.inviteCode!);
+    setFeedback("");
     try {
-      if (navigator.share) {
+      if (!copyOnly && navigator.share) {
         await navigator.share({
           title: "What the Mix?!",
           text: "Can you discover a new recipe?",
@@ -24,18 +26,27 @@ export function Invite({ me }: { me: Me }) {
   }
   return (
     <section className="invite">
-      <h3>Invite friends · +5 each</h3>
-      <p>
-        Earn 5 combines when a new friend makes their first mix. Up to 5 friends
-        per day, resetting at midnight in Bangkok.
-      </p>
-      <strong>
-        {me.creditedToday ?? 0}/5 today · {me.bonus ?? 0} bonus combines left
-      </strong>
-      <small>Bonus combines are used after daily free combines.</small>
-      <button type="button" onClick={share}>
-        Share invite link
-      </button>
+      <h3>Invite friends</h3>
+      <p>+5 mixes per friend’s first mix</p>
+      <div className="inviteActions">
+        <button type="button" onClick={() => share(true)}>
+          <Link2 size={18} />
+          Copy invite link
+        </button>
+        {typeof navigator !== "undefined" &&
+          typeof navigator.share === "function" && (
+            <button
+              type="button"
+              aria-label="Share invite link"
+              onClick={() => share()}
+            >
+              <UserPlus size={19} />
+            </button>
+          )}
+      </div>
+      <small>
+        {me.creditedToday ?? 0}/5 today · {me.bonus ?? 0} bonus left
+      </small>
       {feedback && <small role="status">{feedback}</small>}
     </section>
   );

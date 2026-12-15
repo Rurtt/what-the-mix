@@ -1,3 +1,4 @@
+import { GoogleButton } from "./GoogleButton";
 import { Zap, PackageOpen, UserRound } from "lucide-react";
 import { GAME } from "@/config/game";
 import type { Me } from "@/lib/client/api";
@@ -22,15 +23,17 @@ export function QuotaBar({
         {!!me?.bonus && <small title="Referral combines">+{me.bonus}</small>}
       </span>
       {me && !google && process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID && (
-        <button className="claim" onClick={claim} disabled={claiming}>
-          Sign in with Google for {GAME.FREE_GOOGLE}
-        </button>
+        <GoogleButton onClick={claim} connecting={claiming} />
       )}
       <button className="pack" onClick={open} disabled={!me}>
         <PackageOpen size={17} /> Pack {me?.paid || me?.pack || 0}
       </button>
       {me && (
-        <button className="handle" aria-label={me.handle} onClick={open}>
+        <button
+          className="handle"
+          aria-label={"Profile · " + me.handle}
+          onClick={open}
+        >
           <UserRound size={17} />
           <span>
             {me.handle}

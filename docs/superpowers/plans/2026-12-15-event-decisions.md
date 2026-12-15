@@ -69,3 +69,9 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 - [x] 14:13 Bangkok, Codex. Approved starter seed committed on verified empty Testnet after checking all five migration hashes. Verified 4 starters, all 64 unordered recipes and all 68 unclaimed elements with sound. Zero players, mint jobs and AI usage rows. Legacy DB untouched.
 - [x] KUB 25925 selects Sapphire Devnet, KUB 96 retains Sapphire Mainnet. Devnet Client ID in ignored local config only. SDK lookup succeeded and allowlist includes http://localhost:3000. Use localhost, not 127.0.0.1. Regression failed on previous Mainnet selection, then 18 Testnet auth tests, 3 Mainnet mock tests, typecheck and scoped lint passed.
 - [ ] Verify real Google claim and reload before selecting buyer. Allowlist final HTTPS origin when known. Separate production Client ID required for Mainnet. No deployment, push or on-chain action.
+
+### 15 Dec 2026 · 14:33 Bangkok · Codex · local Google and Profile checks
+
+- [x] Reproduced early connectTo in Edge and delayed connector test. Wait for AUTH readiness, handle duplicate SDK promise rejection on popup close. Allow 90s for account selection. With localhost-only game fixtures, guest sign-in reached accounts.google.com, stayed open beyond 12s and reopened on retry. SDK still logs cancellation but no uncaught page error.
+- [x] 19 focused tests, typecheck, scoped lint. Edge sandbox passed at 390, 1440 and 1920. Header fits at 390. Tested Profile wallet and invite copy at 390 and 1440 with fixtures. White Google button and compact mobile header.
+- [ ] Pong to complete personal Google sign-in at http://localhost:3000 and reload. Confirm Google account, retained items and buyer address. No on-chain action, push or deployment.

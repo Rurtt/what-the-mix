@@ -102,7 +102,7 @@ export function useGame() {
         link: linkGoogle,
         login,
         isGuest: () => me?.accountKind === "guest",
-        timeoutMs: 12000,
+        timeoutMs: 90000,
       });
       if (outcome === "timeout")
         return setError("Google timed out. Guest play continues.");
