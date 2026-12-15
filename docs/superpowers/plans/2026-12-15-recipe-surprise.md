@@ -26,9 +26,11 @@
 
 ## Task 1 · Establish current behavior
 
-- [ ] Read `src/lib/ai/{prompt,client,validate,slug,fake}.ts` and `src/lib/combine/combine.ts`. Identify stored examples, seeded outputs, local fake data or fresh model results from available evidence. Record unknowns. Do not query shared Neon for this task.
-- [ ] Run `npm test -- tests/ai-client.test.ts tests/ai-validate.test.ts tests/combine.test.ts`. Record baseline and current Git SHA. Recheck latest Google claim changes separately per handoff.
-- [ ] Create `tests/ai-surprise.test.ts`. Import proposed `isLazyResult(a: string, b: string, result: string): boolean` from `src/lib/ai/surprise.ts`. Assert true for Storm + Storm returning Storm, Big Storm, Mega-Storm, Gigastorm or Super Mega Storm. Also test Big Storm + Big Storm returning Gigastorm. Assert false for Blackout and unrelated legitimate words Big Ben, Gigabyte and Supernova. Run the file and confirm missing behavior.
+- [x] Read `src/lib/ai/{prompt,client,validate,slug,fake}.ts` and `src/lib/combine/combine.ts`. Identify stored examples, seeded outputs, local fake data or fresh model results from available evidence. Record unknowns. Do not query shared Neon for this task.
+- [x] Run `npm test -- tests/ai-client.test.ts tests/ai-validate.test.ts tests/combine.test.ts`. Record baseline and current Git SHA. Recheck latest Google claim changes separately per handoff.
+- [x] Create `tests/ai-surprise.test.ts`. Import proposed `isLazyResult(a: string, b: string, result: string): boolean` from `src/lib/ai/surprise.ts`. Assert true for Storm + Storm returning Storm, Big Storm, Mega-Storm, Gigastorm or Super Mega Storm. Also test Big Storm + Big Storm returning Gigastorm. Assert false for Blackout and unrelated legitimate words Big Ben, Gigabyte and Supernova. Run the file and confirm missing behavior.
+
+Evidence at 74fb2b2: 37/37 focused, 162/162 full, clean typecheck and 3/3 contracts. New guard test failed on missing module as expected. Seed Cloud + Lightning gives Storm. Offline fake uses Storm as a motif. No Big Storm or Gigastorm found in seeds or fake outputs. Old prompt requests bigger duplicates. Saved vs fresh origin unknown. No shared DB read.
 
 ## Task 2 · Fix generation and retries
 
