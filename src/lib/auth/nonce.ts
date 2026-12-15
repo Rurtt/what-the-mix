@@ -2,7 +2,7 @@ import { verifyMessage, type Address, type Hex } from "viem";
 import { sql } from "drizzle-orm";
 import { loginMessage } from "./message";
 import { randomHandle } from "./handle";
-import type { Db } from "../db/client";
+import type { Db, Tx } from "../db/client";
 import { nonces, players } from "../db/schema";
 export class AuthError extends Error {}
 export async function createNonce(db: Db, now: Date) {
@@ -12,17 +12,19 @@ export async function createNonce(db: Db, now: Date) {
     .values({ nonce, expires_at: new Date(+now + 300000) });
   return nonce;
 }
-export async function verifyLogin(
+export type SignedLogin = {
+  address: Address;
+  origin: string;
+  nonce: string;
+  now: Date;
+  signature: Hex;
+};
+/** Checks the login signature, then runs `body` in a transaction that consumes the nonce first. Throws AuthError on a bad signature or a used/expired nonce. */
+export async function withSignedNonce<T>(
   db: Db,
-  p: {
-    address: Address;
-    origin: string;
-    nonce: string;
-    now: Date;
-    signature: Hex;
-    google?: boolean;
-  },
-) {
+  p: SignedLogin,
+  body: (tx: Tx) => Promise<T>,
+): Promise<T> {
   if (
     !(await verifyMessage({ ...p, message: loginMessage(p) }).catch(
       () => false,
@@ -38,6 +40,14 @@ export async function verifyLogin(
       )
       .returning();
     if (!used) throw new AuthError();
+    return body(tx);
+  });
+}
+export async function verifyLogin(
+  db: Db,
+  p: SignedLogin & { google?: boolean },
+) {
+  return withSignedNonce(db, p, async (tx) => {
     const wallet = p.address.toLowerCase();
     const [player] = await tx
       .insert(players)

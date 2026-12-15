@@ -107,16 +107,16 @@
 - Consumes: `requirePlayer`, `setSession`, the nonce check and `loginMessage` (same as `verifyLogin`), `verifyGoogleToken`.
 - Produces: `linkGuest(db, p: { guestId: number; address: Address; origin: string; nonce: string; now: Date; signature: Hex }): Promise<{ linked: true; playerId: number } | { linked: false; reason: "google_has_progress"; playerId: number }>`. Throws `AuthError` on a bad signature or used nonce, and `LinkConflict` (new, exported) if the guest row is not `guest`. The route checks `idToken` before calling. It returns 401 on `AuthError`, 409 on `LinkConflict`, else JSON of the result, and sets the session to `playerId`.
 
-- [ ] **Step 1: Write failing tests** in `tests/link.test.ts` (guest with starters, one solved pair, one world-first with a `queued` job, one `done` job for another item, `daily_usage.free_used = 10`, a `pack_splits` row with `result_wallet` = guest):
+- [x] **Step 1: Write failing tests** in `tests/link.test.ts` (guest with starters, one solved pair, one world-first with a `queued` job, one `done` job for another item, `daily_usage.free_used = 10`, a `pack_splits` row with `result_wallet` = guest):
   - `swap moves progress`: result `{ linked: true, playerId: guestId }`. The row has the Google wallet and `account_kind='google'`. The book and solved pairs are unchanged under the same id. `discovered_by` is unchanged. The queued job `to_wallet` is Google, the done job keeps the guest wallet, the split `result_wallet` is Google. `getBalance` gives `freeLeft === 15`.
   - `existing google row is not merged`: both rows unchanged. Result `linked: false`, `reason: "google_has_progress"`, `playerId` = the Google row id.
   - `google session cannot link`: throws `LinkConflict`.
   - `second link call after swap throws LinkConflict` (double-click).
   - `nonce cannot be reused`: throws `AuthError`.
-- [ ] **Step 2: Run** `npx vitest run tests/link.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement** in one transaction: consume the nonce, lock the guest row `for update`, check its kind, check whether the Google wallet exists, then the swap updates from spec "Link" step 3. Reuse the signature check from `verifyLogin` (pull a shared helper into `nonce.ts` rather than copy).
-- [ ] **Step 4: Run** `npx vitest run tests/link.test.ts tests/auth.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: link guest progress to a new Google account`.
+- [x] **Step 2: Run** `npx vitest run tests/link.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement** in one transaction: consume the nonce, lock the guest row `for update`, check its kind, check whether the Google wallet exists, then the swap updates from spec "Link" step 3. Reuse the signature check from `verifyLogin` (pull a shared helper into `nonce.ts` rather than copy).
+- [x] **Step 4: Run** `npx vitest run tests/link.test.ts tests/auth.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `feat: link guest progress to a new Google account`.
 
 ### Task 5: hold guest mints
 
