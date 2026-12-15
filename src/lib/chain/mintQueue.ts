@@ -15,6 +15,7 @@ export type MintArgs = {
 export interface ChainClient {
   scope?: string;
   selected?: number;
+  all?: boolean;
   verify?: (hash: Hex, key: Hex, token: bigint, to: Address) => Promise<void>;
   tokenOfItem(key: Hex): Promise<bigint>;
   signMint(args: MintArgs): Promise<{ rawTx: Hex; hash: Hex; nonce?: number }>;
@@ -34,6 +35,7 @@ export async function getMintStatus(db: Db, id: number, scope?: string | null) {
     return { status: "inactive" };
   const held =
     j.status === "queued" &&
+    !guests() &&
     !(
       await rows(
         db,
@@ -47,7 +49,11 @@ export async function getMintStatus(db: Db, id: number, scope?: string | null) {
   };
 }
 // Guest mints are held: a queued job runs only once its wallet belongs to a google player. Sent jobs always recover.
-const claimed = sql`(status='sent' or (status='queued' and exists (select 1 from players where wallet=mint_jobs.to_wallet and account_kind='google')))`;
+const guests = () => process.env.MINT_ALL_DISCOVERIES === "true";
+const claimed = () =>
+  guests()
+    ? sql`(status in ('sent','queued'))`
+    : sql`(status='sent' or (status='queued' and exists (select 1 from players where wallet=mint_jobs.to_wallet and account_kind='google')))`;
 export async function processMintQueue(
   db: Db,
   chain: ChainClient,
@@ -71,9 +77,11 @@ export async function processMintQueue(
       .where(
         sql`${
           chain.scope
-            ? sql`scope=${chain.scope} and element_id=${chain.selected ?? -1}`
+            ? chain.all
+              ? sql`scope=${chain.scope}`
+              : sql`scope=${chain.scope} and element_id=${chain.selected ?? -1}`
             : sql`scope is null`
-        } and ${claimed}`,
+        } and ${claimed()}`,
       )
       .orderBy(sql`(status='sent') desc,created_at,element_id`)
       .limit(1);

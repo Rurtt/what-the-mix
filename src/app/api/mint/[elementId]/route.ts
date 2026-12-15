@@ -1,4 +1,4 @@
-import { selectedMint, discoveryScope } from "@/lib/chain/scope";
+import { selectedMint, discoveryScope, mintsAll } from "@/lib/chain/scope";
 import { after } from "next/server";
 import { getDb } from "@/lib/db/client";
 import { getMintStatus } from "@/lib/chain/mintQueue";
@@ -14,9 +14,10 @@ export async function GET(
   const db = await getDb(),
     job = await getMintStatus(db, id, discoveryScope());
   if (!job) return new Response(null, { status: 404 });
-  if (selectedMint() === id) after(() => advance(db));
+  const on = selectedMint() === id || mintsAll();
+  if (on) after(() => advance(db));
   return Response.json({
     ...job,
-    enabled: selectedMint() === id,
+    enabled: on,
   });
 }

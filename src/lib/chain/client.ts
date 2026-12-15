@@ -14,7 +14,7 @@ import { processMintQueue, type MintArgs, type ChainClient } from "./mintQueue";
 import type { HolderReader } from "../combine/rewards";
 import type { Db } from "../db/client";
 import { rpc as client } from "./rpc";
-import { discoveryScope, selectedMint } from "./scope";
+import { discoveryScope, selectedMint, mintsAll } from "./scope";
 export async function verifyDiscovery(
   hash: Hex,
   key: Hex,
@@ -93,8 +93,9 @@ async function connect(): Promise<ChainClient> {
   )
     throw Error("Not minter");
   const scope = discoveryScope(),
-    selected = selectedMint();
-  if (!scope || !selected) throw Error("Mint disabled");
+    selected = selectedMint(),
+    all = mintsAll();
+  if (!scope || !(selected || all)) throw Error("Mint disabled");
   const data = (a: MintArgs) =>
     encodeFunctionData({
       abi,
@@ -106,7 +107,8 @@ async function connect(): Promise<ChainClient> {
     nonce = 0;
   return {
     scope,
-    selected,
+    selected: selected ?? undefined,
+    all,
     async verify(hash, key, token, to) {
       await verifyDiscovery(hash, key, token, to);
     },
@@ -165,7 +167,7 @@ async function connect(): Promise<ChainClient> {
 }
 export async function advance(db: Db) {
   if (
-    !selectedMint() ||
+    !(selectedMint() || mintsAll()) ||
     !(kub.id === 25925
       ? process.env.TESTNET_MINTER_PRIVATE_KEY
       : process.env.MINTER_PRIVATE_KEY)

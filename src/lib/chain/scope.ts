@@ -6,6 +6,16 @@ export function discoveryScope() {
     ? kub.id + ":" + address.toLowerCase()
     : null;
 }
+// Demo mode: mint every WORLD FIRST in this scope, guests included.
+export function mintsAll() {
+  return (
+    !!discoveryScope() &&
+    (testnet
+      ? process.env.ENABLE_TESTNET_MINT
+      : process.env.ENABLE_MAINNET_MINT) === "true" &&
+    process.env.MINT_ALL_DISCOVERIES === "true"
+  );
+}
 export function selectedMint() {
   const id = Number(process.env.APPROVED_MINT_ELEMENT_ID);
   return discoveryScope() &&
