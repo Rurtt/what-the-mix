@@ -1299,3 +1299,288 @@ input::placeholder {
     margin-bottom: 12px;
   }
 }
+/* /me high-score screen */
+.scores {
+  --gold: var(--first);
+  --q: #3d5bff;
+  --bang: #ff3b3b;
+  min-height: 100dvh;
+  padding: 20px max(clamp(16px, 4vw, 48px), (100% - 1080px) / 2) 64px;
+  background:
+    linear-gradient(transparent 50%, #ffffff05 50%) 0 0 / 100% 4px,
+    var(--bg);
+}
+.scores > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  margin-bottom: clamp(32px, 6vw, 64px);
+}
+.scores .back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--dim);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.scores h1 {
+  margin: 0 0 24px;
+  font: clamp(22px, 4.4vw, 44px) / 1.2 var(--pixel);
+  color: var(--neon);
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 0 #0b5d6c;
+}
+.scores table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.scores thead th {
+  padding: 0 12px 12px;
+  border-bottom: 2px solid var(--line);
+  color: var(--dim);
+  font: 10px var(--pixel);
+  text-align: left;
+  text-transform: uppercase;
+}
+.scores thead th:nth-child(4),
+.scores thead th:nth-child(5),
+.scores td.used,
+.scores td.earned {
+  text-align: right;
+}
+.scores td,
+.scores tbody th {
+  padding: 16px 12px;
+  border-bottom: 1px solid #1d1a30;
+  text-align: left;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.scores .rank,
+.scores .used,
+.scores .earned {
+  font: 16px var(--pixel);
+}
+.scores .rank {
+  width: 3.5em;
+  color: var(--dim);
+}
+.scores small {
+  font: 500 13px var(--space);
+  color: var(--dim);
+}
+.scores .item {
+  font-size: 18px;
+  font-weight: 600;
+}
+.scores .item > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scores .item span {
+  font-size: 28px;
+  line-height: 1;
+}
+.scores .item a {
+  color: inherit;
+  text-decoration: none;
+}
+.scores .item a:hover {
+  color: var(--neon);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.scores .tag {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+.scores .when {
+  color: var(--dim);
+  white-space: nowrap;
+}
+.scores .earned {
+  color: #f6f6ff;
+}
+.scores tbody tr.top .rank,
+.scores tbody tr.top .earned {
+  color: var(--gold);
+  text-shadow: 0 3px 0 #7a4b10;
+}
+.scores tbody tr:hover {
+  background: #12101f;
+}
+.mint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+.mint::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+}
+.mint.done {
+  color: var(--neon);
+  text-decoration: none;
+}
+a.mint.done:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.mint.busy {
+  color: var(--gold);
+}
+.mint.held {
+  color: #8fa0ff;
+}
+.scores tfoot th,
+.scores tfoot td {
+  padding: 20px 12px;
+  border-top: 4px double var(--neon);
+  border-bottom: 0;
+  color: var(--neon);
+  vertical-align: baseline;
+}
+.scores tfoot th {
+  font: 16px var(--pixel);
+  text-align: left;
+  text-transform: uppercase;
+}
+.scores tfoot th small {
+  display: block;
+  margin-top: 10px;
+  text-transform: none;
+}
+.scores tfoot .earned {
+  font-size: clamp(18px, 2.4vw, 24px);
+  color: var(--neon);
+}
+.scores tfoot .earned small {
+  display: block;
+  margin-top: 10px;
+}
+.scores .blank {
+  max-width: 34rem;
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.scores .blank p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--dim);
+}
+.scores .blank .found {
+  font: 13px var(--pixel);
+  color: var(--neon);
+}
+@media (max-width: 640px) {
+  .scores thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .scores tr {
+    display: grid;
+    grid-template-columns: 2.4em 1fr auto;
+    grid-template-areas:
+      "rank item earned"
+      ". meta meta";
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 14px 4px;
+    border-bottom: 1px solid #1d1a30;
+  }
+  .scores td,
+  .scores tbody th {
+    padding: 0;
+    border: 0;
+  }
+  .scores .rank {
+    grid-area: rank;
+    width: auto;
+    align-self: center;
+  }
+  .scores .item {
+    grid-area: item;
+    font-size: 16px;
+    min-width: 0;
+  }
+  .scores .item span {
+    font-size: 24px;
+  }
+  .scores .earned {
+    grid-area: earned;
+    align-self: center;
+  }
+  .scores tbody .when,
+  .scores tbody .used {
+    grid-row: 2;
+    font: 500 13px var(--space);
+    color: var(--dim);
+  }
+  .scores tbody .when {
+    grid-column: 2;
+  }
+  .scores tbody .used {
+    grid-column: 3;
+    text-align: right;
+  }
+  .scores tbody .state {
+    grid-row: 3;
+    grid-column: 2 / 4;
+  }
+  .scores tbody .used::before {
+    content: "Used ";
+  }
+  .scores tfoot tr {
+    grid-template-areas:
+      "total total"
+      "used earned";
+    grid-template-columns: auto 1fr;
+    border-top: 4px double var(--neon);
+    border-bottom: 0;
+    padding-top: 18px;
+  }
+  .scores tfoot th,
+  .scores tfoot td {
+    border: 0;
+    padding: 0;
+  }
+  .scores tfoot th {
+    grid-area: total;
+  }
+  .scores tfoot .when,
+  .scores tfoot .state {
+    display: none;
+  }
+  .scores tfoot .used {
+    grid-area: used;
+    text-align: left;
+  }
+  .scores tfoot .earned {
+    grid-area: earned;
+    text-align: right;
+  }
+}
+.myNfts {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--neon);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}

@@ -98,6 +98,11 @@ export function PackPanel({
         />
       </label>
       {nameSave === "failed" && <p role="alert">Couldn’t save. Try again.</p>}
+      <p>
+        <a className="myNfts" href="/me">
+          My NFTs and earnings →
+        </a>
+      </p>
       {me.proofs?.map((item) => (
         <p key={item.id}>
           <Mint {...item} />
