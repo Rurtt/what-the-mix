@@ -9,6 +9,7 @@ import { getBalance } from "@/lib/combine/quota";
 import { view } from "@/lib/combine/combine";
 import { getDailyIngredient } from "@/lib/daily/ingredient";
 import { discoveryUses } from "@/lib/uses";
+import { walletEarnings } from "@/lib/stats";
 export async function GET() {
   const now = new Date();
   const id = await requirePlayer().catch(() => null);
@@ -22,10 +23,7 @@ export async function GET() {
     .innerJoin(elements, eq(elements.id, book.element_id))
     .where(eq(book.player_id, id))
     .orderBy(sql`is_start asc, earned_at desc, elements.id asc`);
-  const [earn] = await rows<{ total: number }>(
-    db,
-    sql`select coalesce(sum((case when a_wallet=${p.wallet} then a_satang else 0 end)+(case when b_wallet=${p.wallet} then b_satang else 0 end)+(case when result_wallet=${p.wallet} then result_satang else 0 end)),0)::int as total from pack_splits`,
-  );
+  const earned = await walletEarnings(db, p.wallet);
   const [receipt] = await db
     .select({
       a: splits.a_satang,
@@ -76,7 +74,7 @@ export async function GET() {
     showName: p.show_name,
     wallet: p.wallet,
     ...(await getBalance(db, id, now)),
-    simulatedEarningsSatang: earn.total,
+    simulatedEarningsSatang: earned,
     receipt,
     book: items.map((r) => view(r.item)),
   });
