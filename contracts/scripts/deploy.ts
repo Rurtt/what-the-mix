@@ -58,14 +58,14 @@ if (name === "Discovery") {
   const token = address(process.env.USDT_ADDRESS),
     treasury = address(process.env.PACK_TREASURY);
   if (
-    process.env.PACK_PRICE_UNITS !== "1000000" ||
+    process.env.PACK_PRICE_UNITS !== "4000" ||
     (await client.readContract({
       address: token,
       abi: erc20Abi,
       functionName: "decimals",
     })) !== 6
   )
-    throw Error("Require one six-decimal USDT");
+    throw Error("Require 0.004 USDT with six decimals");
   if (
     id === "25925" &&
     (address(process.env.TESTNET_BUYER).toLowerCase() ===
@@ -81,7 +81,7 @@ if (name === "Discovery") {
     (
       await viem.deployContract(
         "PackCheckout",
-        [token, treasury, 1000000n],
+        [token, treasury, BigInt(process.env.PACK_PRICE_UNITS)],
         options,
       )
     ).address,

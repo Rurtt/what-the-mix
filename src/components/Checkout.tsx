@@ -1,4 +1,4 @@
-import { kub, explorer, currency } from "@/lib/chain/kub";
+import { kub, explorer, currency, packPrice } from "@/lib/chain/kub";
 import { useState, useEffect } from "react";
 import { purchase } from "@/lib/client/checkout";
 export function Checkout({
@@ -23,14 +23,16 @@ export function Checkout({
   return (
     <section className="packOffer">
       <h3>Mix pack</h3>
-      <p>100 mixes · 1 {currency}</p>
+      <p>
+        100 mixes · {packPrice} {currency}
+      </p>
       <small>{network}</small>
       <details className="payment-info">
         <summary>Fees & rewards</summary>
         <p>
-          You get 100 combines. The game treasury receives 1 {currency}. Your
-          wallet also pays network fees in {kub.nativeCurrency.symbol} for
-          approval, if needed, and purchase.
+          You get 100 combines. The game treasury receives {packPrice}{" "}
+          {currency}. Your wallet also pays network fees in{" "}
+          {kub.nativeCurrency.symbol} for approval, if needed, and purchase.
         </p>
         <p>
           The game sponsors discovery minting. NFT holders can equip a badge and

@@ -16,7 +16,7 @@ vi.mock("@/lib/chain/rpc", () => ({
     estimateGas: async () => 50000n,
     waitForTransactionReceipt: async () => receipt(),
     readContract: async ({ functionName }: { functionName: string }) =>
-      ({ decimals: 6, balanceOf: 1000000n, allowance: 0n })[
+      ({ decimals: 6, balanceOf: 4000n, allowance: 0n })[
         functionName as "decimals"
       ],
   },
@@ -35,7 +35,7 @@ test.each([false, true])(
       vi.fn(async () =>
         Response.json({
           buyer,
-          amount: "1000000",
+          amount: "4000",
           shop: "0x" + "2".repeat(40),
           token: "0x" + "3".repeat(40),
           order: "0x" + "1".repeat(64),

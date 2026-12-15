@@ -1,4 +1,4 @@
-import { defineChain, keccak256, toBytes } from "viem";
+import { formatUnits, defineChain, keccak256, toBytes } from "viem";
 export const mainnet = defineChain({
   id: 96,
   name: "KUB Mainnet",
@@ -36,5 +36,6 @@ export const solEndpoint = "https://api." + solCluster + ".solana.com";
 export const solGenesis = testnet
   ? "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
   : "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
-export const packUnits = "1000000";
+export const packUnits = "4000";
+export const packPrice = formatUnits(BigInt(packUnits), 6);
 export const currency = testnet ? "mock USDT" : "USDT";
