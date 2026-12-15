@@ -1,5 +1,6 @@
 import {
   errors,
+  decodeJwt,
   createRemoteJWKSet,
   jwtVerify,
   type JWTVerifyGetKey,
@@ -8,14 +9,19 @@ import { secp256k1 } from "@noble/curves/secp256k1";
 import { publicKeyToAddress } from "viem/accounts";
 import type { Address } from "viem";
 
-// Web3Auth social-login identity tokens (docs.metamask.com/embedded-wallets/authentication/id-token/).
+// SDK v11 uses Citadel on Sapphire. See https://builder.metamask.com/t/3506
 export const WEB3AUTH_ISSUER = "https://api-auth.web3auth.io";
 const WEB3AUTH_JWKS = new URL("https://api-auth.web3auth.io/jwks");
+const CITADEL_ISSUER = "web3auth.io";
+const CITADEL_JWKS = new URL(
+  "https://api.web3auth.io/citadel-service/.well-known/jwks.json",
+);
 let remote: JWTVerifyGetKey | undefined;
+let citadel: JWTVerifyGetKey | undefined;
 
 type Wallet = { public_key?: unknown; type?: unknown; curve?: unknown };
 
-/** True only if the token is a valid Web3Auth token for this project whose app wallet is `address`. Never throws. */
+/** True only if the token is a valid Web3Auth token for this project whose EVM wallet is `address`. Never throws. */
 export async function verifyGoogleToken(
   idToken: string,
   address: Address,
@@ -32,17 +38,26 @@ export async function verifyGoogleToken(
   };
   if (!audience) return fail("client-id-missing");
   try {
+    // Unverified issuer only selects a fixed key set. Verify that same issuer below.
+    const issuer = decodeJwt(idToken).iss;
+    if (issuer !== CITADEL_ISSUER && issuer !== WEB3AUTH_ISSUER)
+      return fail("issuer");
+    const v11 = issuer === CITADEL_ISSUER;
     const { payload } = await jwtVerify(
       idToken,
-      opts.jwks ?? (remote ??= createRemoteJWKSet(WEB3AUTH_JWKS)),
-      { issuer: WEB3AUTH_ISSUER, audience, algorithms: ["ES256"] },
+      opts.jwks ??
+        (v11
+          ? (citadel ??= createRemoteJWKSet(CITADEL_JWKS))
+          : (remote ??= createRemoteJWKSet(WEB3AUTH_JWKS))),
+      { issuer, audience, algorithms: ["ES256"] },
     );
     const wallets = payload.wallets;
     if (!Array.isArray(wallets)) return fail("wallets-missing");
     let reason = "app-key-missing";
     const matched = wallets.some((w: Wallet) => {
       if (
-        w?.type !== "web3auth_app_key" ||
+        (w?.type !== "web3auth_app_key" &&
+          !(v11 && w?.type === "web3auth_threshold_key")) ||
         w.curve !== "secp256k1" ||
         typeof w.public_key !== "string"
       )

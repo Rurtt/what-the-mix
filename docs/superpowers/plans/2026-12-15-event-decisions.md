@@ -92,3 +92,9 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 
 - [x] Reproduced No EOA when cached connector reports connected before provider exists. Gate on ethereumProvider. 27 auth tests, typecheck and scoped lint passed. Isolated Edge with synthetic stale cache reached Google twice, including after popup cancellation.
 - [ ] Verify real guest link after refresh. Earlier HTTP 401 remains unresolved until a new authenticated attempt reaches the server. Preserve guest storage.
+
+### 15 Dec 2026 · Codex · Web3Auth v11 server verification
+
+- [x] Latest live attempt reached nonce 200 and link/verify 401. Link logged key-unavailable. Added issuer-pinned Citadel JWKS and v11 EVM wallet matching. Legacy issuer remains pinned to its original key set.
+- [x] Reproduced 401 before fix. Signed synthetic v11 credentials now link and sign back into same player through both routes with isolated PGlite. Forged, wrong-project and mismatched issuer credentials rejected. 49 tests passed, typecheck and scoped lint passed. Local verifier resolved both live Citadel keys and rejected unrelated signatures.
+- [ ] Actual Google account success still unobserved. No user token captured. No deployment, push, migration or shared DB change.
