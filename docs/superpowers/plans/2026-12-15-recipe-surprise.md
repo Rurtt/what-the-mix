@@ -46,7 +46,7 @@ Four failures before client change (lazy success, double rejection, exhausted re
 - [x] Add a local-only comparison script `scripts/review-recipes.ts` with injected `createInventor`, no database imports and no writes to recipes. Default to fixtures. Live mode must be explicit. Store baseline prompt from Task 1 SHA and compare with candidate using identical provider/model settings. Never print credentials. Bound the comparison to 24 primary calls and at most 24 retries total, no automatic warm-up. A local comparison does not debit app DB counters. Record external usage separately.
 - [ ] Use held-out pairs: Rain + Rain, Mirror + Mirror, Clock + Clock, Cloud + Cloud, Volcano + Volcano, Cat + Keyboard, Ghost + Elevator, Bread + Fire, Fish + Bicycle, Robot + Vacation, Snow + Sun, Moon + Cheese. Replace overlaps if any entered the actual prompt. Record anonymized A/B outputs, errors, elapsed time and reviewer scores. Do not infer human scores from tests.
 - [ ] Apply spec thresholds. If the candidate loses, keep baseline and record why. Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`. Run `node scripts/sandbox-check.mjs` against the local app with mocked traffic. Confirm one free guest mix, one repeat and one refund at 390 and 1440 px.
-- [ ] Record SHA, sample results, failed cases and next blocker in the handoff. No live provider test means quality remains unverified. Commit only reviewed code, tests and safe evidence. Return to event Step 3.
+- [x] Record SHA, sample results, failed cases and next blocker in the handoff. No live provider test means quality remains unverified. Commit only reviewed code, tests and safe evidence. Return to event Step 3.
 
 ### Task 3 local evidence
 

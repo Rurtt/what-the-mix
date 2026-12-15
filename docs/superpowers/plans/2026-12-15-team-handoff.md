@@ -34,7 +34,14 @@ One pack buys 100 combines for 1 USDT. The game treasury receives 1 USDT gross. 
 
 ## Update after each work session
 
-- [ ] Date, Bangkok time, writer, branch and tested commit
-- [ ] Checks passed, failures and work left unverified
-- [ ] Approved actions and public links in event evidence, never credentials
-- [ ] Remaining blocker, owner and next action
+- [x] Date, Bangkok time, writer, branch and tested commit
+- [x] Checks passed, failures and work left unverified
+- [x] Approved actions and public links in event evidence, never credentials
+- [x] Remaining blocker, owner and next action
+
+### 15 Dec 2026 · 13:40 Bangkok · Codex · codex/ai-crafting-arcade
+
+- Tested checkpoint 9cefc94 includes bf1dcb3 and 7cb5092. At 74fb2b2, 162 app tests, clean typecheck, 37 recipe baseline tests and 3 local contract tests passed. Mock popup cancellation, slow link, guest hold, first referral and duplicate prevention covered. Real Google login and session restoration still unverified.
+- Final 183 app tests, typecheck, lint, production build and Edge sandbox passed. Isolated browser fixtures at 390, 1440 and 1920 confirmed one free mix, refund, free repeat and held mint after reload. Initial typecheck and build overlapped intentionally missing test modules and passed on rerun. Local /api/network returned 25925 at block 37433295 with signing disabled. Journal lists 0002_kub_mainnet, 0003_guest_claim and 0004_referrals. Local production metadata requires completed scoped mint jobs. Hosted schema and public build not verified.
+- Rain + Rain produced synthetic Mega Rain vs Fixture. Zero external AI calls. No real quality verdict. See recipe plan for blind scoring. No shared database changes, public actions, approvals or new links. Legacy queue untouched.
+- No active code edits. Preserve existing AGENTS.md, CLAUDE.md, docs/event-facts.md, docs/handoff.md, untracked KUB spec, env.local and neon. Next action for Pong is to identify isolated Testnet database and real HTTPS metadata host via secure settings. Codex verifies target before requesting separate approval for each migration or deployment. Still need Web3Auth origin, dedicated signer, verified buyer, distinct treasury and organizer answers.
