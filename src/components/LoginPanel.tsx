@@ -27,9 +27,14 @@ export function LoginPanel({
         await start(signer);
         set("");
       }
-    } catch {
+    } catch (error) {
+      console.error("Google sign-in failed", error);
       if (id === attempt.current)
-        set("Google unavailable. Guest play is ready.");
+        set(
+          "Google unavailable (" +
+            (error instanceof Error ? error.message : String(error)).slice(0, 120) +
+            "). Guest play is ready.",
+        );
     } finally {
       clearTimeout(timer);
     }
