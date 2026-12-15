@@ -4,6 +4,8 @@ Decided by Pong in a Claude chat. Read this after `docs/superpowers/specs/2026-1
 
 Submissions close 17:40 Bangkok. The entry is editable until then: submit a working version early, then improve it.
 
+[Latest team handoff](2026-12-15-team-handoff.md) · [Recipe design](../specs/2026-12-15-recipe-surprise.md) · [Local execution plan](2026-12-15-recipe-surprise.md)
+
 ## 0. Workspace rules (why chat and Codex drifted)
 - Only workspace: `C:\Users\Acer\Desktop\BitKub Hackathon\what-the-mix`, branch `codex/ai-crafting-arcade`. Ignore `D:\BitKub Hackathon\what-the-mix`.
 - Source of truth: git history and the plan checkboxes, not chat summaries. Tick each box with its test result when done.

@@ -1,0 +1,40 @@
+# What the Mix?! · Pong, Claude and Codex handoff
+
+15 Dec 2026 · Bangkok · Shared checkpoint after 403f072. Planning only. Read [event decisions](2026-12-15-event-decisions.md) first. They override the earlier [KUB spec](../specs/2026-12-15-kub.md) and [KUB plan](2026-12-15-kub.md). Keep event evidence there. [Guest claim](2026-12-15-guest-claim.md) · [Recipe spec](../specs/2026-12-15-recipe-surprise.md) · [Recipe plan](2026-12-15-recipe-surprise.md)
+
+## Next chat
+
+> Work only in `C:\Users\Acer\Desktop\BitKub Hackathon\what-the-mix` on `codex/ai-crafting-arcade`. Read AGENTS.md, this handoff and event decisions. Check Git status and recent commits. Recheck claim integration first. Resume Testnet readiness. If blocked on external setup, execute the local recipe plan test-first. Show Pong one short progress update per milestone. Ask separately before every Neon migration, push, deployment and public transaction. Never submit or publish without Pong's approval. Preserve unrelated changes and the 15 legacy jobs.
+
+Pong decides product scope, wallets and releases. Claude owns decision notes, organizer answers and pitch. Codex owns implementation and tests. No simultaneous code edits. Before switching writers, record last commit, exact checks, open files and one next action here. Git and checked evidence are shared. Chat history is not.
+
+## What exists
+
+| Evidence | Current meaning |
+|---|---|
+| a679c20, 8e94ad7 | Guest mint hold and Google claim UI. Guest gets 15 free combines per Bangkok day, Google gets 25. Verify actual login and reload. |
+| 7427449 | Testnet is default. Login, explorer, scoped mint, mock checkout and Solana Devnet follow network choice. Chain reads succeeded. |
+| edcaa80 | Referral credits on first successful mix. +5 per friend, at most 5 friends per Bangkok day. Local migration only. 155 app tests, 3 contract tests, build and browser checks recorded before next commit. |
+| 403f072 | Later claim timeout and held-mint display changes. Previous full test count cannot certify this revision. |
+| Public evidence | Old Vercel build c8e1ef7 reads legacy token IDs. No new deployment, confirmed public mint, USDT payment or Solana proof recorded in event checklist. Check again before assuming status. |
+
+## Work order
+
+1. **Codex, local now.** Check `git status -sb` and `git log -8 --oneline`. Preserve all other edits, especially untracked credentials. Run `npm test`, `npm run typecheck` and `npm --prefix contracts test` in a clean environment. Check guest hold, Google cancel, slow link, reload, one referral reward and no duplicate credit. Record results against exact SHA.
+2. **Pong, in parallel.** Confirm organizer-approved USDT address, whether Superteam accepts the signed Memo, and what qualifies for the partner booster. Pick separate Testnet buyer and treasury public addresses. Suggested treasury is Testnet deployer. Use a verified Google buyer, never a disposable guest. Configure Web3Auth allowed origins and dedicated Testnet signer via secure settings. Never paste keys into chat.
+3. **Codex, Testnet first.** Prepare isolated rehearsal DB and real public HTTPS metadata host. Pong declined placeholders. Verify current migration history, including 0002_kub_mainnet, 0003_guest_claim and 0004_referrals. Older guest notes calling guest claim 0002 are stale. No shared Neon rehearsal. Ask before each migration or deployment. Use `NEXT_PUBLIC_KUB_CHAIN_ID=25925` at build and runtime and verify `/api/network`. Keep signing off. Confirm metadata route reads scoped jobs. After deploying Discovery, configure its address and verify token JSON and image after the approved mint.
+4. **Public rehearsal, one approval at a time.** Deploy Discovery, then MockUSDT to the verified buyer, then PackCheckout using that token and distinct treasury. Approve one selected new mint, verify owner and badge. Approve mock allowance and buy separately. Verify 100 credits, spend one and verify 99. Approve one Devnet Memo and verify foil after reload. Record each hash and explorer link. Stop on a wrong chain, stale address or unknown recipient. Never replay legacy jobs.
+5. **While externally blocked.** Use the [recipe plan](2026-12-15-recipe-surprise.md). Keep Gemini, emojis and local audio. Existing results persist. No mass regeneration. Optional offline ElevenLabs review only after core proof is safe. No sponsor points claimed without confirmation.
+6. **Mainnet and submission.** After Testnet proof, confirm treasury, eligible six-decimal token, funding and deployment tooling advisories. Use separate database, secrets and build for chain 96. Recheck Istanbul bytecode, legacy gas pricing and Solana mainnet-beta. Obtain separate approvals again. Record Discovery address and successful game call, checkout address and purchase hash, and both proof links. Save playable entry early with Pong's approval. Include public app, source, Developer Center, cover, screenshots, video and AI evidence. Check links signed out.
+7. **Bangkok cutoffs.** Fixed-price trading only if core game and both live bonuses are saved by 16:00. Otherwise pitch V2. Hide unfinished trading by 17:15. Submission closes 17:40. Auctions stay V2. Do not replace foil with a cross-chain auction during the event.
+
+## Pitch truth
+
+One pack buys 100 combines for 1 USDT. The game treasury receives 1 USDT gross. The player also pays network fees in KUB. The platform sponsors approved discovery minting. KUB gains network activity. NFT owners receive attribution, badge eligibility and optional foil, with no automatic pack royalties. Simulated satang are not payouts. Solana records a proof, not a bridged NFT. Describe features as live only after explorer verification.
+
+## Update after each work session
+
+- [ ] Date, Bangkok time, writer, branch and tested commit
+- [ ] Checks passed, failures and work left unverified
+- [ ] Approved actions and public links in event evidence, never credentials
+- [ ] Remaining blocker, owner and next action
