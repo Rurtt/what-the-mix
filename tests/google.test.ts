@@ -35,10 +35,17 @@ test("reject different chain, verify EOA personal sign", async () => {
 test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () => {
   const account = privateKeyToAccount(generatePrivateKey());
   const getAuthTokenInfo = vi.fn(async () => ({ idToken: "id.token.jwt" }));
+  const configured = vi.fn();
   vi.doMock("@web3auth/modal", () => ({
     WALLET_CONNECTORS: { AUTH: "auth" },
-    WEB3AUTH_NETWORK: { SAPPHIRE_MAINNET: "sapphire_mainnet" },
+    WEB3AUTH_NETWORK: {
+      SAPPHIRE_MAINNET: "sapphire_mainnet",
+      SAPPHIRE_DEVNET: "sapphire_devnet",
+    },
     Web3Auth: class {
+      constructor(options: unknown) {
+        configured(options);
+      }
       connected = true;
       connection = {
         ethereumProvider: {
@@ -58,6 +65,14 @@ test("getWeb3AuthSigner result carries idToken from getAuthTokenInfo", async () 
   const { getWeb3AuthSigner: fresh } =
     await import("@/lib/auth/web3authSigner");
   const signer = await fresh();
+  expect(configured).toHaveBeenCalledWith(
+    expect.objectContaining({
+      clientId: "client",
+      web3AuthNetwork:
+        kub.id === 25925 ? "sapphire_devnet" : "sapphire_mainnet",
+      defaultChainId: "0x" + kub.id.toString(16),
+    }),
+  );
   expect(signer.address).toBe(account.address);
   expect(signer.idToken).toBe("id.token.jwt");
   expect(getAuthTokenInfo).toHaveBeenCalled();

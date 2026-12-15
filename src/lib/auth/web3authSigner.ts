@@ -1,6 +1,6 @@
 import { isAddress, isHex, toHex } from "viem";
 import type { Signer } from "./guestWallet";
-import { kub } from "../chain/kub";
+import { kub, testnet } from "../chain/kub";
 type Provider = {
   request: (args: { method: string; params?: string[] }) => Promise<unknown>;
 };
@@ -40,7 +40,9 @@ async function connectWallet() {
     await import("@web3auth/modal");
   const wallet = new Web3Auth({
     clientId,
-    web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_MAINNET,
+    web3AuthNetwork: testnet
+      ? WEB3AUTH_NETWORK.SAPPHIRE_DEVNET
+      : WEB3AUTH_NETWORK.SAPPHIRE_MAINNET,
     defaultChainId: toHex(kub.id),
     chains: [
       {
