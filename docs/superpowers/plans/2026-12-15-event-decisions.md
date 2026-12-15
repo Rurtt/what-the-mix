@@ -98,3 +98,9 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 - [x] Latest live attempt reached nonce 200 and link/verify 401. Link logged key-unavailable. Added issuer-pinned Citadel JWKS and v11 EVM wallet matching. Legacy issuer remains pinned to its original key set.
 - [x] Reproduced 401 before fix. Signed synthetic v11 credentials now link and sign back into same player through both routes with isolated PGlite. Forged, wrong-project and mismatched issuer credentials rejected. 49 tests passed, typecheck and scoped lint passed. Local verifier resolved both live Citadel keys and rejected unrelated signatures.
 - [ ] Actual Google account success still unobserved. No user token captured. No deployment, push, migration or shared DB change.
+
+### 15 Dec 2026 · Codex · Live local Google confirmation
+
+- [x] After 8376f90, localhost logged POST /api/auth/link 200 and POST /api/auth/verify 200. Read-only Testnet aggregate confirmed one Google player, owning Firework. Current browser cookie and buyer wallet not independently confirmed.
+- [x] Remote default branch codex/ai-crafting-arcade and existing Vercel production build both c8e1ef7. Keep legacy Neon and 15 jobs intact. No release action taken.
+- [ ] Isolate Testnet hosting and confirm Git deployment settings before push. Mainnet requires separate database, build and approvals.
