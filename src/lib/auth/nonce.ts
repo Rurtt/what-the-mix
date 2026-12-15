@@ -20,6 +20,7 @@ export async function verifyLogin(
     nonce: string;
     now: Date;
     signature: Hex;
+    google?: boolean;
   },
 ) {
   if (
@@ -40,8 +41,16 @@ export async function verifyLogin(
     const wallet = p.address.toLowerCase();
     const [player] = await tx
       .insert(players)
-      .values({ wallet, handle: randomHandle() })
-      .onConflictDoUpdate({ target: players.wallet, set: { wallet } })
+      .values({
+        wallet,
+        handle: randomHandle(),
+        account_kind: p.google ? "google" : "guest",
+      })
+      // Upgrade to google on a verified Google login; never downgrade.
+      .onConflictDoUpdate({
+        target: players.wallet,
+        set: p.google ? { wallet, account_kind: "google" } : { wallet },
+      })
       .returning();
     await tx.execute(
       sql`insert into player_elements(player_id,element_id) select ${player.id},id from elements where is_start on conflict do nothing`,

@@ -4,7 +4,8 @@ import { createTestDb } from "./helpers/db";
 import { loginMessage } from "@/lib/auth/message";
 import { APP_NAME } from "@/config/game";
 import { verifyLogin, createNonce, AuthError } from "@/lib/auth/nonce";
-import { book } from "@/lib/db/schema";
+import { book, players } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 let db: Awaited<ReturnType<typeof createTestDb>>;
 beforeAll(async () => {
   db = await createTestDb();
@@ -48,4 +49,48 @@ test.each([
   await expect(
     verifyLogin(db, { ...(await signed()), ...change }),
   ).rejects.toThrow(AuthError);
+});
+async function signedBy(who: ReturnType<typeof account>) {
+  const p = {
+    origin: "https://game.test",
+    address: who.address,
+    nonce: await createNonce(db, now),
+  };
+  return {
+    ...p,
+    now,
+    signature: await who.signMessage({ message: loginMessage(p) }),
+  };
+}
+const kindOf = async (id: number) =>
+  (await db.select().from(players).where(eq(players.id, id)))[0].account_kind;
+test("login without google creates guest", async () => {
+  const { playerId } = await verifyLogin(db, await signedBy(account()));
+  expect(await kindOf(playerId)).toBe("guest");
+});
+test("login with google creates google", async () => {
+  const { playerId } = await verifyLogin(db, {
+    ...(await signedBy(account())),
+    google: true,
+  });
+  expect(await kindOf(playerId)).toBe("google");
+});
+test("google login upgrades existing guest row", async () => {
+  const who = account();
+  const guest = await verifyLogin(db, await signedBy(who));
+  const google = await verifyLogin(db, {
+    ...(await signedBy(who)),
+    google: true,
+  });
+  expect(google.playerId).toBe(guest.playerId);
+  expect(await kindOf(guest.playerId)).toBe("google");
+});
+test("guest login never downgrades google", async () => {
+  const who = account();
+  const { playerId } = await verifyLogin(db, {
+    ...(await signedBy(who)),
+    google: true,
+  });
+  await verifyLogin(db, await signedBy(who));
+  expect(await kindOf(playerId)).toBe("google");
 });

@@ -86,15 +86,15 @@
 - Consumes: `verifyGoogleToken` (Task 2).
 - Produces: `verifyLogin(db, p & { google?: boolean })`. When `google` is true, insert or upgrade with `account_kind='google'`. Otherwise new rows are `guest` and existing rows keep their kind.
 
-- [ ] **Step 1: Write failing tests** in `tests/auth.test.ts`:
+- [x] **Step 1: Write failing tests** in `tests/auth.test.ts`:
   - `login without google creates guest`.
   - `login with google creates google`.
   - `google login upgrades existing guest row` (same id).
   - `guest login never downgrades google`.
-- [ ] **Step 2: Run** `npx vitest run tests/auth.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** On conflict set `account_kind` to `'google'` only when `google` is true, else keep the existing value. In the route add optional `idToken: z.string().max(8192)`. If present and `verifyGoogleToken` is false, return 401. Pass `google: true` when it's valid.
-- [ ] **Step 4: Run** `npx vitest run tests/auth.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: mark verified Google logins`.
+- [x] **Step 2: Run** `npx vitest run tests/auth.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** On conflict set `account_kind` to `'google'` only when `google` is true, else keep the existing value. In the route add optional `idToken: z.string().max(8192)`. If present and `verifyGoogleToken` is false, return 401. Pass `google: true` when it's valid.
+- [x] **Step 4: Run** `npx vitest run tests/auth.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `feat: mark verified Google logins`.
 
 ### Task 4: link guest to Google (swap)
 
