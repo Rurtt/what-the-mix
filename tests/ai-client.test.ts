@@ -19,6 +19,7 @@ const env = {
 };
 const a = { name: "Fire", emoji: "🔥" },
   b = { name: "Ice", emoji: "🧊" };
+const valid = { name: "Steam", emoji: "💨" };
 const answer = (content: string) =>
   Response.json({ choices: [{ message: { content } }] });
 test("model and JSON names, invalid retry", async () => {
@@ -33,9 +34,9 @@ test("model and JSON names, invalid retry", async () => {
     });
     expect(body.messages[1].content).toContain("Ice");
     expect(body.messages[1].content).toContain("Fire");
-    return answer(++calls === 1 ? "{}" : JSON.stringify(b));
+    return answer(++calls === 1 ? "{}" : JSON.stringify(valid));
   });
-  expect(await invent(a, b)).toEqual(b);
+  expect(await invent(a, b)).toEqual(valid);
 });
 test.each([429, 500])("HTTP %i never leaks key", async (status) => {
   const r = createInventor(
@@ -130,7 +131,7 @@ test.each([
   let sent: Record<string, unknown> = {};
   await createInventor({ ...env, model }, async (_, params) => {
     sent = JSON.parse(String(params?.body));
-    return answer(JSON.stringify(b));
+    return answer(JSON.stringify(valid));
   })(a, b);
   expect(sent.reasoning_effort).toBe(effort);
 });
@@ -158,15 +159,15 @@ test.each([429, 500])("HTTP %i moves to the next key", async (status) => {
   const invent = createFailover(keys("k1", "k2", "k3"), async (_, o) => {
     used.push(keyOf(o));
     return keyOf(o) === "k2"
-      ? answer(JSON.stringify(b))
+      ? answer(JSON.stringify(valid))
       : new Response("", { status });
   });
-  expect(await invent(a, b, debit)).toEqual(b);
+  expect(await invent(a, b, debit)).toEqual(valid);
   expect(used).toEqual(["k1", "k2"]);
   expect(debit).toHaveBeenCalledTimes(1);
 });
 test("healthy first key is the only one used", async () => {
-  const send = vi.fn(async () => answer(JSON.stringify(b)));
+  const send = vi.fn(async () => answer(JSON.stringify(valid)));
   await createFailover(keys("k1", "k2"), send)(a, b);
   expect(send).toHaveBeenCalledTimes(1);
 });
@@ -193,10 +194,10 @@ test("hung key leaves time for backup, total stays 8s", async () => {
   try {
     const hang = () => new Promise<Response>(() => {});
     const ok = createFailover(keys("k1", "k2"), async (_, o) =>
-      keyOf(o) === "k1" ? hang() : answer(JSON.stringify(b)),
+      keyOf(o) === "k1" ? hang() : answer(JSON.stringify(valid)),
     )(a, b);
     await vi.advanceTimersByTimeAsync(5000);
-    expect(await ok).toEqual(b);
+    expect(await ok).toEqual(valid);
     const dead = expect(
       createFailover(keys("k1", "k2", "k3"), hang)(a, b),
     ).rejects.toThrow(InventError);
@@ -227,4 +228,38 @@ test("numbered keys reuse the main endpoint unless overridden", () => {
   expect(providers({ ...main, AI_BASE_URL: "fake", AI_API_KEY: "k" })).toEqual(
     [],
   );
+});
+
+const storm = { name: "Storm", emoji: "⛈️" };
+const lazy = JSON.stringify({ name: "Gigastorm", emoji: "🌩️" });
+test("retry once with fixed correction and no rejected text", async () => {
+  const prompts: string[] = [];
+  const debit = vi.fn(async () => {});
+  const blackout = { name: "Blackout", emoji: "🔌" };
+  const invent = createInventor(env, async (_, init) => {
+    prompts.push(JSON.parse(String(init?.body)).messages[0].content);
+    return answer(prompts.length === 1 ? lazy : JSON.stringify(blackout));
+  });
+  expect(await invent(storm, storm, debit)).toEqual(blackout);
+  expect(prompts).toHaveLength(2);
+  expect(prompts[1]).toContain(prompts[0]);
+  expect(prompts[1].slice(prompts[0].length)).toMatch(/consequence|wordplay/i);
+  expect(prompts[1]).not.toContain("Gigastorm");
+  expect(debit).toHaveBeenCalledTimes(1);
+});
+test("two lazy results fail closed", async () => {
+  const send = vi.fn(async () => answer(lazy));
+  await expect(createInventor(env, send)(storm, storm)).rejects.toThrow(
+    InventError,
+  );
+  expect(send).toHaveBeenCalledTimes(2);
+});
+test("no retry call when daily budget is gone", async () => {
+  const send = vi.fn(async () => answer(lazy));
+  await expect(
+    createInventor(env, send)(storm, storm, async () => {
+      throw new BusyError();
+    }),
+  ).rejects.toThrow(BusyError);
+  expect(send).toHaveBeenCalledTimes(1);
 });

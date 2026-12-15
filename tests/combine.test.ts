@@ -1,3 +1,4 @@
+import { createInventor } from "@/lib/ai/client";
 import { test, expect, vi } from "vitest";
 import { db, now, balance, later, tomorrow } from "./helpers/game";
 import { play, steam } from "./helpers/play";
@@ -109,4 +110,43 @@ test("lost acknowledgement after commit cannot produce a false refund notice", a
   } finally {
     spy.mockRestore();
   }
+});
+
+test("two size-only answers refund guest without creating a result or mint", async () => {
+  const before = await db.select().from(elements);
+  const invent = createInventor(
+    { model: "fixture", baseUrl: "https://example.test", apiKey: "fixture" },
+    async () =>
+      Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ name: "Mega Fire", emoji: "🔥" }),
+            },
+          },
+        ],
+      }),
+  );
+  expect(await play(1, 2, 1, invent)).toMatchObject({ code: "FIZZLED" });
+  expect((await getBalance(db, 1, now)).freeLeft).toBe(15);
+  expect(await db.select().from(ai)).toMatchObject([{ count: 2 }]);
+  expect(await db.select().from(elements)).toEqual(before);
+  expect(await db.select().from(recipes)).toHaveLength(0);
+  expect(await db.select().from(jobs)).toHaveLength(0);
+});
+test("saved Gigastorm survives reversed reuse without generation", async () => {
+  const old = { name: "Gigastorm", emoji: "🌩️" };
+  await play(1, 2, 1, async () => old);
+  const existing = await db.select().from(jobs);
+  const unused = vi.fn(steam);
+  expect(await play(2, 1, 1, unused)).toMatchObject({
+    charged: false,
+    element: old,
+  });
+  expect(await play(2, 1, 2, unused)).toMatchObject({
+    worldFirst: false,
+    element: old,
+  });
+  expect(unused).not.toHaveBeenCalled();
+  expect(await db.select().from(jobs)).toEqual(existing);
 });

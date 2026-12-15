@@ -1,6 +1,7 @@
 import { GAME } from "@/config/game";
 import { InventError, BusyError, type Inventor } from "./types";
-import { prompt } from "./prompt";
+import { prompt, correction } from "./prompt";
+import { isLazyResult } from "./surprise";
 import { parseInvention } from "./validate";
 import { fakeInventor } from "./fake";
 type Provider = { model: string; apiKey: string; baseUrl: string };
@@ -8,6 +9,7 @@ export function createInventor(
   env: Provider,
   fetchFn = fetch,
   timeoutMs: number = GAME.AI_TIMEOUT_MS,
+  rules = { prompt, correction, isLazyResult },
 ): Inventor {
   return async (a, b, beforeRetry) => {
     const controller = new AbortController();
@@ -37,7 +39,13 @@ export function createInventor(
                 reasoning_effort: "low",
               }),
               messages: [
-                { role: "system", content: prompt },
+                {
+                  role: "system",
+                  content:
+                    attempt && rules.correction
+                      ? rules.prompt + "\n" + rules.correction
+                      : rules.prompt,
+                },
                 { role: "user", content: JSON.stringify([a.name, b.name]) },
               ],
             }),
@@ -48,7 +56,8 @@ export function createInventor(
         if (!r.ok) throw new InventError();
         const body = await Promise.race([r.json(), deadline]);
         const parsed = parseInvention(body?.choices?.[0]?.message?.content);
-        if (parsed) return parsed;
+        if (parsed && !rules.isLazyResult(a.name, b.name, parsed.name))
+          return parsed;
       }
       throw new InventError();
     } catch (e) {

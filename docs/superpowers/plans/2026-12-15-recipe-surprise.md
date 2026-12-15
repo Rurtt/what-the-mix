@@ -34,10 +34,12 @@ Evidence at 74fb2b2: 37/37 focused, 162/162 full, clean typecheck and 3/3 contra
 
 ## Task 2 · Fix generation and retries
 
-- [ ] Implement `isLazyResult` using normalized comparisons and a small explicit modifier list such as big, bigger, giant, mega, giga, super, ultra and massive. Compare stripped and original forms of both inputs. Avoid treating single words that only look prefixed as generic banned terms. No new dependencies.
-- [ ] In `tests/ai-client.test.ts` mock two responses. Reject Gigastorm, then accept Blackout. Assert a corrective second prompt, exactly two fetches, one retry debit, unchanged JSON shape and no raw rejected text interpolated into instructions. Cover two rejected results, no retry budget, timeout, 429 and existing failover behavior. Watch new tests fail before editing client.
-- [ ] Update `src/lib/ai/prompt.ts` using the spec. Keep the tested phrase “uses both items”. In `src/lib/ai/client.ts` accept only parsed non-lazy answers. On retry request a different consequence or wordplay, keeping safety and format. Use current `beforeRetry` and deadline. Preserve `InventError` and `BusyError` behavior.
-- [ ] Extend `tests/combine.test.ts` for failed generation refund, no bogus element or mint, reversed pair reuse, and preexisting Gigastorm remaining untouched. Reuse existing concurrency tests. Run `npm test -- tests/ai-surprise.test.ts tests/ai-client.test.ts tests/ai-validate.test.ts tests/combine.test.ts tests/quota.test.ts`. Commit scoped changes after green.
+- [x] Implement `isLazyResult` using normalized comparisons and a small explicit modifier list such as big, bigger, giant, mega, giga, super, ultra and massive. Compare stripped and original forms of both inputs. Avoid treating single words that only look prefixed as generic banned terms. No new dependencies.
+- [x] In `tests/ai-client.test.ts` mock two responses. Reject Gigastorm, then accept Blackout. Assert a corrective second prompt, exactly two fetches, one retry debit, unchanged JSON shape and no raw rejected text interpolated into instructions. Cover two rejected results, no retry budget, timeout, 429 and existing failover behavior. Watch new tests fail before editing client.
+- [x] Update `src/lib/ai/prompt.ts` using the spec. Keep the tested phrase “uses both items”. In `src/lib/ai/client.ts` accept only parsed non-lazy answers. On retry request a different consequence or wordplay, keeping safety and format. Use current `beforeRetry` and deadline. Preserve `InventError` and `BusyError` behavior.
+- [x] Extend `tests/combine.test.ts` for failed generation refund, no bogus element or mint, reversed pair reuse, and preexisting Gigastorm remaining untouched. Reuse existing concurrency tests. Run `npm test -- tests/ai-surprise.test.ts tests/ai-client.test.ts tests/ai-validate.test.ts tests/combine.test.ts tests/quota.test.ts`. Commit scoped changes after green.
+
+Four failures before client change (lazy success, double rejection, exhausted retry, refund). Focused suite passed 66/66 including deadline, failover, concurrency and saved pairs. Updated older success fixtures that echoed Ice.
 
 ## Task 3 · Evaluate for demo
 
