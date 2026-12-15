@@ -127,11 +127,11 @@
 **Interfaces:**
 - Produces: `processMintQueue` picks a `queued` job only if `to_wallet` matches a `players.wallet` with `account_kind='google'`. `sent` jobs are picked as before.
 
-- [ ] **Step 1: Write failing tests**: `guest queued job is skipped` (fake chain `signMint` never called). `same job mints after the owner becomes google`.
-- [ ] **Step 2: Run** `npx vitest run tests/mintQueue.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Add `status='sent' or exists (select 1 from players where wallet=mint_jobs.to_wallet and account_kind='google')` to the select.
-- [ ] **Step 4: Run** `npx vitest run tests/mintQueue.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: hold mints for guest wallets until claimed`.
+- [x] **Step 1: Write failing tests**: `guest queued job is skipped` (fake chain `signMint` never called). `same job mints after the owner becomes google`.
+- [x] **Step 2: Run** `npx vitest run tests/mintQueue.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** Add `status='sent' or exists (select 1 from players where wallet=mint_jobs.to_wallet and account_kind='google')` to the select.
+- [x] **Step 4: Run** `npx vitest run tests/mintQueue.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `feat: hold mints for guest wallets until claimed`.
 
 ### Task 6: client claim flow and copy
 

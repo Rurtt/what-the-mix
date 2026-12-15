@@ -2,6 +2,7 @@ import { test, expect, vi, beforeEach } from "vitest";
 import { db, now, tomorrow } from "./helpers/game";
 import { play } from "./helpers/play";
 import { fees, jobs } from "@/lib/db/schema";
+import { sql } from "drizzle-orm";
 import {
   processMintQueue,
   getMintStatus,
@@ -12,6 +13,8 @@ const job = async () => (await db.select().from(jobs))[0];
 const run = (date = now) =>
   processMintQueue(db, chain, date, { daily: 10n, reserve: 1n });
 beforeEach(async () => {
+  // Mint mechanics below assume a claimed (google) owner; guest holds are tested at the end.
+  await db.execute(sql`update players set account_kind='google' where id=1`);
   await play();
   chain = {
     tokenOfItem: async () => 0n,
@@ -90,4 +93,30 @@ test("mainnet cannot sign unscoped jobs", async () => {
     reserve: 0n,
   });
   expect(chain.signMint).not.toHaveBeenCalled();
+});
+
+const guest = () =>
+  db.execute(sql`update players set account_kind='guest' where id=1`);
+test("guest queued job is skipped", async () => {
+  await guest();
+  await run();
+  expect(chain.signMint).not.toHaveBeenCalled();
+  expect(await job()).toMatchObject({ status: "queued", attempts: 0 });
+});
+test("same job mints after the owner becomes google", async () => {
+  await guest();
+  await run();
+  expect(chain.signMint).not.toHaveBeenCalled();
+  await db.execute(sql`update players set account_kind='google' where id=1`);
+  await run(tomorrow);
+  expect(chain.signMint).toHaveBeenCalledTimes(1);
+});
+test("sent guest job still recovers", async () => {
+  await run();
+  expect(chain.signMint).toHaveBeenCalledTimes(1);
+  await guest();
+  chain.receipt = async () => "success";
+  chain.tokenOfItem = async () => 8n;
+  await run(tomorrow);
+  expect(await job()).toMatchObject({ status: "done", token_id: 8 });
 });

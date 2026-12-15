@@ -38,6 +38,8 @@ export async function getMintStatus(db: Db, id: number, scope?: string | null) {
     tokenId: j.token_id ?? undefined,
   };
 }
+// Guest mints are held: a queued job runs only once its wallet belongs to a google player. Sent jobs always recover.
+const claimed = sql`(status='sent' or (status='queued' and exists (select 1 from players where wallet=mint_jobs.to_wallet and account_kind='google')))`;
 export async function processMintQueue(
   db: Db,
   chain: ChainClient,
@@ -59,9 +61,11 @@ export async function processMintQueue(
       .select()
       .from(jobs)
       .where(
-        chain.scope
-          ? sql`scope=${chain.scope} and element_id=${chain.selected ?? -1} and status in ('sent','queued')`
-          : sql`scope is null and status in ('sent','queued')`,
+        sql`${
+          chain.scope
+            ? sql`scope=${chain.scope} and element_id=${chain.selected ?? -1}`
+            : sql`scope is null`
+        } and ${claimed}`,
       )
       .orderBy(sql`(status='sent') desc,created_at,element_id`)
       .limit(1);
