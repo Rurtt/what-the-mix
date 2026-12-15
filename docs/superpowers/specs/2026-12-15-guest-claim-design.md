@@ -51,7 +51,7 @@ How the server knows an account is Google:
 ### Proving Google
 - Client: after Web3Auth connects, call `getAuthTokenInfo()` and send `idToken` with the login or link request.
 - Server (`src/lib/auth/google.ts`): verify the JWT with `jose` and a remote JWKS. Check signature, `exp`, issuer, and audience equal to `NEXT_PUBLIC_WEB3AUTH_CLIENT_ID`. Find the wallet entry in the token's `wallets` claim, derive its EVM address from the secp256k1 public key, and require it to equal the address that signed the login message (lowercase compare).
-- Builder confirms the JWKS URL, issuer, algorithm and `wallets` claim shape against current Web3Auth docs for the network in use (Sapphire Devnet now; the Mainnet plan may switch projects). Record the source in this spec.
+- Confirmed 15 Dec from https://docs.metamask.com/embedded-wallets/authentication/id-token/ and https://docs.metamask.com/embedded-wallets/features/server-side-verification/ (web3auth.io docs redirect there). Social logins: JWKS `https://api-auth.web3auth.io/jwks`, issuer `https://api-auth.web3auth.io`, algorithm `ES256`, `aud` = project client ID. The docs list one JWKS for all Sapphire networks. `wallets` entries look like `{ "public_key": "02…", "type": "web3auth_app_key", "curve": "secp256k1" }`: compressed hex, no `0x`, no address field. Client method `getAuthTokenInfo()` returns `{ idToken }`.
 - Missing client ID: Google stays hidden as today, and every account is a guest.
 
 ### Login (`/api/auth/verify`)

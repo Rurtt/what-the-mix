@@ -66,14 +66,14 @@
 **Interfaces:**
 - Produces: `verifyGoogleToken(idToken: string, address: Address, opts?: { jwks?: JWTVerifyGetKey; audience?: string }): Promise<boolean>`. Returns `true` only if the token is valid and its wallet matches `address`. Never throws on bad tokens.
 
-- [ ] **Step 1: Confirm Web3Auth facts** from current Web3Auth docs for server-side `idToken` verification on the network in `web3authSigner.ts`: JWKS URL, issuer, algorithm, and the `wallets` claim shape (`public_key`, `type`, `curve`). Record them, with the doc link, under "Proving Google" in the spec.
-- [ ] **Step 2: Write failing tests** with a local key pair (`generateKeyPair` + `createLocalJWKSet`, no network):
+- [x] **Step 1: Confirm Web3Auth facts** from current Web3Auth docs for server-side `idToken` verification on the network in `web3authSigner.ts`: JWKS URL, issuer, algorithm, and the `wallets` claim shape (`public_key`, `type`, `curve`). Record them, with the doc link, under "Proving Google" in the spec.
+- [x] **Step 2: Write failing tests** with a local key pair (`generateKeyPair` + `createLocalJWKSet`, no network):
   - `accepts matching wallet`: token with the right audience, issuer, unexpired, `wallets: [{ type: <app key type>, curve: "secp256k1", public_key: <compressed pubkey of test account> }]` and `address` = that account gives `true`.
   - `rejects wrong audience`, `rejects expired`, `rejects wallet mismatch` (pubkey of another account), `rejects missing wallets claim`, `rejects garbage string`: each gives `false`.
-- [ ] **Step 3: Run** `npx vitest run tests/google-token.test.ts`. Expected: FAIL.
-- [ ] **Step 4: Implement.** `jwtVerify` with `createRemoteJWKSet(new URL(<confirmed URL>))` by default. Audience defaults to `process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID`. Return `false` when there's no audience. Decompress the key with `secp256k1.ProjectivePoint.fromHex(pk).toHex(false)` from `@noble/curves/secp256k1`, then compare `publicKeyToAddress` (viem) lowercase. If `@noble/curves` is only transitive, add it to `package.json` at the installed version.
-- [ ] **Step 5: Run** `npx vitest run tests/google-token.test.ts`. Expected: PASS.
-- [ ] **Step 6: Commit** `feat: verify Web3Auth identity tokens`.
+- [x] **Step 3: Run** `npx vitest run tests/google-token.test.ts`. Expected: FAIL.
+- [x] **Step 4: Implement.** `jwtVerify` with `createRemoteJWKSet(new URL(<confirmed URL>))` by default. Audience defaults to `process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID`. Return `false` when there's no audience. Decompress the key with `secp256k1.ProjectivePoint.fromHex(pk).toHex(false)` from `@noble/curves/secp256k1`, then compare `publicKeyToAddress` (viem) lowercase. If `@noble/curves` is only transitive, add it to `package.json` at the installed version.
+- [x] **Step 5: Run** `npx vitest run tests/google-token.test.ts`. Expected: PASS.
+- [x] **Step 6: Commit** `feat: verify Web3Auth identity tokens`.
 
 ### Task 3: login marks Google accounts
 

@@ -25,6 +25,7 @@
     "@neon/config": "^1.14.20",
     "@neon/env": "^2.1.23",
     "@neondatabase/serverless": "^1.2.2",
+    "@noble/curves": "1.9.1",
     "@solana/web3.js": "1.98.4",
     "@web3auth/modal": "^11.5.1",
     "drizzle-orm": "^0.45.4",
