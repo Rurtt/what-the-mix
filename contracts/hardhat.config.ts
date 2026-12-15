@@ -6,9 +6,18 @@ export default defineConfig({
   solidity: {
     version: "0.8.28",
     path: createRequire(import.meta.url).resolve("solc/soljson.js"),
-    settings: { evmVersion: "cancun", optimizer: { enabled: true, runs: 200 } },
+    settings: {
+      evmVersion: "istanbul",
+      optimizer: { enabled: true, runs: 200 },
+    },
   },
   networks: {
+    kubMainnet: {
+      type: "http",
+      chainId: 96,
+      url: "https://rpc.bitkubchain.io",
+      accounts: [configVariable("MINTER_PRIVATE_KEY")],
+    },
     kubTestnet: {
       type: "http",
       chainId: 25925,
