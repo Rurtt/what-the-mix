@@ -73,3 +73,8 @@ This supersedes all earlier 1 USDT price and pitch notes. Pong wants decisions p
 
 - [x] Chain 25925 deployer ending 8B38 held 0.2 tKUB at block 37440781, outgoing nonce 0. Google buyer ending 892f held zero at 37440796. Check full buyer against Profile before funding. Suggested buyer gas 0.02 tKUB from Testnet funding wallet only.
 - [ ] MockUSDT deployment approval requested separately. Read-only estimate 375739 gas at 30 gwei, 0.01127217 tKUB. Enforce approved cap and check nonce before sending. No broadcast yet. HTTPS host remains pending for Discovery.
+
+### 15 Dec 2026 · Codex · MockUSDT verified on 25925
+
+- [x] Pong approved one MockUSDT deployment only, fee cap 0.02 tKUB. Success block 37440871. Fee 0.01114866 tKUB. [Contract](https://testnet.kubscan.com/address/0x643c606778A9bb331b697659c6d774982506bf79) · [Receipt](https://testnet.kubscan.com/tx/0xec8a38668697ed55e6616a40a43ffbb8b62daad5b2254de099ee32f64bf7c203). Runtime bytecode matched local build. Six decimals, all 100 mUSDT held by Google buyer ending 892f. Do not redeploy.
+- [ ] Buyer needs Testnet gas. Confirm treasury distinct from buyer, request separate PackCheckout approval for 4000 units. Isolated HTTPS host still needed for Discovery. No Mainnet action or further deployment approved.
