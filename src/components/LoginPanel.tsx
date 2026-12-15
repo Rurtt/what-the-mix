@@ -1,6 +1,6 @@
 import { GoogleButton } from "./GoogleButton";
 import { Play } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Signer } from "@/lib/auth/guestWallet";
 export function LoginPanel({
   start,
@@ -11,6 +11,9 @@ export function LoginPanel({
 }) {
   const [status, set] = useState(""),
     attempt = useRef(0);
+  useEffect(() => {
+    void import("@/lib/auth/web3authSigner").then((m) => m.prewarm());
+  }, []);
   async function google() {
     const id = ++attempt.current;
     set("Connecting…");

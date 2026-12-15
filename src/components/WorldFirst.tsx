@@ -79,10 +79,13 @@ export function WorldFirst({
   claiming: boolean;
 }) {
   const google = !!process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID;
+  const mintsGuests = process.env.NEXT_PUBLIC_MINT_ALL_DISCOVERIES === "true";
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
-  }, []);
+    if (google && guest)
+      void import("@/lib/auth/web3authSigner").then((m) => m.prewarm());
+  }, [google, guest]);
   return (
     <dialog ref={ref} className="win" aria-label="World first" onCancel={close}>
       <button className="close" aria-label="Dismiss" onClick={close}>
@@ -108,7 +111,17 @@ export function WorldFirst({
           </span>
         </div>
         <h1>{item.name}</h1>
-        {guest ? (
+        {guest && mintsGuests ? (
+          <div className="claimNft">
+            <Mint id={item.id} name={kub.name} />
+            {google && (
+              <>
+                <small>Save progress with Google.</small>
+                <GoogleButton onClick={claim} connecting={claiming} />
+              </>
+            )}
+          </div>
+        ) : guest ? (
           <div className="claimNft">
             <small>
               {google ? "Sign in to claim it." : "Saved on this device."}

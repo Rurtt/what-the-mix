@@ -33,7 +33,19 @@ function connection() {
 export async function paymentProvider() {
   return (await connection()).provider;
 }
-async function connectWallet() {
+let initPromise: ReturnType<typeof initWallet> | undefined;
+function initialised() {
+  return (initPromise ??= initWallet().catch((error) => {
+    initPromise = undefined;
+    throw error;
+  }));
+}
+/** Load and init Web3Auth before the tap, so the Google popup opens directly from the user's gesture (Safari blocks late popups). */
+export function prewarm() {
+  if (process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID)
+    void initialised().catch(() => undefined);
+}
+async function initWallet() {
   const clientId = process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID;
   if (!clientId) throw Error("Google disabled");
   const {
@@ -66,9 +78,15 @@ async function connectWallet() {
     ],
     multiInjectedProviderDiscovery: false,
   });
+  const init = AbortSignal.timeout(15000);
+  await wallet.init({ signal: init });
+  init.throwIfAborted();
+  return { wallet, WALLET_CONNECTORS, CONNECTOR_STATUS, CONNECTOR_EVENTS };
+}
+async function connectWallet() {
+  const { wallet, WALLET_CONNECTORS, CONNECTOR_STATUS, CONNECTOR_EVENTS } =
+    await initialised();
   const signal = AbortSignal.timeout(15000);
-  await wallet.init({ signal });
-  signal.throwIfAborted();
   // Modal init returns while the in-app connector is still loading its iframe.
   let connection = wallet.connection;
   // Cached connector names can set connected before a provider exists.

@@ -1584,3 +1584,15 @@ a.mint.done:hover {
   font-weight: 600;
   text-underline-offset: 4px;
 }
+.signedIn {
+  font: 11px var(--pixel);
+  padding: 4px 7px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.signedIn.google {
+  color: var(--neon);
+  opacity: 1;
+}

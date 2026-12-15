@@ -1,6 +1,7 @@
 import { GoogleButton } from "./GoogleButton";
 import { Zap, PackageOpen, UserRound } from "lucide-react";
 import { GAME } from "@/config/game";
+import { useEffect } from "react";
 import type { Me } from "@/lib/client/api";
 export function QuotaBar({
   me,
@@ -14,8 +15,20 @@ export function QuotaBar({
   claiming: boolean;
 }) {
   const google = me?.accountKind === "google";
+  useEffect(() => {
+    if (me && !google)
+      void import("@/lib/auth/web3authSigner").then((m) => m.prewarm());
+  }, [me, google]);
   return (
     <>
+      {me && (
+        <span
+          className={"signedIn" + (google ? " google" : "")}
+          title={google ? "Signed in with Google" : "Playing as guest"}
+        >
+          {google ? "Google ✓" : "Guest"}
+        </span>
+      )}
       <span className="quota" title="Free combines today">
         <Zap fill="currentColor" size={17} />
         {me?.freeLeft ?? GAME.FREE_GUEST}
