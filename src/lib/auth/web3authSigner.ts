@@ -45,7 +45,9 @@ async function connectWallet() {
   } = await import("@web3auth/modal");
   const wallet = new Web3Auth({
     clientId,
-    web3AuthNetwork: testnet
+    // The client ID is a Devnet project; demo Mainnet build can force Devnet auth.
+    web3AuthNetwork:
+      testnet || process.env.NEXT_PUBLIC_WEB3AUTH_NETWORK === "sapphire_devnet"
       ? WEB3AUTH_NETWORK.SAPPHIRE_DEVNET
       : WEB3AUTH_NETWORK.SAPPHIRE_MAINNET,
     defaultChainId: toHex(kub.id),
