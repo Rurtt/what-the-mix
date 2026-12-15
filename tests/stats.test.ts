@@ -1,4 +1,5 @@
-import { test, expect } from "vitest";
+import { test, expect, vi, afterEach } from "vitest";
+import { discoveryScope } from "@/lib/chain/scope";
 import { sql } from "drizzle-orm";
 import { db, balance } from "./helpers/game";
 import { play, eligible } from "./helpers/play";
@@ -6,6 +7,10 @@ import { playerStats, type PlayerStats } from "@/lib/stats";
 
 const adds = (s: PlayerStats) =>
   expect(s.list.reduce((t, n) => t + n.earned, 0)).toBe(s.earned);
+const contract = "0x1111111111111111111111111111111111111111";
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 const bobHolds91 = () =>
   db.execute(sql`update players set wallet='w91' where id=2`);
 
@@ -58,17 +63,27 @@ test("held not discovered", async () => {
   adds(s);
 });
 test("newest discovery first, mint status attached", async () => {
+  vi.stubEnv("DISCOVERY_CONTRACT_ADDRESS", contract);
   await eligible();
   await db.execute(
     sql`update elements set discovered_at=now()+interval '1 hour' where id=92`,
   );
   await db.execute(
-    sql`insert into mint_jobs(element_id,to_wallet,status,tx_hash) values(92,'bob','done','0xabc')`,
+    sql`insert into mint_jobs(element_id,to_wallet,status,tx_hash,scope) values(92,'bob','done','0xabc',${discoveryScope()})`,
   );
   const s = await playerStats(db, 2);
   expect(s.list[0]).toMatchObject({
     id: 92,
     mint: { status: "done", txHash: "0xabc" },
   });
+  expect(s.list.find((n) => n.id === 91)?.mint).toBeNull();
+});
+test("mint from another contract counts as not minted", async () => {
+  vi.stubEnv("DISCOVERY_CONTRACT_ADDRESS", contract);
+  await eligible();
+  await db.execute(
+    sql`insert into mint_jobs(element_id,to_wallet,status,tx_hash,scope) values(91,'bob','done','0xold','25925:0xoldcontract')`,
+  );
+  const s = await playerStats(db, 2);
   expect(s.list.find((n) => n.id === 91)?.mint).toBeNull();
 });

@@ -3,6 +3,7 @@ import { rows, type Db } from "./db/client";
 import { players } from "./db/schema";
 import { discoveryUses } from "./uses";
 import { getMintStatus } from "./chain/mintQueue";
+import { discoveryScope } from "./chain/scope";
 
 export type NftStat = {
   id: number;
@@ -79,9 +80,12 @@ export async function playerStats(
     ),
   ]);
   const useOf = new Map(uses.map((u) => [u.id, u.count]));
+  // Same scope rule as /api/mint: a job on another contract is not a mint here.
+  const scope = discoveryScope();
   const stats = await Promise.all(
     list.map(async (r) => {
-      const m = await getMintStatus(db, r.id);
+      const found = await getMintStatus(db, r.id, scope);
+      const m = found?.status === "inactive" ? null : found;
       return {
         id: r.id,
         slug: r.slug,
