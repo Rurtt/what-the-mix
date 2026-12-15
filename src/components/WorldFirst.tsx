@@ -1,3 +1,4 @@
+import { Proof } from "./Proof";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 import type { ElementView } from "@/lib/combine/combine";
@@ -20,7 +21,7 @@ export function Mint({ id, name }: { id: number; name: string }) {
         result?.status !== "failed" &&
         result?.enabled !== false
       )
-        t = setTimeout(poll, 3000);
+        t = setTimeout(poll, result ? 12000 : 60000);
     }
     void poll();
     return () => {
@@ -35,7 +36,7 @@ export function Mint({ id, name }: { id: number; name: string }) {
         <a
           target="_blank"
           rel="noreferrer"
-          href={"https://testnet.kubscan.com/tx/" + job.txHash}
+          href={"https://www.kubscan.com/tx/" + job.txHash}
         >
           View on KUB Scan <ExternalLink size={13} />
         </a>
@@ -47,9 +48,12 @@ export function Mint({ id, name }: { id: number; name: string }) {
         "Minted"
       ) : job.status === "failed" ? (
         "Mint failed"
+      ) : job.status === "inactive" ? (
+        "Minting off"
       ) : (
         "Queued"
       )}
+      {job?.status === "done" && job.txHash && <Proof id={id} />}
     </span>
   );
 }
@@ -93,7 +97,7 @@ export function WorldFirst({
           <strong>It’s yours.</strong>
         </p>
         <small>We’ll show you when other players mix with it.</small>
-        <Mint id={item.id} name="KUB Testnet" />
+        <Mint id={item.id} name="KUB Mainnet" />
         <button className="primary" onClick={close}>
           Keep playing
         </button>
