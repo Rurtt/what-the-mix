@@ -31,7 +31,9 @@ export function useGame() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [usePaid, setPaid] = useState(false),
-    [allowPack, optIn] = useState(false);
+    [allowPack, optIn] = useState(false),
+    // True until the saved session check finishes, so returning players never see the login screen flash.
+    [restoring, setRestoring] = useState(true);
   const lock = useRef(false),
     seq = useRef(0);
   const refresh = useCallback(async () => {
@@ -59,7 +61,10 @@ export function useGame() {
   }, []);
   useEffect(() => {
     // If storage is blocked, try an existing session cookie.
-    if (preference("playing") !== null) queueMicrotask(refresh);
+    queueMicrotask(() => {
+      if (preference("playing") === null) return setRestoring(false);
+      void refresh().finally(() => setRestoring(false));
+    });
   }, [refresh]);
   async function setShowName(show: boolean) {
     if (nameSave === "saving") return;
@@ -190,6 +195,7 @@ export function useGame() {
       ? strip
       : null;
   return {
+    restoring,
     refresh,
     start,
     claim,

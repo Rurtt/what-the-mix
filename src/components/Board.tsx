@@ -347,7 +347,11 @@ export function Board({ game }: { game: ReturnType<typeof useGame> }) {
             if (e.target === e.currentTarget) select(undefined);
           }}
         >
-          {!me ? (
+          {!me && game.restoring ? (
+            <div className="intro">
+              <h1>Restoring your game…</h1>
+            </div>
+          ) : !me ? (
             <div className="intro">
               <div className="examples">
                 {tile(starters[0], undefined, true)}
