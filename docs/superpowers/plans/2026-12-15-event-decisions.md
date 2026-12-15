@@ -104,3 +104,9 @@ Still needed from Pong: the treasury wallet address that receives pack payments.
 - [x] After 8376f90, localhost logged POST /api/auth/link 200 and POST /api/auth/verify 200. Read-only Testnet aggregate confirmed one Google player, owning Firework. Current browser cookie and buyer wallet not independently confirmed.
 - [x] Remote default branch codex/ai-crafting-arcade and existing Vercel production build both c8e1ef7. Keep legacy Neon and 15 jobs intact. No release action taken.
 - [ ] Isolate Testnet hosting and confirm Git deployment settings before push. Mainnet requires separate database, build and approvals.
+
+### 15 Dec 2026 · Codex · Read-only integration preflight at b5792dd
+
+- [x] Seven checkout, pack, foil and network app tests plus three isolated contract tests passed. Local API reports 25925. Public KUB RPCs returned 25925 and 96. Solana Devnet and Mainnet genesis hashes match app constants.
+- [x] Organizer DeFi kit token returned 6 decimals. KUBLERX QuoterV2 exact-output read at block 37894629 returned 2.397415 wrapped KUB for 1 USDT before gas. Quote only, no swap. Existing checkout remains 1 USDT for 100 combines.
+- [ ] No public rehearsal or Mainnet proof yet. Capture Discovery address, Discovered and Transfer logs, token owner, PackCheckout address, PackPurchased and USDT Transfer in purchase receipt, then Solana Memo signature. Keep credits and foil status identified as off-chain. Confirm bonus eligibility before spending.
