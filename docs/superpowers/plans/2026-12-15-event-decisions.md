@@ -143,3 +143,9 @@ This supersedes all earlier 1 USDT price and pitch notes. Pong wants decisions p
 
 - [x] Pong approved one MockUSDT deployment only, fee cap 0.02 tKUB. Success block 37440871. Fee 0.01114866 tKUB. [Contract](https://testnet.kubscan.com/address/0x643c606778A9bb331b697659c6d774982506bf79) · [Receipt](https://testnet.kubscan.com/tx/0xec8a38668697ed55e6616a40a43ffbb8b62daad5b2254de099ee32f64bf7c203). Runtime bytecode matched local build. Six decimals, all 100 mUSDT held by Google buyer ending 892f. Do not redeploy.
 - [ ] Buyer needs Testnet gas. Confirm treasury distinct from buyer, request separate PackCheckout approval for 4000 units. Isolated HTTPS host still needed for Discovery. No Mainnet action or further deployment approved.
+
+### 15 Dec 2026 · Codex · Fresh chat start here
+
+- [x] Verified Google buyer ending 892f has 0.02 tKUB and 100 mUSDT on 25925 at block 37441103. No further funding required now. MockUSDT already deployed, see 0d8fd96. Dedicated deployer ending 8B38 configured locally. No other deployment authorized.
+- [ ] Next request explicit approval for one Testnet PackCheckout deployment only, token 0x643c606778A9bb331b697659c6d774982506bf79, proposed treasury 0xaC9c66186F4b45983FcC73F36E859aa2a3D0921D, 4000 units for 100 combines, estimate 0.00794172 tKUB, hard cap 0.01 tKUB. Recheck before sending. User confirmed funding only. Verify receipt and immutables. Separate approvals for approval transaction and purchase.
+- [ ] In parallel prepare isolated Testnet HTTPS host for Discovery. Empty Vercel project decision pending. Protect old Vercel branch, legacy Neon and 15 jobs. Do not publish, push, deploy, migrate or send transactions without separate permission. Testnet first. No Mainnet activity until rehearsal passes. Keep both handoffs current.
